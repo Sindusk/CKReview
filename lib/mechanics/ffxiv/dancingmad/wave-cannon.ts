@@ -67,10 +67,10 @@
 // Same overlap signature as every other spread check here: FFLogs'
 // `sourceInstance` identifies which of the 4 concurrent beams landed on a
 // target; a clean hit is exactly one instance per player. Confirmed
-// failure (pull 3): Salty Dango stood ~10.6 yalms from her learned spot —
+// failure (pull 3): the GNB stood ~10.6 yalms from her learned spot —
 // most of an arena-half away — overlapping into a beam meant for a
 // neighboring job's spot and getting both of them killed (that beam ended
-// up hitting a THIRD player too, Kade Kansado, who is not flagged — see
+// up hitting a THIRD player too, the SAM, who is not flagged — see
 // below). Gated on that overlap outcome, position used only for
 // attribution, matching every other "gate on outcome" check in this
 // codebase.
@@ -79,7 +79,7 @@
 // pull 3's shape is a player hit by 2+ DISTINCT instances (their own beam
 // plus a neighbor's). Confirmed 2026-07-29 (pull 9): a second shape exists
 // where ONE instance simply hits 2 players who stood stacked on top of
-// each other — Salty Dango and Sayacissa Morsaelth shared a single
+// each other — the GNB and DRK shared a single
 // instance, each with only ONE total instance apiece, which an earlier
 // version of `compromised` (instances.size >= 2 per player) completely
 // missed. Fixed by checking every instance a player was hit by for 2+
@@ -103,18 +103,18 @@
 //
 // Per the user, the beam's targeting actually snapshots each player's
 // position ~0.65s before the damage number appears — the damage TIMESTAMP
-// lags the real targeting moment. Confirmed failure: Azura Salus (WHM) and
-// Archidel Del'archi (SGE) were both hit by the same beam instance, but
+// lags the real targeting moment. Confirmed failure: the WHM and
+// the SGE were both hit by the same beam instance, but
 // read at their OWN hit-tick position, neither deviated past the
-// out-of-position threshold (Azura ~0.2y, Archidel ~1.7y off their learned
-// spots) — an unresolvable, silent case. Archidel's own position samples
+// out-of-position threshold (WHM ~0.2y, SGE ~1.7y off their learned
+// spots) — an unresolvable, silent case. The SGE's own position samples
 // in the surrounding seconds showed her still walking steadily toward her
-// spot right through the hit tick, while Azura had already been stationary
+// spot right through the hit tick, while the WHM had already been stationary
 // on hers for 578ms+ before it. Interpolating each player's position back
 // to hitTimestamp − 650ms (WAVE_CANNON_SNAPSHOT_OFFSET_MS) via the shared
 // `interpolatePlayerPosition` — using the same damageTaken/self-heal
 // streams as `findPlayerPosition`, just walking the timeline back before
-// using it — widens the gap between them (Azura ~0.4y, Archidel ~2.3y off
+// using it — widens the gap between them (WHM ~0.4y, SGE ~2.3y off
 // their own learned spots after `learnWaveCannonLayout` is rebuilt from the
 // same pre-snapshot positions). Falls back to the raw hit-tick position
 // when no bracketing sample exists within the window (idle player near the
@@ -129,12 +129,12 @@
 // settled), so the report-wide compromised-vs-clean gap that used to
 // justify OUT_OF_POSITION_THRESHOLD_CENTIYALMS collapses: across every
 // sample report, compromised pairs' deviations form a smooth continuum from
-// ~0.3y to ~11.6y with no natural gap, and Azura/Archidel's own absolute
+// ~0.3y to ~11.6y with no natural gap, and the WHM/SGE's own absolute
 // numbers (0.4y / 2.3y) are both individually unremarkable against that
-// spread — no single fixed cutoff both catches Archidel here and leaves
+// spread — no single fixed cutoff both catches the SGE here and leaves
 // every other report's already-reviewed pulls alone.
 //
-// What DOES hold up: Archidel's deviation is ~6x Azura's, decisively larger
+// What DOES hold up: the SGE's deviation is ~6x the WHM's, decisively larger
 // than her own overlap partner's, even though neither number alone stands
 // out globally. `detectWaveCannonPositionErrors` groups compromised players
 // into overlap CLUSTERS (union-find over shared tower-beam instance
@@ -153,12 +153,12 @@
 // ── extractHits WAS MISSING THE healingReceived STREAM (confirmed ─────────
 // ── 2026-07-31, same report, pull 12) ───────────────────────────────────
 //
-// Sonder Dreams/Salty Dango overlapped on Wave Cannon this pull, but the
-// cluster failed CULPRIT_MARGIN_RATIO (Dango only ~1.88x Sonder's deviation)
-// — confirmed by the user directly as a real miss: Dango was genuinely out
-// of position and Sonder was stationary, correctly positioned, well before
+// The RPR and GNB overlapped on Wave Cannon this pull, but the
+// cluster failed CULPRIT_MARGIN_RATIO (GNB only ~1.88x the RPR's deviation)
+// — confirmed by the user directly as a real miss: the GNB was genuinely out
+// of position and the RPR was stationary, correctly positioned, well before
 // the hit. Root cause: `extractHits`'s call to `interpolatePlayerPosition`
-// only enabled `healing: "self"`, whose nearest sample before Sonder's hit
+// only enabled `healing: "self"`, whose nearest sample before the RPR's hit
 // was a natural-regen tick 1.3s earlier, mid a small positional drift —
 // interpolating linearly across that whole 1.3s gap manufactured a "still
 // walking" position he was never actually at (he'd arrived and stopped
@@ -166,10 +166,10 @@
 // landing on a player from ANY source, added to player-position.ts in an
 // earlier session — see that file's header) had a sample only ~700ms
 // before the hit, right at his true stationary spot; wiring it in here too
-// (this module simply predates that capability) tightens Sonder's read
+// (this module simply predates that capability) tightens the RPR's read
 // from ~2.53y off to ~1.80y — back in line with every other clean Reaper
 // sample this report (max observed ~1.38y) — and correspondingly widens
-// Dango's read relative to his (~4.90y vs Sonder's 1.80y, a decisive 2.72x)
+// the GNB's read relative to his (~4.90y vs the RPR's 1.80y, a decisive 2.72x)
 // so the existing CULPRIT_MARGIN_RATIO catches it with NO threshold change
 // at all. A capability gap, not a miscalibrated constant.
 //
@@ -363,10 +363,10 @@ function buildOverlapClusters(
 // a whole cluster that's uniformly a few yalms off together.
 //
 // Both loosened slightly 2026-08-10 (report PM8HY9nJ7kTR4tdQ pull 11): one
-// beam caught Sonder Dreams (~0.6y off his learned spot) and Sachi Gaen
-// (~1.2y off), and per the user "Sachi is too close to Sonder for Wave
+// beam caught the RPR (~0.6y off his learned spot) and the SAM
+// (~1.2y off), and per the user "[SAM] is too close to [RPR] for Wave
 // Cannon and ends up overlapping as a result, getting a vulnerability from
-// Sonder's Wave Cannon" — a Major error. The pair missed BOTH old margins by
+// [RPR]'s Wave Cannon" — a Major error. The pair missed BOTH old margins by
 // a hair (58 centiyalms of separation against a 100 floor; a 1.98x ratio
 // against 2x), so the culprit went unnamed even though the overlap itself
 // was detected. Note how small the absolute numbers are here: this report's
@@ -379,13 +379,13 @@ const CULPRIT_MARGIN_ABS_CENTIYALMS = 50;
 
 // Only the worst-deviating cluster member(s) flag, not everyone who merely
 // clears the margin over the baseline — confirmed necessary (Q3GzJNZg64k1hLRm
-// pull 3): a 3-way beam pileup put Salty Dango (~10.8y off, the true root
-// cause) and Kade Kansado (~5.1y off, standing correctly at HIS OWN spot,
-// just caught by Salty's overlap) both past the ratio/floor over the
-// cluster's best member (Sonder Dreams, ~2.5y) — Kade is explicitly
+// pull 3): a 3-way beam pileup put the GNB (~10.8y off, the true root
+// cause) and SAM (~5.1y off, standing correctly at HIS OWN spot,
+// just caught by the GNB's overlap) both past the ratio/floor over the
+// cluster's best member (the RPR, ~2.5y) — the SAM is explicitly
 // documented above as NOT flagged. Comparing only to the WORST member
 // (within this tie tolerance) instead of to the baseline correctly leaves
-// Kade silent (10.8 vs 5.1 isn't a tie) while still catching genuine
+// the SAM silent (10.8 vs 5.1 isn't a tie) while still catching genuine
 // same-severity double mistakes as a tie if they ever occur.
 const CULPRIT_TIE_EPSILON_CENTIYALMS = 50;
 

@@ -99,10 +99,10 @@
 // against this pull's 5 real Stomp-a-Mole death positions).
 //
 // Wave 1 (bait) expected bearing, relative to K:
-//   Support -> K           (same octant as K — confirmed: Sayacissa
-//                            Morsaelth/Kup'o Noodles correctly baited SE)
-//   DPS     -> K + 180     (opposite octant — confirmed: Chauzey Solstice/
-//                            Sonder Dreams/Kade Kansado correctly baited NW)
+//   Support -> K           (same octant as K — confirmed: DRK/PLD
+//                            correctly baited SE)
+//   DPS     -> K + 180     (opposite octant — confirmed: DNC/RPR/SAM
+//                            correctly baited NW)
 //
 // Wave 2 (tower) expected bearing — a fixed 45-degree rotation off the
 // wave-1 spot, confirmed against all 8 players' real outcomes on this pull
@@ -143,7 +143,7 @@
 //   position samples instead (see nearestPosition), queried at the real
 //   logged wave-2 "cast" (detonation) timestamp specifically — NOT the
 //   estimated drop-time, which is too early for most players to have
-//   arrived yet (confirmed: at the estimated drop-time, Kup'o Noodles'
+//   arrived yet (confirmed: at the estimated drop-time, the PLD's
 //   nearest sample read as within tolerance of his WRONG tower purely
 //   because he hadn't finished walking there). The detonation timestamp is
 //   later than the true drop but empirically the only reliable moment
@@ -165,7 +165,7 @@
 //      limitcut.ts's findOwnPositionNear already established.
 //   3. playerPositionSamples — their own position on a LANDED HIT against
 //      the boss. This is the new one (2026-07-24, prompted directly by the
-//      user pointing at Tomestone's replay viewer showing Ayumi Emi
+//      user pointing at Tomestone's replay viewer showing the PCT
 //      correctly near center at the drop when neither of the above two
 //      sources had any sample within several seconds of it): FFLogs'
 //      public events API never returns a player's own position on
@@ -178,8 +178,8 @@
 //      sourceResources. See lib/ffl-client.ts's FIGHT_EVENTS_QUERY comment
 //      and log-transforms.ts's fflBuildPlayerPositionSamples. Roughly
 //      GCD-frequency (~every 2.5s) for anyone actively attacking, though
-//      still sparse for a healer weaving mostly heals (confirmed: Archidel
-//      Del'archi had only 17 samples across the ENTIRE pull).
+//      still sparse for a healer weaving mostly heals (confirmed: the
+//      SGE had only 17 samples across the ENTIRE pull).
 // All three are pooled and the single nearest-in-time sample wins (see
 // nearestPosition), gated at MAX_POSITION_SAMPLE_AGE_MS.
 //
@@ -188,7 +188,7 @@
 // 1. "Bait Positioned Too Close To Center" (Major) — wave 1: a player whose
 //    own position samples within ±1s of the estimated drop are ALL within
 //    BAIT_TOO_CLOSE_DISTANCE (3y) of arena center (no sample: no call).
-//    Confirmed on Ayumi Emi, Archidel Del'archi, and Azura Salus this pull — the user
+//    Confirmed on the PCT, SGE, and WHM this pull — the user
 //    was explicit this is a pure distance failure (direction not checked),
 //    unlike every other check in this module. Until 2026-10-28 the position
 //    was the nearest wave-1 ghost "puddle", which proved to be fixed spawn
@@ -198,8 +198,8 @@
 // 2. "Wrong Tower" (Major) — wave 2: a player whose position bearing is more
 //    than WRONG_TOWER_ANGLE_TOLERANCE off their own expected tower bearing
 //    (i.e. closer to a neighboring tower than their own). Confirmed on
-//    Sayacissa Morsaelth, Kup'o Noodles, and Azura Salus this pull (the
-//    first two swapped to the mirror-opposite tower; Azura was simply lost).
+//    the DRK, PLD, and WHM this pull (the
+//    first two swapped to the mirror-opposite tower; the WHM was simply lost).
 //
 // 3. "Wrong Stomp-a-Mole Tower" (Major, ffxiv-stompies-mole-partner) — the
 //    Stomp-a-Mole towers (47856) after wave 2 are soaked in pairs MT+H1,
@@ -314,8 +314,8 @@ const BAIT_TOO_CLOSE_DISTANCE       = 300;
 const BAIT_POSITION_WINDOW_MS       = 1000;
 // 45 degrees (halfway to a neighboring tower) is the theoretical boundary,
 // but real players don't land on the mathematical point — confirmed-correct
-// positions on this pull landed up to ~57 degrees off (Ayumi Emi, Archidel
-// Del'archi), while every confirmed-wrong one was 90+ degrees off (a
+// positions on this pull landed up to ~57 degrees off (PCT,
+// SGE), while every confirmed-wrong one was 90+ degrees off (a
 // genuinely different tower, not just imprecise). 60 cleanly separates both
 // groups on this pull's data; see module header's known-limitations note.
 const WRONG_TOWER_ANGLE_TOLERANCE   = 60;
@@ -331,10 +331,10 @@ const WRONG_TOWER_ANGLE_TOLERANCE   = 60;
 // where the bearing this check reads is pure noise — a hundred units of
 // jitter swings it through 180°.
 //
-// Confirmed false positives: Archidel Del'archi flagged in both pulls,
+// Confirmed false positives: the SGE flagged in both pulls,
 // reading (10098,10056) — 112 units from center — and (9914,10030) — 91
 // units — while the user confirmed from the VOD that he soaked the center
-// stack and then moved out to his own tower with Sayacissa Morsaelth and
+// stack and then moved out to his own tower with the DRK and
 // soaked that too. Both pulls have all 8 players on Stomp-a-Mole. Every
 // confirmed genuine failure keeps flagging, because those pulls left towers
 // empty: LF2yJZabVprjXYvm pull 1 (5 of 8 soaked), pull 3 (5 of 8), and
@@ -419,7 +419,7 @@ function resolveKefkaBearing(geometry: BlackHoleGeometry | undefined): number | 
 // this floor, that solo announcement cast gets mistaken for wave 1 itself,
 // shifting every wave index off by one — confirmed the hard way against
 // report LF2yJZabVprjXYvm pull 1's "Wrong Tower" false positives on
-// Chauzey Solstice/Ayumi Emi, both confirmed correct by the user.
+// the DNC/PCT, both confirmed correct by the user.
 const MIN_WAVE_CLUSTER_SIZE = 4;
 
 /**
@@ -464,7 +464,7 @@ type PlayerPositionSample = { timestamp: number; playerName: string; x: number; 
  *
  * `playerPositionSamples` covers the gap damageTaken/self-heals leave —
  * both require something to have happened TO this player, which goes quiet
- * during a pure repositioning window (confirmed: Ayumi Emi had no such
+ * during a pure repositioning window (confirmed: the PCT had no such
  * sample within 4.7s of the real puddle-drop moment on report
  * LF2yJZabVprjXYvm pull 1, during which she covered ~1,650 units of
  * ground); the boss-hit stream stays ~GCD-dense through exactly that kind

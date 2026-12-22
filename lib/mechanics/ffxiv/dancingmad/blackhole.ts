@@ -239,8 +239,8 @@ export const BLACKHOLE_EARTHQUAKE_DURING_VULN_RULE_ID = "ffxiv-blackhole-earthqu
 // ever reports the FIRST overlap found in a pull (the actual root cause).
 //
 // Confirmed on pull 8: the first Earthquake (566391ms) applies 1003372 to 7
-// of 8 players; the second (567589ms, only 1198ms later — from Chauzey
-// Solstice being topped too quickly) lands while all 7 are still under it
+// of 8 players; the second (567589ms, only 1198ms later — from the DNC
+// being topped too quickly) lands while all 7 are still under it
 // (their real removedebuff events don't fire until 568212-568478ms). Cross-
 // checked against every other pull with this debuff in the same report:
 // pulls 11/17 show the identical shape (an early overlap, unreviewed by the
@@ -261,7 +261,7 @@ export const BLACKHOLE_EARTHQUAKE_DURING_VULN_RULE_ID = "ffxiv-blackhole-earthqu
 // schedule's own design that they never normally overlap.
 //
 // Pull 9's overlap (both Accretion holders topped off only 1782ms apart)
-// and pull 6's overlap (Jeeane Duskiller and Yoro Shiku each mistakenly
+// and pull 6's overlap (two players each mistakenly
 // walked INTO a black hole instead of just being tethered to it — visible
 // as a Damage Down debuff — losing their Primordial Crust to ability 48333,
 // NOT their own 3rd Nothingness hit, only 1114ms apart) produce the
@@ -465,19 +465,19 @@ export function momentIndexFor(hitTimestamp: number, burstTimestamp: number): nu
 //
 //   TETHER STEAL (confirmed 2026-08-10, report PM8HY9nJ7kTR4tdQ pulls 1 and
 //   25, both at moment 8): the Third-in-Line player taking over at moment 8
-//   grabbed the wrong lane. In pull 1 Ayumi Emi took instance 8 — Azura
-//   Salus's in-progress lane, which still owed Azura her third hit — instead
-//   of instance 7, the lane Sachi Gaen had already finished on. Moment 8 is
-//   inside Third in Line's own band {7,8,9,10}, so nothing about Ayumi looked
-//   wrong; the damage surfaced entirely on her victims (Azura short one hit,
-//   Sachi taking an unrelieved FOURTH hit and dying). Pull 25 is the same
-//   shape with Chauzey Solstice and Sonder Dreams as the victims — Ayumi
+//   grabbed the wrong lane. In pull 1 the PCT took instance 8 — the
+//   WHM's in-progress lane, which still owed the WHM her third hit — instead
+//   of instance 7, the lane a second player had already finished on. Moment 8 is
+//   inside Third in Line's own band {7,8,9,10}, so nothing about the PCT looked
+//   wrong; the damage surfaced entirely on her victims (the WHM short one hit,
+//   the second player taking an unrelieved FOURTH hit and dying). Pull 25 is the
+//   same shape with the DNC and the RPR as the victims — the PCT
 //   again the taker. Per the user both victims must be cleared and the taker
 //   flagged.
 //
 //   TETHER CLEAVE (confirmed 2026-08-10, same report pull 7, moment 9): the
 //   legitimate holder took their tether but never walked it out of the
-//   middle, so instance 11 hit Sayacissa Morsaelth and then cleaved four
+//   middle, so instance 11 hit the DRK and then cleaved four
 //   teammates standing under the boss 100-200ms later. Those four were the
 //   ones flagged ("soaked incorrect tether"), which is backwards — they were
 //   where they were supposed to be. Per the user, the holder owns this.

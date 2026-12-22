@@ -260,7 +260,7 @@ export const FORSAKEN_CLONE_OVERLAP_RULE_ID = "ffxiv-forsaken-clone-overlap";
 // off-duty) players near the boss's own hitbox, one per instance. On every
 // clean resolution seen across this report each instance hits exactly one
 // distinct player. Confirmed failure (report VtdBqhLQkWJXMvDg pull 14): the
-// Paladin (Kup'o Noodles) was still crossing from the towers toward the
+// Paladin was still crossing from the towers toward the
 // boss when TWO distinct clone instances landed on him (45ms apart,
 // sourceInstance 2 and 3) instead of one, and the combined hit killed him —
 // the same "caught in the overlap between two things that should only ever
@@ -454,7 +454,7 @@ function forsakenTowerResolutionTimes(enemyCasts: EnemyEvent[]): number[] {
  * resolution, but its lethal follow-ups land seconds later, so cutting at
  * the death would erase the very mistake that caused it (confirmed against
  * report rXBbzFV49hd1QPwf pull 10, where the stack-clip error that killed
- * Austin Takehiko is timestamped 134ms AFTER his own death event). Cutting
+ * one player is timestamped 134ms AFTER his own death event). Cutting
  * at the next resolution keeps the fatal tower's own attribution intact and
  * drops only the towers that were genuinely short a body.
  */
@@ -693,7 +693,7 @@ function inferPlayerTeams(lossesByPlayer: Map<number, number[]>): Map<number, "f
 // detecting (a player resolving at the wrong tower necessarily also moves
 // at the wrong TIME, corrupting a timing-only inference). Confirmed real
 // misattribution this fixed (report VtdBqhLQkWJXMvDg pull 15): the WHM
-// (Azura Salus) held Cone at the burst, same as her partner the PLD — both
+// held Cone at the burst, same as her partner the PLD — both
 // Team B, soaking only towers 4-7 — but she stood in tower #3 (a Team A
 // tower). Every OTHER signal available (assignment-debuff rotation, a real
 // Spell's Trouble stack-loss) looked exactly like a genuine soak, purely
@@ -709,7 +709,7 @@ function inferPlayerTeams(lossesByPlayer: Map<number, number[]>): Map<number, "f
 // The MT slot carries alternates because the raid's main tank job changed
 // between reports — PLD in VtdBqhLQkWJXMvDg/G7kTFVxjcAC6p1MN, GNB in
 // h2JvDkntZCaBgmLF, whose pairing the user confirmed directly 2026-08-03
-// ("Azura and Kade got stack ... Azura + partner (Salty)", i.e. WHM ↔ GNB).
+// ("[WHM] and [SAM] got stack ... [WHM] + partner ([GNB])", i.e. WHM ↔ GNB).
 // Every other slot has only ever been seen filled by one job.
 // Kept as job names, not moved to a role, slot or lib/ffxiv-kit.ts: which
 // healer pairs with which tank is this raid's strategy, not part of a kit,
@@ -1766,8 +1766,8 @@ function detectWrongTowerPositionErrors(
     // no death anywhere near it caught that resolution's cone victim — a
     // completely clean separation, and one the headcount rule below slips
     // right past (this shape can land a textbook 3 victims, just the WRONG
-    // three). Confirmed h2JvDkntZCaBgmLF pull 46: Azura Salus's stack caught
-    // Archidel Del'archi, who was baiting the cone, and the cone plus the
+    // three). Confirmed h2JvDkntZCaBgmLF pull 46: the WHM's stack caught
+    // the SGE, who was baiting the cone, and the cone plus the
     // stack together killed him outright. Attribution is the Stack HOLDER —
     // the plant follows their body.
     //
@@ -2264,7 +2264,7 @@ function detectWrongTowerPositionErrors(
         // near it hit EXACTLY 3 people — the design's split — so a volley
         // that catches FEWER than 3 is as unambiguous a signal as one that
         // catches more. Confirmed 2026-08-03 (report h2JvDkntZCaBgmLF pull
-        // 50): Archidel Del'archi soaked ~228 units inside his tower, toward
+        // 50): the SGE soaked ~228 units inside his tower, toward
         // the boss, and his stack fired on only 2 people. Attribution is the
         // Stack HOLDER (opposite of the clip case): the plant follows their
         // body, so a plant nobody could reach is theirs.
@@ -2279,11 +2279,11 @@ function detectWrongTowerPositionErrors(
         // is the root cause; blaming the holder on top of that is exactly
         // the fallout-blaming lib/mechanics/README.md rule 1 forbids.
         // Confirmed false positive (2026-08-10, report PM8HY9nJ7kTR4tdQ pull
-        // 9, tower #1): Sachi Gaen stood in a tower that already had its two
-        // soakers, and Sonder Dreams' stack then fired on only 2 people —
-        // per the user, "Sonder is properly positioned for the stack; it was
-        // Sachi being in the incorrect position that caused the stack to
-        // fail."
+        // 9, tower #1): a fourth player stood in a tower that already had its two
+        // soakers, and the RPR's stack then fired on only 2 people —
+        // per the user, "[RPR] is properly positioned for the stack; it was
+        // [the fourth player] being in the incorrect position that caused the
+        // stack to fail."
         const crowdedByIntruder = errors.some(
           (e) =>
             e.ruleId === FORSAKEN_EXTRA_PLAYER_RULE_ID &&

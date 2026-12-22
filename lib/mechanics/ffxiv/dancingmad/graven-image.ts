@@ -101,8 +101,8 @@
 // players share ONE sourceInstance (unlike the spread's overlap, which is
 // always exactly 2 players sharing 2 DISTINCT instances) and the shared
 // hit's damage divides by however many actually joined — confirmed failure
-// (pull 5): Ayumi Emi didn't join the DPS stack, so the other 3 (Chauzey
-// Solstice, Sonder Dreams, Kade Kansado) split what should have been a
+// (pull 5): the PCT didn't join the DPS stack, so the other 3 (DNC,
+// RPR, SAM) split what should have been a
 // 4-way hit only 3 ways and died to the overkill.
 //
 // `detectGravenImageStackErrors` self-detects stack mode per pull (a
@@ -128,7 +128,7 @@
 // failure actually killed someone in the group. Threshold: 400 centi-
 // yalms/4 yalms (same floor as the spread check) — comfortably above the
 // tightest-stacked trio's own mutual jitter in the confirmed pull (~2.4y
-// worst case) and comfortably below Ayumi's actual deviation (~9.3y, from
+// worst case) and comfortably below the PCT's actual deviation (~9.3y, from
 // her nearest self-target Pictomancer cast — she had no damageTaken or
 // self-heal sample in the window at all, precisely the scenario the
 // cast-based fallback exists for).
@@ -143,10 +143,10 @@
 // each other), so a job's two halves should always be near-mirror images
 // through center. White Mage's learned pair was NOT — north sat only
 // -151.5 off center while south sat +683 off, a 4.5x mismatch. Confirmed
-// failure (pull 17): Azura Salus (White Mage) stood at essentially that
+// failure (pull 17): the White Mage stood at essentially that
 // same under-shot "north" spot — only ~120 units north of center, when
 // she needed to be ~683 units north (this pull's telegraph was
-// north-safe-for-Support) — and overlapped into Sayacissa Morsaelth's
+// north-safe-for-Support) — and overlapped into the DRK's
 // spot, killing them both. Per the user directly: that position IS close
 // to correct for the OPPOSITE (south-safe) permutation, just mirrored
 // onto the wrong side — meaning the "north" LEARNED VALUE ITSELF was
@@ -161,7 +161,7 @@
 // the true one, never inflates it past true — so between two mirrored
 // samples, the smaller one is the (possibly) contaminated one and the
 // larger is trustworthy. (An average-based compromise was tried first —
-// it corrects the systemic skew but only pulls Azura's own pull-17
+// it corrects the systemic skew but only pulls the WHM's own pull-17
 // deviation to ~3.0 yalms, short of the 4-yalm floor; taking the larger
 // magnitude reaches ~5.7 yalms, comfortably past it.) A job with real
 // samples on only one half still mirrors it entirely (nothing to compare
@@ -173,14 +173,14 @@
 // second before the visual explosion/damage log entry — a player who
 // dodges in that final half-second can still take the hit (or, as here,
 // still cause someone ELSE to get overlapped) even though their FINAL,
-// logged position looks fine. Confirmed failure (pull 12): Azura Salus
+// logged position looks fine. Confirmed failure (pull 12): the WHM
 // was flagged, then un-flagged by the mirrorHalves fix above (her hit-
 // time position read as only ~2.9y off, under the floor) — but per the
-// user directly, she was standing on top of Archidel Del'archi and only
+// user directly, she was standing on top of the SGE and only
 // juked away at the last instant; the damage log's x/y already reflects
 // the POST-juke position, hiding the mistake that actually caused the
 // overlap. Her nearest self-heal tick ~1.9s before the hit (8398, 9974)
-// sits ~7.9y from her true spot and only ~2.15y from Archidel's own
+// sits ~7.9y from her true spot and only ~2.15y from the SGE's own
 // position — a far more consistent picture of "standing on top of him."
 //
 // `detectGravenImageSpreadErrors` now checks both the hit-time position
@@ -248,13 +248,13 @@
 //
 // ── WRONG HALF, NOT JUST WRONG SPOT (confirmed 2026-07-31, pull 15) ────────
 //
-// Confirmed failure: Salty Dango (Gunbreaker, Support) stood NORTH this
-// pull when south was the support-safe half, overlapping Sonder Dreams'
+// Confirmed failure: the Gunbreaker (Support) stood NORTH this
+// pull when south was the support-safe half, overlapping the RPR's
 // spread and killing them both — but `nearestHalf` reported a clean ~3.0y
 // deviation, not the ~12.4y that actually caused the death. The reason:
 // `nearestHalf` just picks whichever of a job's two LEARNED spots (north
 // or south) is physically closer, with no idea which one was actually
-// safe this pull. Dango's true position happened to closely reproduce
+// safe this pull. The GNB's true position happened to closely reproduce
 // Gunbreaker's learned NORTH pattern — the correct spot for a support
 // standing north on a pull where north is support-safe — so the check
 // scored him as "basically home," when he was actually on the wrong half
@@ -263,7 +263,7 @@
 // Fixed with `determineSupportSafeHalf`: read which half is actually
 // support-safe THIS pull straight from the pull's own data (majority vote
 // of every support's own hit position — a single misplaced support like
-// Dango is outvoted 3-1 by the others who went to the correct side), then
+// the GNB is outvoted 3-1 by the others who went to the correct side), then
 // measure each player's deviation against the learned spot for their
 // EXPECTED half (derived from their own role) specifically, not nearest-
 // of-either. Falls back to the old nearest-of-either behavior only when

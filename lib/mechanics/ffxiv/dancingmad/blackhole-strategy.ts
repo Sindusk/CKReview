@@ -722,7 +722,7 @@ function tetherSetForMoment(moment: number): number {
 // northeast per the user's VOD review; the LATEST near-center sample in that
 // window belongs to the trailing Shockwave combo and reads ~north instead,
 // which is what caused the SDA-only "Took Incorrect Black Hole" false
-// positive on Archidel Del'archi/Kade Kansado at tether #2) and cross-checked
+// positive on the SGE/SAM at tether #2) and cross-checked
 // against report VtdBqhLQkWJXMvDg pull 22's already-validated NW-for-
 // moments-3-5 finding (the first "Slap Happy" cast there reads ~315°; the
 // later Thunder III/second-Slap-Happy/Shockwave casts in the same window

@@ -543,7 +543,7 @@
 //
 // ── The confirmed failure ─────────────────────────────────────────────────
 //
-// 3MfQX7h29vPV4xYz pull 17, 13:25.10: Sayacissa Morsaelth held Beyond Death
+// 3MfQX7h29vPV4xYz pull 17, 13:25.10: one player held Beyond Death
 // + Black Wound and needed the Black Antilight. She took White instead. Two
 // observable consequences, both present in the log:
 //   - her wound SWAPPED B->W, the transition an Allagan Field player makes,
@@ -759,13 +759,13 @@ function detectFloodOfNaughtErrors(players: PlayerInfo[]): PullError[] {
 //
 // Nearest-neighbour distance separates the two cases with an enormous gap:
 //
-//   correct STACK  0.0 - 2.8 yalms  (worst: dQ8w p11 block 1, Annania 2.8)
-//   correct SPREAD 11.3 - 15.7      (best:  dQ8w p15 block 2, Rika 11.3)
+//   correct STACK  0.0 - 2.8 yalms  (worst: dQ8w p11 block 1, 2.8)
+//   correct SPREAD 11.3 - 15.7      (best:  dQ8w p15 block 2, 11.3)
 //
 // so the 7-yalm threshold sits in dead space with ~4y of margin on each
-// side. The confirmed failures land nowhere near it: Monsieur Mittens 1.7
-// and Ayumi Emi 0.7 (both owed a spread, both still in a stack), Karna
-// Ferrous 16.2 (owed a stack, standing on a spread spot).
+// side. The confirmed failures land nowhere near it: one player at 1.7
+// and a second at 0.7 (both owed a spread, both still in a stack), a third
+// at 16.2 (owed a stack, standing on a spread spot).
 //
 // Positions come from the Death Bolt / Death Wave damage events themselves —
 // targetResources on the resolution hit, i.e. each player's own position at
@@ -878,8 +878,8 @@ const ISOLATION_THRESHOLD_YALMS = 7;
 // with a single straggler, or one who drifted onto the wrong cluster.
 // Across all 5 clean blocks every correctly-stacked marker holder has
 // EXACTLY 2 others inside the isolation radius (6 stackers split 3/3), and
-// every correct spread has 0. Vmbf p20's Karna Ferrous has 0 while owing a
-// stack; Archidel Del'archi has 3 there, because Monsieur Mittens wrongly
+// every correct spread has 0. Vmbf p20's failed stacker has 0 while owing a
+// stack; a second player has 3 there, because a third wrongly
 // joined his group, and correctly stays unflagged.
 const MIN_STACK_COMPANIONS = 2;
 
@@ -989,14 +989,14 @@ function grandCrossStates(
  * Both halves of that matter. DeathEvent is the only trustworthy signal that
  * someone actually died — an earlier version of this scanned for a damage
  * event leaving the target at 0 HP, which a Dark Knight's Living Dead
- * produces without dying at all (dQ8w pull 15 has three such hits on Kitsune
- * Cassie minutes before Phase 4). But FFLogs records the DeathEvent ~2.0s
+ * produces without dying at all (dQ8w pull 15 has three such hits on one DRK
+ * minutes before Phase 4). But FFLogs records the DeathEvent ~2.0s
  * after the killing blow, and a marker placed there would sort AFTER the
  * Damage Down / Petrification errors the death itself causes. So the death
  * is taken from deathEvents and its timestamp from the 0-HP hit just before
  * it, falling back to the DeathEvent when the kill left no damage event at
- * all (Vmbf p20 Archidel: death at +811.38s, lethal hit at +809.38s; 3MfQ
- * p17 Sayacissa dies to an unresolved Beyond Death expiring, which carries
+ * all (Vmbf p20, one player: death at +811.38s, lethal hit at +809.38s; 3MfQ
+ * p17, one player dies to an unresolved Beyond Death expiring, which carries
  * no damage event and no killing ability id, so the fallback applies).
  */
 /**
@@ -1263,7 +1263,7 @@ function detectResolutionBlockErrors(
 //   47893  Death Bomb
 //
 // Death Bomb is a pure failure signal — it appears exactly 3 times in every
-// FF report on disk (dQ8w pull 15 on No Ri and Alerry Han, pull 3 on No Ri)
+// FF report on disk (dQ8w pull 15 on two players, pull 3 on the first of them)
 // and never on a correctly-resolved bomb. So detection anchors on the hit
 // itself rather than trying to prove movement: player movement is not
 // directly observable in FFLogs, and the position stream is far too sparse
@@ -1274,9 +1274,9 @@ function detectResolutionBlockErrors(
 // resolved (within 1s — observed 270ms in pull 15), then to the application
 // that removal closes, and finally to the Grand Cross that applied it.
 //
-// Where an action broke the stillness the log names it outright: Alerry Han
+// Where an action broke the stillness the log names it outright: one player
 // cast First Legacy at +832.03s, the exact millisecond his bomb expired, and
-// took 226,668 (his full health). No Ri has no action anywhere near his
+// took 226,668 (his full health). The other has no action anywhere near his
 // expiry, so his break was movement — the description omits the clause
 // rather than inventing one.
 
@@ -1362,9 +1362,9 @@ function detectAccelerationBombErrors(
       // +/-500ms search was wrong: an action AFTER the bomb already resolved
       // is innocent; a fake/motion bomb is not failed by acting at all, so
       // naming a cast there accuses the wrong thing; and the window has to
-      // be tight enough to exclude ordinary rotation. Alerry Han's First
+      // be tight enough to exclude ordinary rotation. One player's First
       // Legacy lands at exactly 0ms from his expiry (dQ8w p15) while his own
-      // previous GCD is 714ms earlier and No Ri's last action is 1,470ms
+      // previous GCD is 714ms earlier and the other's last action is 1,470ms
       // earlier — the 500ms window separates them cleanly.
       const breakingAction = stillness
         ? player.casts.find(
@@ -1460,7 +1460,7 @@ export function detectKefkaSaysErrors(
 
   if (death && causedByError) {
     // Not every kill has a named ability: 3MfQX7h29vPV4xYz pull 17's
-    // Sayacissa dies to an unresolved Beyond Death simply expiring, which
+    // one player dies to an unresolved Beyond Death simply expiring, which
     // FFLogs records with killingAbilityGameId 0 and resolves to the
     // placeholder "Environmental". Say "died" rather than name that.
     const namedCause = death.abilityId !== 0 && !/^environmental$/i.test(death.abilityName ?? "");

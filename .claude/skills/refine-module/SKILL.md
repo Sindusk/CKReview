@@ -39,11 +39,11 @@ Workflow tool unless the user asks. Briefs: [briefs.md](briefs.md).
   `wow/registry.ts`.
 - Unknown which pulls the VOD covers? Ask now.
 - **No `sheet.ts` beside the module** (lib/mechanics/fight-sheet.ts)?
-  Ask once, with step 2's questions, for the priorities and flex rules,
-  the spots (a diagram is fine) and which deaths end the pull per phase.
-  Write the sheet from the answers, by slot. Most past corrections were
-  "off their spot" or "should have flexed", learned one wrong call at a
-  time.
+  Ask once, with step 2's questions, whether they have a plan or diagram
+  to paste. Draft the rest from the logs, by slot. Never send a list of
+  strategy questions with no pull behind them: the user can't answer
+  those (2026-12-22). A draft item is settled by a question about one
+  pull at MM:SS that turns on it.
 
 ## 1. Prepare and analyze
 

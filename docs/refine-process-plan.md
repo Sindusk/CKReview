@@ -18,8 +18,9 @@ action lists". The skill and briefs already use them.
 - The trial review (see Order and gate). Nothing here is measured yet;
   the cost targets are estimates.
 - Phase 1 item 6, the Haiku trial.
-- The `draft` rows in `top/sheet.ts` and `dancingmad/sheet.ts` wait on the
-  user. Detection reads only `TOP_CONGA` from a sheet so far; wipe
+- The `draft` rows in `top/sheet.ts` and `dancingmad/sheet.ts`. The user
+  can't answer them in the abstract (2026-12-22): don't send that list
+  again. A row is confirmed only when a VOD review settles it. Detection reads only `TOP_CONGA` from a sheet so far; wipe
   conditions feed the analyst, not detection.
 - Evercold unknowns, each marked where it belongs in `lib/ffxiv-kit.ts` or
   `lib/ffl-job-data.ts`: how FFLogs marks the mode, both new jobs' subType

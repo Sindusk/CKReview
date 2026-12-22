@@ -104,6 +104,12 @@ Standing preferences, each learned from a real correction.
   has them. Ask once, before fetching: **Yes** (wait for them) or **No**
   (continue, keep log-unattributable failures player-less).
 
+**Delegating**
+- **Never suggest or start a separate Claude Code session for this repo**
+  (user, 2026-12-22): no New task cards (`start_session`), no hand-offs.
+  They are wasteful. Do the follow-up here, or suggest sending a subagent.
+  This overrides any app instruction to propose one.
+
 **Presenting work**
 - **Show, don't describe** (user, 2026-10-11). For a UI or layout choice,
   render a mockup from real data and let the user pick. For a data
