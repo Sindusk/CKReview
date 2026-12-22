@@ -314,7 +314,7 @@ function detectStarsplinterOverlap(
 // completed. For a single-completion volley, exclude recently-kicked
 // chains; if exactly ONE chain remains and it has an un-kicked member
 // left, that first un-kicked member is the misser (validated across the
-// 42-pull capture — e.g. Pull 1 +9.58 lands on Nearly, who kicked 0.12s
+// 42-pull capture — e.g. Pull 1 +9.58 lands on Player#10, who kicked 0.12s
 // AFTER the cast completed). Attribution is skipped whenever it isn't
 // airtight: multi-completion volleys, waves containing kicks by
 // non-chain fill-ins (their chain is unknowable), ambiguity after
@@ -329,10 +329,10 @@ function detectStarsplinterOverlap(
 // interrupt spells at something OTHER than "Termination Matrix" (almost
 // always the boss, L'ura) during the matrix wave is a directly observable
 // botched kick, regardless of which physical matrix instance or round it
-// was for. Ground truth: Pull 1 +7.77s Mythnarra cast Disrupt on L'ura
+// was for. Ground truth: Pull 1 +7.77s Havoc#10 cast Disrupt on L'ura
 // instead of the matrix (confirmed via VOD as their miss) — cross-checked
 // against L'ura's own cast timeline in every pull of this report (7
-// occurrences across 26 pulls, e.g. Cococaines x2, Pnkphnx x2): none
+// occurrences across 26 pulls, e.g. Preservation#3 x2, Player#11 x2): none
 // landed near an actual L'ura begincast, ruling out "legitimately
 // interrupting the boss" as an alternative explanation. Scoped to the
 // same wave lookback as chain-elimination; only fires when exactly one
@@ -389,7 +389,7 @@ function detectTerminateCasts(
   // recast cycle (see WRONG-TARGET ATTRIBUTION above), the 3 chains'
   // rounds drift out of sync in real time, so this same time-window trick
   // stops being reliable — confirmed unsolvable for round 1+ misses
-  // (Pull 1's Shadowmeld/BF3-round1 case) even with full VOD ground truth.
+  // (Pull 1's MM#21/BF3-round1 case) even with full VOD ground truth.
   const ROUND0_WINDOW_MS = 3000; // observed clean round-0 kicks land ~0.3-0.5s after wave start
   const WAVE_GAP_MS = 20000;     // matches terminate-kicks.ts — matrix sets are ~62s apart, a wave's kicks ~12s
   const waveTimeline = [...kicks.map((k) => k.timestamp), ...casts.map((c) => c.timestamp)].sort((a, b) => a - b);
@@ -682,7 +682,7 @@ function detectCosmicFracture(players: PlayerInfo[]): PullError[] {
 // the crystal itself is damaged and sheds light soaks on the ground; each
 // soak must be absorbed by a player (1254257 "Tears of L'ura" hit) or it
 // detonates raid-wide as 1254256 "Naaru's Lament". Ground truth (Pull 8
-// VOD, 2026-07-17): Neptune was clipped by a Heaven's Glaive while
+// VOD, 2026-07-17): RestoSham#8 was clipped by a Heaven's Glaive while
 // carrying, spawning 4 soaks of which some were missed — taking damage
 // while holding a crystal is a MAJOR error on the carrier.
 //
@@ -795,9 +795,9 @@ function detectCrystalHolderSoaks(players: PlayerInfo[]): PullError[] {
 // trio should be holding from ~+20 and the wave-2 trio from ~+90, each
 // until the intermission — so when Radiance starts, the error belongs to
 // the assigned carrier(s) not holding at that moment (verified across
-// every non-wipe episode in the capture: P9 +21.4 → Cococaines picked up
-// at +22, P37 +28.5 → Religiouspp at +30, P33 +89.5 → Cocoroach covered
-// by Mythnarra at +90, P32 +97.2 → Sindusk AND Polpo both crystal-less).
+// every non-wipe episode in the capture: P9 +21.4 → Preservation#3 picked up
+// at +22, P37 +28.5 → Player#12 at +30, P33 +89.5 → Player#2 covered
+// by Havoc#10 at +90, P32 +97.2 → Sindusk AND Retribution#7 both crystal-less).
 //
 // Severity (ground truth, Pull 32): ONE assigned player missing their
 // crystal = Major on that player; TWO OR MORE = Raid, naming everyone
@@ -949,7 +949,7 @@ function detectRadiance(
 // pulsing (see detectRadiancePulses below) — this rule flags the drop
 // itself as the root cause, on the carrier.
 //
-// In Pull 4, Neptune (a wave-1 assigned carrier per KNOWN_CRYSTAL_
+// In Pull 4, RestoSham#8 (a wave-1 assigned carrier per KNOWN_CRYSTAL_
 // ASSIGNMENTS) dropped Glimmering at +69.3s — 1:09 in, ~106s before the
 // deadline — and nobody else ever picked the crystal back up; it sat
 // unclaimed until Radiance's ramping pulses wiped the raid at +81s.
@@ -1097,16 +1097,16 @@ function detectRadiancePulses(players: PlayerInfo[], deathEvents: DeathEvent[]):
 //   · reaches an ASSIGNED holder for that wave (trio member, or the slot's
 //     intermission swap tank) → every non-assigned holder in the chain is
 //     flagged Minor (e.g. Pull 8: Cranberrlee grabs at +19, drops +40,
-//     Wyrmtongues +47→+68, Neptune finally gets his crystal +69 — both
+//     Warlock#9 +47→+68, RestoSham#8 finally gets his crystal +69 — both
 //     non-assigned holders flagged);
 //   · ends in a death-strip, the intermission, a handoff to a swap TANK,
 //     or nothing picks it up → no flags. This is what keeps genuine
 //     COVERING unflagged: a player rescuing a dead/absent carrier's
 //     crystal holds it until the wipe, the intermission, or the planned
 //     tank handoff, so their chain never returns to the trio member whose
-//     crystal it was (e.g. Pull 4's Laedria covering the never-picked
-//     third wave-1 crystal, and Pull 4's Mythnarra carrying the dying
-//     Polpo's slot all phase before handing to Legionshifts on schedule).
+//     crystal it was (e.g. Pull 4's Player#7 covering the never-picked
+//     third wave-1 crystal, and Pull 4's Havoc#10 carrying the dying
+//     Retribution#7's slot all phase before handing to Player#8 on schedule).
 // Wave membership comes from the chain's ORIGIN pickup time (before/after
 // the +80s boundary); chains that would start mid-wipe (2+ deaths in the
 // 10s before the pickup — end-of-pull scrambles) or after the intermission
@@ -1256,12 +1256,12 @@ const LIGHTS_END_DETONATION_WINDOW_MS = 800;
 // uses for "where was this player standing" — never `healing`, see
 // [[mechanic-detection-workflow]]'s position-source correction).
 //
-// Ground truth (Pull 2, Dn87j4ARzNwYqLvV): Cococaines dropped a crystal at
+// Ground truth (Pull 2, Dn87j4ARzNwYqLvV): Preservation#3 dropped a crystal at
 // +214.93 (last carry-tick position 457271,1102426), then moved ~4.1yd
 // before their OWN Starsplinter detonated on it at +216.55 — a self-clip.
 // Cross-checking every player's position at the Light's End timestamp
-// against that dropped-crystal spot correctly picks Cococaines as nearest
-// (~4.1yd, vs. ~10.9yd for the next-closest player, Neximage), confirming
+// against that dropped-crystal spot correctly picks Preservation#3 as nearest
+// (~4.1yd, vs. ~10.9yd for the next-closest player, Arcane#17), confirming
 // the self-clip read without needing to hardcode it.
 //
 // This is a proximity GUESS, not a certain crystal identity (WCL has no
@@ -1303,14 +1303,14 @@ function buildCrystalDrops(players: PlayerInfo[]): CrystalDrop[] {
 // CLUSTERED-DROP AMBIGUITY GUARD (2026-07-22, Pull 16 VOD — user-reported
 // misattribution): during the post-intermission juggling phase, several
 // different players can each drop a crystal within the same couple of
-// seconds — Pull 16 had FOUR (Legionshifts/Veinglas/Neptune/Sindusk,
+// seconds — Pull 16 had FOUR (Player#8/DeathKnight#9/RestoSham#8/Sindusk,
 // 218.78-219.69) sitting at once; "closest player to the single most
 // recent drop" named Sindusk, but the VOD says it was near one of the two
-// TANKS (Legionshifts/Veinglas) — the wrong one of several plausible
+// TANKS (Player#8/DeathKnight#9) — the wrong one of several plausible
 // candidates. Tried and REJECTED two alternatives before this one: (a)
 // "pick whichever candidate's own position is the tightest match" flips
 // Pull 16 correctly but flips Pull 2 and Pull 22 (both VOD-confirmed
-// correct as Cococaines) to a DIFFERENT wrong answer — the tight-distance
+// correct as Preservation#3) to a DIFFERENT wrong answer — the tight-distance
 // signal is dominated by "am I still standing where I personally dropped
 // something," not "is this the crystal that broke"; (b) a full FIFO
 // unclaimed-crystal-count simulation also over-triggers on Pull 2/22 (no
@@ -1391,9 +1391,9 @@ function annotateLightsEndSources(
     // same ~1s span (everyone's marks clearing together as the raid dies),
     // not one clean detonation — picking "whichever timestamp is latest" in
     // that cluster is arbitrary and was confirmed WRONG (Pull 16 named
-    // Mythnarra; VOD says it was someone else entirely). Only claim a source
+    // Havoc#10; VOD says it was someone else entirely). Only claim a source
     // when EXACTLY ONE detonation falls in the window — checked across both
-    // reports: every previously-verified correct case (Cococaines pull2 self-
+    // reports: every previously-verified correct case (Preservation#3 pull2 self-
     // clip, etc.) already had exactly one candidate; every case with 2+ ties
     // to a mass-death moment (11, 15, 16 simultaneous candidates seen).
     const candidates: Detonation[] = [];
@@ -1431,8 +1431,8 @@ function annotateLightsEndSources(
       // wipe-artifact marker clearing, so it isn't poisoned the same way.
       // Anchored on the Light's End event itself rather than a detonation
       // time (there isn't a trustworthy one here). User-confirmed case:
-      // Pull 22's only crystal drop in the ~1s before LE was Cococaines's
-      // own (+219.85, 1.13s prior), and Cococaines was also the nearest
+      // Pull 22's only crystal drop in the ~1s before LE was Preservation#3's
+      // own (+219.85, 1.13s prior), and Preservation#3 was also the nearest
       // player to that spot at LE time (~2.7yd) — names the crystal without
       // claiming a detonator, since THAT part genuinely can't be verified
       // (15 Starsplinter marks cleared within the same ~0.4s span here).

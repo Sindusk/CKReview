@@ -5,9 +5,9 @@
 // Conduit cooldowns). Built in the WoWAnalyzer audit's phase 3
 // (docs/wowa-audit/monk-windwalker.md), every rule valued as damage lost.
 // Measured 2026-10-17 on Entombed Sentinels Mythic kills: the top parses
-// Styphi (ACmXHMFtaPLR9k8w), Jordomonk (VWMbYPRyxCAmhZFj), Neyha
-// (LckJC7GMhQvD6rdw) and Krylest (xN9cWhzbvqTVfrG8); the weaker Blkphnx
-// (qpZx3mWaG7gcDdYB, the case study), Shoccemnk (PAgdKqkXDTRfLnJy), Leluu
+// Windwalker#17 (ACmXHMFtaPLR9k8w), Windwalker#8 (VWMbYPRyxCAmhZFj), Windwalker#13
+// (LckJC7GMhQvD6rdw) and Windwalker#11 (xN9cWhzbvqTVfrG8); the weaker Windwalker#1
+// (qpZx3mWaG7gcDdYB, the case study), Windwalker#15 (PAgdKqkXDTRfLnJy), Windwalker#12
 // (v8bmgMAdcnBCj9Ya) and ßacardi (wWx8B1GPZMLghAyz, Shado-Pan). Spell ids
 // are from those logs' masterData.
 //
@@ -41,47 +41,47 @@
 // with the Fists average inside the burst (Zenith or Invoke Xuen,
 // 123904) for held time inside it. The average, not the cycle's own: a
 // held second pushes every later Fists back, and a burst cycle can
-// rebuild in 3–4s (Spiritbound, Vashnik 4:44), which priced one held
+// rebuild in 3–4s (Windwalker#16, Vashnik 4:44), which priced one held
 // second at a third of a Fists.
 //
 // Held into the burst: a Fists inside Zenith / Xuen did 1.5–2.4× one
-// outside (one target, medians; e.g. Styphi 373k → 586k, Blkphnx 228k →
+// outside (one target, medians; e.g. Windwalker#17 373k → 586k, Windwalker#1 228k →
 // 537k), so holding one that's ready just before the window pays for a
 // few seconds. A hold that ends in the first BURST_GRACE_MS of a window,
 // having started before it, is excused up to its break-even: (Fists
 // inside − outside) ÷ the value of one held second outside, and never
 // past one recharge: a Fists ready longer before the window than that
 // could have been pressed and been back in time. The top players all do
-// this: Styphi 7s into 4:32, Neyha 4.5s into 4:36, Krylest 4s into 1:30.
+// this: Windwalker#17 7s into 4:32, Windwalker#13 4.5s into 4:36, Windwalker#11 4s into 1:30.
 //
 // Measured (lost a pull):
-// - top, Entombed Sentinels: Styphi, Neyha, Chumfu (GndQ9VFWtLzNjKpk),
-//   Kreemoncow (baRCnPv62YQ1dJZN) none; Krexonaut (dG8D9y6WxrfmtgXp) 21k;
-//   Elevatedhota (JvQpZk3CXj78Dx2f) 30k; Krylest 35k; Candybrew
-//   (Vr8dLPtFYWA4G1yg) 44k; Chijing (MLy7nw8kaW1D394Y) 63k; Jordomonk
+// - top, Entombed Sentinels: Windwalker#17, Windwalker#13, Windwalker#4 (GndQ9VFWtLzNjKpk),
+//   Windwalker#9 (baRCnPv62YQ1dJZN) none; Windwalker#10 (dG8D9y6WxrfmtgXp) 21k;
+//   Windwalker#5 (JvQpZk3CXj78Dx2f) 30k; Windwalker#11 35k; Windwalker#2
+//   (Vr8dLPtFYWA4G1yg) 44k; Windwalker#3 (MLy7nw8kaW1D394Y) 63k; Windwalker#8
 //   233k, 190k of it one cycle: ready in Stasis at 4:19, then 9s of other
-//   spenders (4:34–4:43) before his 4:47 Zenith. Vashnik: Spiritbound
+//   spenders (4:34–4:43) before his 4:47 Zenith. Vashnik: Windwalker#16
 //   (hjHXmdnJFwTPpMtK, 98th) 224k.
-// - weaker: Blkphnx 394k (240k at 4:32–4:45: Tiger Palm / Blackout Kick
+// - weaker: Windwalker#1 394k (240k at 4:32–4:45: Tiger Palm / Blackout Kick
 //   for 13s after Stasis with it ready, into Xuen at 4:45; 9.9s of it
 //   excused), and 8.08M over his static's 14 pulls (gVDPhzp61Zm29HMw;
 //   up to 1.62M, Coiled Altar 2:38–3:12); ßacardi (Shado-Pan, no Heart)
 //   1.17M, 613k of it 2:46–3:44, a minute of Tiger Palm / Blackout Kick
-//   into Zenith; Omzo (9w3bK4qhrRC82gVX, Vashnik 20th) 384k; Leluu 93k;
-//   Shoccemnk 15k. Most of the weaker players' long holds (Leluu
-//   0:45–1:05 and 6:09–6:28, Shoccemnk's 4:15) sit in Vitriolic Stasis and
+//   into Zenith; Windwalker#14 (9w3bK4qhrRC82gVX, Vashnik 20th) 384k; Windwalker#12 93k;
+//   Windwalker#15 15k. Most of the weaker players' long holds (Windwalker#12
+//   0:45–1:05 and 6:09–6:28, Windwalker#15's 4:15) sit in Vitriolic Stasis and
 //   aren't counted; WoWAnalyzer counts them, hence its 65% vs 84%.
 //
 // ── Zenith Stomp unused (zenithStompUnused) ────────────────────────────
 // With the talent that grants them, Zenith puts STOMPS_GRANTED Zenith
 // Stomp casts (1291484, the buff; cast and hits 1272696) on the player
-// for the window: Gransonn and Spiritbound (Vashnik, 99th / 98th) pressed
+// for the window: Windwalker#6 and Windwalker#16 (Vashnik, 99th / 98th) pressed
 // 12 for 6 Zeniths and let none run out. A window that ends with no stomp
 // pressed at its end lost the ones not pressed, each worth the player's
 // Zenith Stomp (its hits within STOMP_HIT_MS) less a Tiger Palm / Blackout
 // Kick GCD (it takes a GCD). A window mostly in forced time isn't counted.
 // Measured: ßacardi 7 of 16 unused (0:20, 1:04, 2:12, 4:37, 6:15): 7 ×
-// (188k − 51k) = 964k; Blkphnx 1 each on Kith'ix Pull 2 and Nek'zali
+// (188k − 51k) = 964k; Windwalker#1 1 each on Kith'ix Pull 2 and Nek'zali
 // Pull 2 of 14 pulls; the other players don't take the talent.
 
 import type { PlayerEvent } from "@/types/PlayerInfo";

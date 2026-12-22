@@ -7,25 +7,25 @@
 // WoWAnalyzer's Fire is `lagging` (12.0.7 against the game's 12.1.0), so
 // each rule was tested against the log first. Fire is rare: 28 ranked
 // Mythic kills on Entombed Sentinels, 24 on Vashnik. Measured 2026-10-17 on
-// 12 Fire player-pulls, all Mythic kills: the top Émptinêss
-// (W427KLQwB9hXqAfz fight 22, Entombed Sentinels, 100th), 小鸟游小埋
+// 12 Fire player-pulls, all Mythic kills: the top Fire#9
+// (W427KLQwB9hXqAfz fight 22, Entombed Sentinels, 100th), Fire#11
 // (R9HCnxJzBgXraKMb fight 10, Entombed Sentinels, 96.4th; jhdCVyFKxJwG2qQr
-// fight 4, Vashnik, 95.8th), Broadum (FAfJNjrknD9QGaLw fight 22, Entombed
-// Sentinels, 92.9th), Tinghao (rYNXvKqbzVQDmgPJ fight 14, Vashnik, 100th),
-// Экседо (mGAyZR62qcFhKCT7 fight 16, Vashnik, 91.7th), Reinyy
-// (6kHtGaQXCMWYxFpZ, Entombed Sentinels, 89.3th); the weaker Portalscroll
-// (JQVkMCb8T324yWca, Entombed Sentinels, 39.3th), Sikeyzlol
-// (f892cqQTxC6wMktL fight 43, Entombed Sentinels, 10.7th), Katbelle
-// (Ndh2H6Qw4Pp1qaMk, Vashnik, 8.3th), Splean (fqTXM7bjZ1AzPW4a fight 36,
-// Vashnik, 4.2th) and Wardaalsahra (bahTK6jXp9kZDzd4 fight 15, Entombed
+// fight 4, Vashnik, 95.8th), Fire#1 (FAfJNjrknD9QGaLw fight 22, Entombed
+// Sentinels, 92.9th), Fire#7 (rYNXvKqbzVQDmgPJ fight 14, Vashnik, 100th),
+// Fire#10 (mGAyZR62qcFhKCT7 fight 16, Vashnik, 91.7th), Fire#4
+// (6kHtGaQXCMWYxFpZ, Entombed Sentinels, 89.3th); the weaker Fire#3
+// (JQVkMCb8T324yWca, Entombed Sentinels, 39.3th), Fire#5
+// (f892cqQTxC6wMktL fight 43, Entombed Sentinels, 10.7th), Fire#2
+// (Ndh2H6Qw4Pp1qaMk, Vashnik, 8.3th), Fire#6 (fqTXM7bjZ1AzPW4a fight 36,
+// Vashnik, 4.2th) and Fire#8 (bahTK6jXp9kZDzd4 fight 15, Entombed
 // Sentinels, 3.6th). Spell ids are from those logs' masterData.
 //
 // Talents (from casts and buffs): 11 of 12 are Sunfury (Spellfire Sphere,
-// Arcane Phoenix's Greater Pyroblast); Sikeyzlol is Frostfire (Frostfire
+// Arcane Phoenix's Greater Pyroblast); Fire#5 is Frostfire (Frostfire
 // Bolt 431044 is his filler, no Fireball or Scorch, no Heat Shimmer).
 // Nobody presses Phoenix Flames. Everyone takes Meteor (one into each
 // Combustion, one between), Hyperthermia (a 4s buff once a Combustion
-// cycle), Pyroclasm, Fired Up and Glorious Incandescence; all but Sikeyzlol
+// cycle), Pyroclasm, Fired Up and Glorious Incandescence; all but Fire#5
 // take Heat Shimmer.
 //
 // ── The Hot Streak engine, as the log shows it ─────────────────────────
@@ -35,9 +35,9 @@
 // is up makes nothing: on all 12 player-pulls no Heating Up was ever applied
 // while Hot Streak was up (0 of 1,679 gains), and no Fire Blast hit under it
 // was followed by one. Hot Streak never ran out (1 of 1,591 removals without
-// a Pyroblast or Flamestrike beside it, 0.13s before Portalscroll's death;
+// a Pyroblast or Flamestrike beside it, 0.13s before Fire#3's death;
 // longest span 13.3s), so it has no measured duration and isn't in procs.ts.
-// Heating Up converts on 89–99% of its removals for everyone (Katbelle 117
+// Heating Up converts on 89–99% of its removals for everyone (Fire#2 117
 // of 131, the top players 132–158 of 134–160).
 //
 // ── Fire Blast under Hot Streak (fireBlastUnderHotStreak) ──────────────
@@ -45,7 +45,7 @@
 // crit on nothing: the Pyroblast first, then the Fire Blast, would have
 // turned the Pyroblast's Heating Up into the next Hot Streak. The common
 // shape is a double press (two Fire Blasts 0.5s apart after a Pyroblast,
-// Katbelle 9 of her 18), or a Fire Blast pressed while a Pyroblast that
+// Fire#2 9 of her 18), or a Fire Blast pressed while a Pyroblast that
 // lands as a crit is in flight. A press within REACT_MS of the Hot Streak
 // gain isn't counted (no one can react to it).
 // Value: one crit lost, half a Hot Streak, since every Hot Streak takes two
@@ -56,13 +56,13 @@
 // Inside Combustion a Fire Blast is often worth a whole Hot Streak (each
 // Pyroblast's own crit makes the Heating Up a Fire Blast converts), but
 // a player who double-presses Fire Blast there usually has charges to
-// spare (Katbelle cast 17 Fire Blasts to 13 Pyroblasts at 0:15), so the
+// spare (Fire#2 cast 17 Fire Blasts to 13 Pyroblasts at 0:15), so the
 // half is kept there too.
-// Measured (lost a pull): top players Émptinêss and Tinghao none, Экседо 40k
-// (1), Reinyy 74k (1, 3:57), 小鸟游小埋 97k (1) and 213k (2), Broadum 304k (3;
-// 1:20). Weaker: Katbelle 1.60M (16, 10 in Combustion; Vashnik 0:15.7–0:21.0,
-// four double presses), Splean 547k (7), Wardaalsahra 227k (3), Portalscroll
-// 135k (1), Sikeyzlol 57k (2). A small loss the top players make too, two to
+// Measured (lost a pull): top players Fire#9 and Fire#7 none, Fire#10 40k
+// (1), Fire#4 74k (1, 3:57), Fire#11 97k (1) and 213k (2), Fire#1 304k (3;
+// 1:20). Weaker: Fire#2 1.60M (16, 10 in Combustion; Vashnik 0:15.7–0:21.0,
+// four double presses), Fire#6 547k (7), Fire#8 227k (3), Fire#3
+// 135k (1), Fire#5 57k (2). A small loss the top players make too, two to
 // five times larger on the weaker.
 //
 // ── Combustion window (combustionWindow) ───────────────────────────────
@@ -70,9 +70,9 @@
 // window was, but the premium is the player's own core damage per GCD press
 // inside Combustion ÷ outside, less one (+72–280% on the 12; see below). The
 // shared bonus read only non-crit hits, nearly none inside Combustion, and
-// capped at 30%. Measured: none on the seven top players; Splean 2.25M (0:25
-// on Vashnik: 8 of 13 GCDs, four Fire Blasts back to back), Wardaalsahra
-// 331k (2:08), Sikeyzlol 215k (0:09), Katbelle 187k (1:25, 3:29). With the
+// capped at 30%. Measured: none on the seven top players; Fire#6 2.25M (0:25
+// on Vashnik: 8 of 13 GCDs, four Fire Blasts back to back), Fire#8
+// 331k (2:08), Fire#5 215k (0:09), Fire#2 187k (1:25, 3:29). With the
 // shared bonus these read 41–347k.
 //
 // ── Combustion's worth per use (combustionValue) ───────────────────────
@@ -81,15 +81,15 @@
 // flat 60s on every top player outside Stasis (60.0–63.9s between presses
 // on Entombed Sentinels; Vashnik's top players press every 83–86s, held for
 // the Venoms after each Imbibe, which the fight's hold windows excuse;
-// Splean on Vashnik pressed at 60.0s and 63.3s). The crits it adds don't
+// Fire#6 on Vashnik pressed at 60.0s and 63.3s). The crits it adds don't
 // shorten it (32–55 crits per cycle, interval unchanged).
 // A use is worth what its window adds: the player's core damage per GCD
 // press (Pyroblast, Fire Blast, Scorch, Fireball, Flamestrike, Frostfire
 // Bolt hits) inside Combustion minus outside, × their presses per window,
 // × their Ignite factor. Per press, so downtime outside doesn't inflate it;
 // Meteor, trinkets and pets are left out. Measured ×1.7–3.8 per press: a
-// use is 1.4–2.8M on Entombed Sentinels (Émptinêss 2.56M), 1.8–7.8M on
-// Vashnik (Flamestrike into the Venoms' adds: Tinghao 6.14M, 小鸟游小埋
+// use is 1.4–2.8M on Entombed Sentinels (Fire#9 2.56M), 1.8–7.8M on
+// Vashnik (Flamestrike into the Venoms' adds: Fire#7 6.14M, Fire#11
 // 7.77M).
 
 import type { PlayerInfo } from "@/types/PlayerInfo";

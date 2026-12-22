@@ -809,7 +809,7 @@ function detectAvoidable(players: PlayerInfo[], life: Life, from: number, to: nu
  * correct bait turns the rotation out of the arena, so lines on the party
  * mean the arm was baited inwards and the baiter is named, not the players
  * hit (a player who was in the fight, 2026-10-15: "if people are getting
- * hit, especially 6, that's an arm baited incorrectly"). F18: Sumi's arm
+ * hit, especially 6, that's an arm baited incorrectly"). F18: one player's arm
  * (#4, its logged target, 1.5y) hit three; K8: arm #6 hit six. Only the
  * three right arms are in the log at all (the left arms' casts and hits
  * never are); a right arm with no clear nearest player stays player-less.

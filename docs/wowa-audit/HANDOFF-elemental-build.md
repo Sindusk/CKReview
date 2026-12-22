@@ -33,7 +33,7 @@ YYYY-MM-DD." in its notes, and a row the user rejects goes back to
    "perfect"). What drives Ancestor damage is already checked: how many
    get summoned is Stormkeeper's drift check (`stormkeeper` in ranged.ts),
    and what the player does while they're out is `ancestorIdle` and
-   `chainLightningOneTarget`. For scale, Elemeta on Vashnik Pull 3 had 23
+   `chainLightningOneTarget`. For scale, Elemental#2 on Vashnik Pull 3 had 23
    summons and the Ancestors did 21.8M. Proposed: `no-damage`.
 2. **statistics** (display only): the Master of the Elements table,
    Stormkeeper damage, Aftershock refunds, Offering From Beyond, the
@@ -42,7 +42,7 @@ YYYY-MM-DD." in its notes, and a row the user rejects goes back to
    "Stormkeeper before Ascendance", is **not valued**. Every player,
    top seven included, presses Stormkeeper about 2s before Ascendance,
    and its two boosted casts are gone when Ascendance starts. Only
-   Kullingen at 4:28 and Unlucky at 4:14 had it up at an Ascendance
+   Elemental#4 at 4:28 and Elemental#11 at 4:14 had it up at an Ascendance
    start (`_scratch/skasc.js`). Holding Stormkeeper for Ascendance would
    cost Stormkeeper uses (it comes back in under 60s, Ascendance every
    120s). Asked: approve `no-damage` for the display parts, and should
@@ -115,10 +115,10 @@ Run them from the repo root.
   streams).
 
 Sample data:
-- Cocroach's 12 Elemental pulls in `gVDPhzp61Zm29HMw`;
-- top parses `Vr8dLPtFYWA4G1yg` (Malegusxd), `baRCnPv62YQ1dJZN` (Fauni),
-  `JvQpZk3CXj78Dx2f` (Kullingen, Spongêbob), `r9CX1kpRGLmKJH4M` (Elemeta,
-  Unlucky) and `9w3bK4qhrRC82gVX` (Shaziggla).
+- Elemental#1's 12 Elemental pulls in `gVDPhzp61Zm29HMw`;
+- top parses `Vr8dLPtFYWA4G1yg` (Elemental#5), `baRCnPv62YQ1dJZN` (Elemental#3),
+  `JvQpZk3CXj78Dx2f` (Elemental#4, Elemental#9), `r9CX1kpRGLmKJH4M` (Elemental#2,
+  Elemental#11) and `9w3bK4qhrRC82gVX` (Elemental#8).
 
 The WoWAnalyzer pages are not on disk (`sampledata/damage-wow/` is
 empty).

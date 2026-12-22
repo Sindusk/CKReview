@@ -18,7 +18,7 @@ export const WOW_HASTE_STATUSES: { id: number; name: string; note: string }[] = 
   { id: 48517,   name: "Eclipse (Solar)",               note: "Balance; ×0.896" },
   { id: 102560,  name: "Incarnation: Chosen of Elune",  note: "Balance; raw ×0.88, collinear with Eclipse" },
   { id: 279709,  name: "Starlord",                      note: "Balance; raw ×0.85" },
-  { id: 31884,   name: "Avenging Wrath",                note: "Retribution; instants ×0.84 raw over 115 (without it Polpo's base GCD read 1050ms, his rating says ~1240)" },
+  { id: 31884,   name: "Avenging Wrath",                note: "Retribution; instants ×0.84 raw over 115 (without it Retribution#7's base GCD read 1050ms, his rating says ~1240)" },
   { id: 263806,  name: "Wind Gust",                     note: "Elemental; ×0.923" },
   { id: 173183,  name: "Elemental Blast: Haste",        note: "Elemental; ×0.941" },
   { id: 1307927, name: "Venomcursed Haste",             note: "gear; ×0.940 / ×0.964 (2 players)" },

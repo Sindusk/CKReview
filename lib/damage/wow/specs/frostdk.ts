@@ -8,15 +8,15 @@
 // valued as damage lost. WoWAnalyzer's Frost is `lagging` (12.0.7 against
 // a 12.1.0 clone), so its rules were checked against the log, not trusted.
 // Measured 2026-10-17 on the 31 Frost DK player-pulls on disk, all Mythic:
-// the top parses Winningdk (dG8D9y6WxrfmtgXp, Entombed Sentinels 99.6th),
-// Vildk (tcdpmV7MBHK1jGYk, Vashnik 99.5th; NvX17Tb9yMY8QrDf, Entombed
-// Sentinels 96.6th), 眼口补偿器 (78hvzrVRXKn6NYMa fight 23, Vashnik 100th,
-// fetched for this pass, with 丨伏钥丶 beside him), Jiyeon
-// (aZ6NnwL8g9PdpGJ1, 97.9th), 哈克克 (K4x8cMZYVpGCDbJH) and Сацкэх
-// (Vr8dLPtFYWA4G1yg, 92.4th); the weaker Bingling (83.7th), 剑尖上独舞
-// (82.5th), Arstok (74th), Macdéath (Ftj4vwHf9RazPcqV, 62nd), Quimidki
-// (59th), Kãell (56th), Pinkmango and 风格狂 on Vashnik, and the static's
-// Veinglas (16 pulls on seven bosses, gVDPhzp61Zm29HMw). Spell ids are from
+// the top parses FrostDK#9 (dG8D9y6WxrfmtgXp, Entombed Sentinels 99.6th),
+// FrostDK#8 (tcdpmV7MBHK1jGYk, Vashnik 99.5th; NvX17Tb9yMY8QrDf, Entombed
+// Sentinels 96.6th), FrostDK#14 (78hvzrVRXKn6NYMa fight 23, Vashnik 100th,
+// fetched for this pass, with FrostDK#11 beside him), FrostDK#3
+// (aZ6NnwL8g9PdpGJ1, 97.9th), FrostDK#13 (K4x8cMZYVpGCDbJH) and FrostDK#10
+// (Vr8dLPtFYWA4G1yg, 92.4th); the weaker FrostDK#2 (83.7th), FrostDK#12
+// (82.5th), FrostDK#1 (74th), FrostDK#5 (Ftj4vwHf9RazPcqV, 62nd), FrostDK#7
+// (59th), FrostDK#4 (56th), FrostDK#6 and FrostDK#15 on Vashnik, and the static's
+// DeathKnight#9 (16 pulls on seven bosses, gVDPhzp61Zm29HMw). Spell ids are from
 // those logs' masterData.
 //
 // Talents (from casts, buffs and hits; CombatantInfo gives talent entry ids
@@ -43,51 +43,51 @@
 // - it runs out: a removal with no Obliterate, Frostscythe or Exterminate
 //   within 200ms, 9.4–11.5s after the last gain (every stack held goes);
 // - Empower Rune Weapon (47568) pressed at two stacks. Every ERW grants a
-//   Killing Machine (all 24 of Winningdk's, the same on every player), so
+//   Killing Machine (all 24 of FrostDK#9's, the same on every player), so
 //   at the cap it's lost (logged as a refresh). Its gain can log a few ms
 //   before the cast, so the stacks are read 150ms before it.
 // Natural procs at the cap (melee crits) aren't counted: 20–82 a pull on
-// everyone, the top players included (Winningdk 39, 眼口补偿器 60).
-// Measured, lost a pull (ERW at the cap + expiries): top Jiyeon none,
-// 哈克克 70k (1), Vildk 0–77k, Winningdk 68k, Сацкэх 61k, 眼口补偿器
-// 137k (2); weaker Veinglas 58–665k (The Coiled Altar Pull 1: 8 ERWs at
-// the cap, the first at 0:10; Ula'tek 537k), Pinkmango 459k (9), 风格狂
-// 363k, Macdéath 257k, Kãell 186k, 剑尖上独舞 122k.
+// everyone, the top players included (FrostDK#9 39, FrostDK#14 60).
+// Measured, lost a pull (ERW at the cap + expiries): top FrostDK#3 none,
+// FrostDK#13 70k (1), FrostDK#8 0–77k, FrostDK#9 68k, FrostDK#10 61k, FrostDK#14
+// 137k (2); weaker DeathKnight#9 58–665k (The Coiled Altar Pull 1: 8 ERWs at
+// the cap, the first at 0:10; Ula'tek 537k), FrostDK#6 459k (9), FrostDK#15
+// 363k, FrostDK#5 257k, FrostDK#4 186k, FrostDK#12 122k.
 //
 // ── Rime overwritten (rimeOverwritten) ─────────────────────────────────
 // Rime (59052) makes the next Howling Blast free and worth 107–183k (the
 // player's own presses that spent it, all hits to the next press or 1.5s)
 // against 12–15k without. In this build Rime comes from Frost Strike or
-// Glacial Advance pressed with Frostreaper up (57 of Winningdk's 60
+// Glacial Advance pressed with Frostreaper up (57 of FrostDK#9's 60
 // gains), so pressing one while Rime is held logs a "refreshed" Rime and
 // loses the held proc: Howling Blast first would have kept both. Each
-// gain matches one Howling Blast (Veinglas Vashnik Pull 1: 45 gains, 11
+// gain matches one Howling Blast (DeathKnight#9 Vashnik Pull 1: 45 gains, 11
 // overwritten, 36 Howling Blasts). Counted: a refresh beside (±150ms) a
 // Frost Strike or Glacial Advance press, outside forced time. Lost: the
 // player's Rime Howling Blast less their average GCD (the free GCD would
 // have gone to something). Rime never runs out (0 of 1,347 gains on the
 // samples), so it has no duration and no expiry check.
-// Measured, all refreshes of all gains: top Jiyeon, Vildk, Сацкэх 0–2%,
-// 哈克克 6%, Winningdk 7%; weaker Veinglas 6–24% (median 13%), Pinkmango
-// 15%, 剑尖上独舞 13%, Kãell 11%. Lost a pull (only those beside a Frost
-// Strike or Glacial Advance): top Jiyeon, 哈克克, Сацкэх none, Vildk 55k,
-// 眼口补偿器 146k (2), Winningdk 246k (3 of 60); weaker Veinglas
-// 110k–1.05M (Vashnik Pull 1: 11 of 45, the first at 0:15), Pinkmango
-// 777k, 丨伏钥丶 485k, 剑尖上独舞 432k, Kãell 408k.
+// Measured, all refreshes of all gains: top FrostDK#3, FrostDK#8, FrostDK#10 0–2%,
+// FrostDK#13 6%, FrostDK#9 7%; weaker DeathKnight#9 6–24% (median 13%), FrostDK#6
+// 15%, FrostDK#12 13%, FrostDK#4 11%. Lost a pull (only those beside a Frost
+// Strike or Glacial Advance): top FrostDK#3, FrostDK#13, FrostDK#10 none, FrostDK#8 55k,
+// FrostDK#14 146k (2), FrostDK#9 246k (3 of 60); weaker DeathKnight#9
+// 110k–1.05M (Vashnik Pull 1: 11 of 45, the first at 0:15), FrostDK#6
+// 777k, FrostDK#11 485k, FrostDK#12 432k, FrostDK#4 408k.
 //
 // ── Frostscythe on one enemy (frostscytheOneTarget) ────────────────────
 // Frostscythe (207230) costs Obliterate's two runes and spends Killing
 // Machine the same way. On one enemy it hits for 21–103k with Killing
 // Machine (median ~42k) against the same player's Obliterate with it,
 // 81–108k; on two it's about even (51–126k), and from three it wins
-// (top players press it on 4–5 enemies: 眼口补偿器 26 presses, 25 on five).
+// (top players press it on 4–5 enemies: FrostDK#14 26 presses, 25 on five).
 // A press that hit at most one enemy (its hits to the next press or
 // 500ms) lost the player's Obliterate (with or without Killing Machine, as
 // the press was) less its own damage. Measured (lost a pull): top
-// 眼口补偿器, Vildk, 哈克克 none (the Entombed Sentinels top players don't
-// press it); 丨伏钥丶 37k. Weaker Macdéath 1.36M (Ftj4vwHf9RazPcqV, 26 of
-// 74 presses on one enemy, from 0:27), 风格狂 582k (12 of 25), Veinglas
-// 17–217k on 9 of 16 pulls, 剑尖上独舞 115k, Pinkmango 79k.
+// FrostDK#14, FrostDK#8, FrostDK#13 none (the Entombed Sentinels top players don't
+// press it); FrostDK#11 37k. Weaker FrostDK#5 1.36M (Ftj4vwHf9RazPcqV, 26 of
+// 74 presses on one enemy, from 0:27), FrostDK#15 582k (12 of 25), DeathKnight#9
+// 17–217k on 9 of 16 pulls, FrostDK#12 115k, FrostDK#6 79k.
 //
 // ── Breath of Sindragosa / Frostwyrm's Fury held (heldPastPillar) ──────
 // Both come back in 90s (shortest interval 90.2s and 90.1s, medians 96.3s
@@ -98,7 +98,7 @@
 // what they generate, so the recharge is its gate, not the resource; the
 // Runic Power it drains from Frost Strikes in a window came to ~25–100
 // (~0.05–0.24M), against 0.56–1.85M of its hits. Tracked at a flat 90s
-// they flagged the top players (Winningdk 1.19M and 498k, Vildk 951k on
+// they flagged the top players (FrostDK#9 1.19M and 498k, FrostDK#8 951k on
 // Entombed Sentinels), who hold them up to ~30s for the next Pillar.
 // Holding one for Pillar pays up to its break-even: Pillar's bonus on one
 // use (pillarOfFrostValue's, capped at 30%) against a held second's share
@@ -108,11 +108,11 @@
 // time and the fight's hold windows (holdWindowsFor); past HOLD_ALLOW_MS,
 // a held second costs 1/90 of a use (Breath's hits; Fury's less the
 // player's average GCD, it takes one). Measured (lost a pull): top 0–19k
-// (Vildk NvX17Tb9yMY8QrDf 18k + 4k, Сацкэх 19k, Winningdk 8k, 眼口补偿器,
-// 哈克克 none); weaker Veinglas 0–990k (Nek'zali Pull 2: the Pillar at
+// (FrostDK#8 NvX17Tb9yMY8QrDf 18k + 4k, FrostDK#10 19k, FrostDK#9 8k, FrostDK#14,
+// FrostDK#13 none); weaker DeathKnight#9 0–990k (Nek'zali Pull 2: the Pillar at
 // 3:09 went without Breath, ready since 3:09, pressed at 4:31 with the
-// next: 692k + 298k), Kãell 209k (Frostwyrm's Fury 4:50 → 5:19), 风格狂
-// 200k, Macdéath 72k.
+// next: 692k + 298k), FrostDK#4 209k (Frostwyrm's Fury 4:50 → 5:19), FrostDK#15
+// 200k, FrostDK#5 72k.
 //
 // ── Pillar of Frost's value (pillarOfFrostValue) ───────────────────────
 // The tracked Pillar of Frost drift (tracked-cooldowns.ts) had no value:
@@ -124,13 +124,13 @@
 // window. Reaper's Mark is pressed in the same instant on every pull, so
 // its drift fires with Pillar's (its hits now counted under all three ids:
 // 439843, 436304, 439594; 223–683k a use). Measured: no top player loses
-// a use; 风格狂 (9rGDw4WB3bv6VmnK) 1.08M + 1.60M (Pillar held 136s in all,
-// 3 uses), Veinglas The Coiled Altar Pull 1.95M + 563k (one use, from
+// a use; FrostDK#15 (9rGDw4WB3bv6VmnK) 1.08M + 1.60M (Pillar held 136s in all,
+// 3 uses), DeathKnight#9 The Coiled Altar Pull 1.95M + 563k (one use, from
 // 2:31), no other pull.
 //
 // ── Runic Power at the cap: dropped for Frost (melee.ts) ───────────────
-// The shared check read 0.08–2.49M a pull on the top players (Vildk
-// Vashnik 2.01M, 哈克克 1.61M) as on the weaker (Veinglas 0.1–1.41M). It
+// The shared check read 0.08–2.49M a pull on the top players (FrostDK#8
+// Vashnik 2.01M, FrostDK#13 1.61M) as on the weaker (DeathKnight#9 0.1–1.41M). It
 // prices casts made at full Runic Power by a gain measured from the next
 // cast's snapshot with zero gains dropped, and almost all it found were
 // casts that generate none (zeros kept, bracketed within 1.2s outside
@@ -142,8 +142,8 @@
 // worth 4k instead of Frost Strike's 1.6–2.2k. Rebuilt properly (each
 // generator's overflow from the snapshot before it, at Frost Strike's
 // value), it reads 10–27% of generation on all 31 player-pulls: top 14–20%
-// (Winningdk 18%, Vildk 20%, Jiyeon 15%, 眼口补偿器 16%), weaker 10–27%
-// (Veinglas 10–22%, Bingling 27%). WoWAnalyzer's own guide calls this
+// (FrostDK#9 18%, FrostDK#8 20%, FrostDK#3 15%, FrostDK#14 16%), weaker 10–27%
+// (DeathKnight#9 10–22%, FrostDK#2 27%). WoWAnalyzer's own guide calls this
 // waste fine when the GCD goes to a rune spender: the spec is GCD-bound,
 // so the overflowed RP had no GCD to become a Frost Strike in.
 
@@ -184,7 +184,7 @@ const ALIGNED_CD_MS = 90_000;  // Breath of Sindragosa, Frostwyrm's Fury (shorte
 const FIRST_USE_MS = 3_000;
 const HOLD_ALLOW_MS = 2_000;
 const MIN_HELD_MS = 250;
-const WITH_PILLAR_MS = 6_000;  // Breath lands 0–5s after its Pillar (Veinglas Nek'zali Pull 2 1:34.5, 4.8s), Fury 1–3s after Breath
+const WITH_PILLAR_MS = 6_000;  // Breath lands 0–5s after its Pillar (DeathKnight#9 Nek'zali Pull 2 1:34.5, 4.8s), Fury 1–3s after Breath
 const END_MARGIN_MS = 3_000;
 
 const clock = (ms: number) => {

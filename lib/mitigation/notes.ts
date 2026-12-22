@@ -55,7 +55,7 @@ function withCasters(name: string, casters: string[]): string {
   return casters.length ? `${name} (${casters.map(firstName).join("/")})` : name;
 }
 
-/** One label per mitigation, its players joined: "Reprisal (Kade/Alice)". */
+/** One label per mitigation, its players joined: "Reprisal (SAM/Alice)". */
 function labels(list: { name: string; player: string }[]): string[] {
   const byName = new Map<string, string[]>();
   for (const p of list) byName.set(p.name, [...(byName.get(p.name) ?? []), p.player]);

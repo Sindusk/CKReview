@@ -48,7 +48,7 @@ import { combustionValue } from "./specs/fire";
  * no Vanish Garrote at all, priced at VANISH_GARROTE_RATIO × their ordinary
  * one. The ratio: the player's own Vanish Garrote ÷ ordinary on 43 of 46
  * player-pulls (2026-10-17) ran 0.5–5.6, median 2.6, quartile 1.9 (a Vanish
- * outside Deathmark ~1.0–1.3: 遗伤, Калимист, Morllinor); 2.0 is taken
+ * outside Deathmark ~1.0–1.3: Assassination#22, Assassination#20, Assassination#13); 2.0 is taken
  * as the low, lenient side.
  */
 const VANISH_GARROTE_RATIO = 2;
@@ -69,7 +69,7 @@ function vanishGarroteValue(player: PlayerInfo, endMs: number): { value: number;
   // A player who never Vanished (or whose every Vanish Garrote was cut
   // short) has nothing of their own to price a use with: take
   // VANISH_GARROTE_RATIO × their ordinary Garrote (WoWAnalyzer audit phase
-  // 3, 2026-10-17: Hofix JvQpZk3CXj78Dx2f pressed none in 5:22 and read 0).
+  // 3, 2026-10-17: Assassination#6 JvQpZk3CXj78Dx2f pressed none in 5:22 and read 0).
   if (v.length === 0 && o.length > 0 && !rows.some((r) => r.fromVanish)) {
     return { value: avg(o) * (VANISH_GARROTE_RATIO - 1), basis: `(${VANISH_GARROTE_RATIO}× ${k(avg(o))}, an ordinary Garrote, from Vanish − ${k(avg(o))}; no Vanish Garrote of the player's own)` };
   }
@@ -85,7 +85,7 @@ export const WOW_TRACKED_COOLDOWNS: Record<string, TrackedCooldown[]> = {
     // Rune Weapon pet), so a use was worth 0 until the WoWAnalyzer audit's
     // phase 3 (2026-10-17): valued by specs/blood.ts dancingRuneWeaponValue.
     // Raise Dead stays unvalued (its ghoul is 38–147k a use, and the top
-    // players skip uses: 蕾米蕾米蕾 J3ckBVtrZNfWv1h7 190s / 182s apart).
+    // players skip uses: Blood#22 J3ckBVtrZNfWv1h7 190s / 182s apart).
     // Reaper's Mark (Deathbringer): shortest 45s, hits under three ids as
     // for Frost; specs/blood.ts has the numbers.
     { name: "Dancing Rune Weapon", actionIds: [49028], cooldownMs: 90_000, charges: 1, firstUseOffsetMs: 3_000, valuePerUse: dancingRuneWeaponValue },
@@ -107,8 +107,8 @@ export const WOW_TRACKED_COOLDOWNS: Record<string, TrackedCooldown[]> = {
   //   A use was valued by its first hit only (325153); its later hits
   //   (388867) and the Fuel on the Fire hits its buff gives Keg Smash
   //   (1262159, every one within 12s of a Keg) count now: 59–131k plus
-  //   49–269k a use. burstHold: Melstout (PCMfNtnbrVxpwYhk, 99.7th) and
-  //   Lootchi press it at the end of each Vashnik hold window (0:27, 1:54,
+  //   49–269k a use. burstHold: Brewmaster#7 (PCMfNtnbrVxpwYhk, 99.7th) and
+  //   Brewmaster#6 press it at the end of each Vashnik hold window (0:27, 1:54,
   //   3:19, 4:42, 6:03), when the Venoms give its Fuel on the Fire three
   //   targets; read as drift it was 2 lost uses on him.
   // - Invoke Niuzao: 95s with a talent (seven Shado-Pan players, shortest
@@ -136,7 +136,7 @@ export const WOW_TRACKED_COOLDOWNS: Record<string, TrackedCooldown[]> = {
   // 1270292 cast beside it) shortest 40.0s, median 42–44s over 27
   // player-pulls; its hits log as 1270292 and 414613 (masterData of
   // aZ6NnwL8g9PdpGJ1, mNkHXhaD6Y2tqQTg), 340–470k a use. burstHold: the
-  // top Vashnik tanks hold it for the Venoms after Imbibe (Shasta
+  // top Vashnik tanks hold it for the Venoms after Imbibe (Guardian#5
   // Ndh2H6Qw4Pp1qaMk 4:28 → 5:45). Not tracked: Red Moon (30.0s shortest)
   // is pressed every 40s right after each Lunar Beam by two of the top
   // players, an even trade (its ticks hit ×1.36 inside the beam), so its
@@ -153,8 +153,8 @@ export const WOW_TRACKED_COOLDOWNS: Record<string, TrackedCooldown[]> = {
   // worth 0–20k (its hits 47–106k a press against the GCD it takes):
   // tracked, it read 2–99k a pull. Demolish (Colossus, 30.0s shortest) is
   // pressed at 10 Colossal Might stacks: tracked, it read a lost use
-  // (495k) on the 99.7th-percentile Sense (mNkHXhaD6Y2tqQTg) and none on
-  // the weaker Kilwen.
+  // (495k) on the 99.7th-percentile ProtWar#9 (mNkHXhaD6Y2tqQTg) and none on
+  // the weaker ProtWar#7.
 
   // ── Melee (shortest / median interval, first use median) ─────────────
   // Arms: Avatar 51s / 64s and Colossus Smash 24.5s / 32s spread too far
@@ -169,8 +169,8 @@ export const WOW_TRACKED_COOLDOWNS: Record<string, TrackedCooldown[]> = {
   // took 385062 for the GCD press, so it's the tracked id, and the lost use
   // is its hits (385060 / 385061 / 385062, 0.2–0.4M a press) less the GCD
   // that filled its place. burstHold: the top Vashnik players press it
-  // with Recklessness after each Imbibe, 77–85s apart (Golgatron
-  // dp6am4TQhG3cKFxR, 沐川內枯 19WyTrzgQRvdc4Z8, Øuranøse C4Kxpn3FtrvjWMAP).
+  // with Recklessness after each Imbibe, 77–85s apart (Fury#4
+  // dp6am4TQhG3cKFxR, Fury#18 19WyTrzgQRvdc4Z8, Fury#15 C4Kxpn3FtrvjWMAP).
   "Fury Warrior": [
     { name: "Odyn's Fury", actionIds: [385062], damageIds: [385060, 385061, 385062], cooldownMs: 45_000, charges: 1, firstUseOffsetMs: 3_000, burstHold: true },
   ],
@@ -208,7 +208,7 @@ export const WOW_TRACKED_COOLDOWNS: Record<string, TrackedCooldown[]> = {
   // damage logs as 436304 and 439594. Frostwyrm's Fury (hits 279303) and
   // Breath of Sindragosa, held to line up with every other Pillar, are
   // judged in specs/frostdk.ts with that wait excused: tracked here at a
-  // flat 90s they flagged the top players (Winningdk dG8D9y6WxrfmtgXp
+  // flat 90s they flagged the top players (FrostDK#9 dG8D9y6WxrfmtgXp
   // 1.19M and 498k).
   "Frost Death Knight": [
     { name: "Pillar of Frost", actionIds: [51271], cooldownMs: 45_000, charges: 1, firstUseOffsetMs: 3_000, valuePerUse: pillarOfFrostValue },
@@ -230,8 +230,8 @@ export const WOW_TRACKED_COOLDOWNS: Record<string, TrackedCooldown[]> = {
     // Vanish (1856) is a damage cooldown here: the Garrote after it gets
     // Improved Garrote (392401, 6s), 1.09–1.60M over its duration against
     // ~0.34M for an ordinary one. Measured 2026-10-13: the 99th-percentile
-    // Auxeus (ACmXHMFtaPLR9k8w) Vanished at 0:09, 2:10, 4:20 (121s, 130s);
-    // Nearby (qpZx3mWaG7gcDdYB) only at 2:04 and 4:30, skipping the opener
+    // Assassination#2 (ACmXHMFtaPLR9k8w) Vanished at 0:09, 2:10, 4:20 (121s, 130s);
+    // Assassination#15 (qpZx3mWaG7gcDdYB) only at 2:04 and 4:30, skipping the opener
     // one (WoWAnalyzer 61%). Value of a use: vanishGarroteValue.
     { name: "Vanish", actionIds: [1856], cooldownMs: 120_000, charges: 1, firstUseOffsetMs: 10_000, valuePerUse: vanishGarroteValue, openerUse: true },
   ],
@@ -298,18 +298,18 @@ export const WOW_TRACKED_COOLDOWNS: Record<string, TrackedCooldown[]> = {
   //   (60.0–64.6s) but 17–27s at the shortest for Spellslinger, median
   //   27–43s (Frost Splinter hits cut it;
   //   no fit was clean enough to judge it), so the 60s judges Frostfire
-  //   and never fires on Spellslinger. burstHold: on Vashnik Pheanixx
+  //   and never fires on Spellslinger. burstHold: on Vashnik FrostMage#10
   //   (dp6am4TQhG3cKFxR, 87th) presses it once per Imbibe, for the Venoms.
   // - Ray of Frost: a second charge for Spellslinger (5.7–16s apart); one
   //   44s charge stays lenient. burstHold: on Vashnik every Frostfire
   //   player holds it to reset Comet Storm into the Venoms (Comet Storm,
   //   Ray of Frost, Comet Storm, the two Comet Storms 2–18s apart, after each
   //   Imbibe); read as
-  //   drift it was a lost use on the 100th-percentile 夏夜椿湫
+  //   drift it was a lost use on the 100th-percentile FrostMage#19
   //   (3ZYVyGkBqpDhKLFt, 308k).
   // - Comet Storm stays worth 0 a use (its hits are 153596): valued, it
-  //   fired on all three Frostfire players (夏夜椿湫 725k, Choechoi 329k,
-  //   Pheanixx 129k). They press it once per Imbibe (84s apart) plus once
+  //   fired on all three Frostfire players (FrostMage#19 725k, FrostMage#3 329k,
+  //   FrostMage#10 129k). They press it once per Imbibe (84s apart) plus once
   //   after the Ray of Frost reset, holding ~40s a cycle for the Venoms,
   //   more than Vashnik's 30s hold window covers; the Ray reset also makes
   //   a fixed recast wrong. No Frostfire sample on another boss.
@@ -333,10 +333,10 @@ export const WOW_TRACKED_COOLDOWNS: Record<string, TrackedCooldown[]> = {
   //   within a use of on time.
   // - Volley's hits log as 260247, so it is worth 0 here and never fires.
   //   Valued by them (damageIds) it read 227–424k on top players
-  //   (Heppishunt MLy7nw8kaW1D394Y 73s held, Storcken 6qVxPcBdCgXrkG8a,
-  //   期末考第二 K4x8cMZYVpGCDbJH, Pisslizard ACmXHMFtaPLR9k8w) as on the weaker
-  //   (Ákamé 735k, Bechhunt 419k, Shadowmeld 53–320k): top players hold it
-  //   to pair with Trueshot (Heppishunt 3:13 → 4:38 with Trueshot 4:38) or
+  //   (MM#9 MLy7nw8kaW1D394Y 73s held, MM#24 6qVxPcBdCgXrkG8a,
+  //   MM#34 K4x8cMZYVpGCDbJH, MM#18 ACmXHMFtaPLR9k8w) as on the weaker
+  //   (MM#32 735k, MM#3 419k, MM#21 53–320k): top players hold it
+  //   to pair with Trueshot (MM#9 3:13 → 4:38 with Trueshot 4:38) or
   //   an add wave. Left unvalued; docs/wowa-audit/hunter-marksmanship.md.
   "Marksmanship Hunter": [
     { name: "Volley", actionIds: [260243], cooldownMs: 45_000, charges: 1, firstUseOffsetMs: 4_000 },     // 45.0 / 51.5s, 3.7s
@@ -400,7 +400,7 @@ export const WOW_TRACKED_COOLDOWNS: Record<string, TrackedCooldown[]> = {
     // Dragonrage deals nothing under its own id, so a use was worth 0 and its
     // drift never reported; valued since the WoWAnalyzer audit's phase 3
     // (2026-10-17) by its extra Essence Bursts and Pyres (specs/devastation.ts),
-    // and seen when pressed before the pull (Mythvoker vRPGT4MN6VALQWFh,
+    // and seen when pressed before the pull (Devastation#13 vRPGT4MN6VALQWFh,
     // Vashnik: first removal at 0:09, first cast 2:01.9).
     { name: "Dragonrage", actionIds: [375087], cooldownMs: 120_000, charges: 1, firstUseOffsetMs: 3_000,   // 120.0 / 122.5s, 2.8s
       prePullStatusIds: [375087], burstHold: true, valuePerUse: dragonrageValue },
@@ -419,9 +419,9 @@ export const WOW_TRACKED_COOLDOWNS: Record<string, TrackedCooldown[]> = {
   // Devourer's phase 3 (2026-10-17, 9 player-pulls that take it): worth 0 a
   // use, and left so. Its hits log under 1246169 / 1246168, but every
   // player, the 99.9–100th ones too, presses it only 1–3 times a pull (a
-  // Void Metamorphosis resets it: shortest interval 43.6s, Felstalker
-  // JQVkMCb8T324yWca), holding it 146–210s (Felstalker, Limofans
-  // VbAHWZDdPwJBajmx, Vathiondh); valued, it would fire on the top players
+  // Void Metamorphosis resets it: shortest interval 43.6s, Devourer#6
+  // JQVkMCb8T324yWca), holding it 146–210s (Devourer#6, Devourer#14
+  // VbAHWZDdPwJBajmx, Devourer#18); valued, it would fire on the top players
   // as on the weak. specs/devourer.ts.
   "Devourer Demon Hunter": [
     { name: "The Hunt", actionIds: [1246167], cooldownMs: 91_000, charges: 1, firstUseOffsetMs: 11_000 },  // 91.6 / 105.6s, 10.7s
@@ -430,7 +430,7 @@ export const WOW_TRACKED_COOLDOWNS: Record<string, TrackedCooldown[]> = {
   // ── Healers ─────────────────────────────────────────────────────────
   // Mistweaver's Celestial Conduit (Conduit of the Celestials), from the
   // WoWAnalyzer audit's phase 3 (2026-10-17): shortest interval 90.0s
-  // (Abuki gVDPhzp61Zm29HMw, many times; 89 casts of 12 players), first use
+  // (Mistweaver#1 gVDPhzp61Zm29HMw, many times; 89 casts of 12 players), first use
   // median 13s (25 player-pulls). Its hits log as 443038 (masterData of
   // the same reports), 52–541k a cast; the five top players
   // (K4x8cMZYVpGCDbJH, 8kVQMJ4rmpnyRjBH, J3ckBVtrZNfWv1h7,
@@ -441,12 +441,12 @@ export const WOW_TRACKED_COOLDOWNS: Record<string, TrackedCooldown[]> = {
   ],
   // Power Infusion (10060) for both healing Priests, from the WoWAnalyzer
   // audit's phase 3 (2026-10-17; specs/healer.ts's header). Shortest
-  // interval 120.4s (Indeed hjHXmdnJFwTPpMtK); first use median 5s on 10
-  // Discipline and 13 Holy player-pulls (latest 44s, Tobii
+  // interval 120.4s (Discipline#4 hjHXmdnJFwTPpMtK); first use median 5s on 10
+  // Discipline and 13 Holy player-pulls (latest 44s, HolyPriest#5
   // Z7gYXjnQzR6JkpD8). With Twins of the Sun Priestess each press logs
   // twice, on the ally and on the priest, 0–50ms apart (twinCastMs). Worth
   // what an average use added to the party's hits (BuffLedger). Of the top
-  // players (99–100th on Vashnik) only Busiekk Yz4PLrZ2CcAdMVxG lost one
+  // players (99–100th on Vashnik) only Discipline#1 Yz4PLrZ2CcAdMVxG lost one
   // (2 of room 3: the second at 3:09, held 65s); the rest pressed it within
   // 0–35s of ready.
   "Discipline Priest": [

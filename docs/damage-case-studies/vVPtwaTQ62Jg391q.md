@@ -4,7 +4,7 @@
 Savage reclear: kills of Vamp Fatale (Pull 1), Red Hot and Deep Blue
 (Pull 1), The Tyrant (Pull 4), Lindwurm (Pull 3), Lindwurm II (Pull 4),
 plus 8 wipes on the last three. Started 2026-10-13; focus on the Dancer,
-Chauzey Solstice, across every fight.
+DNC, across every fight.
 
 ## Data on disk
 
@@ -52,6 +52,6 @@ Chauzey Solstice, across every fight.
   4:53), and say why a move helps (pot ran past the kill, covers the end
   of Technical Finish).
 
-- The user saves Chauzey's xivanalysis page for each kill into
+- The user saves DNC's xivanalysis page for each kill into
   `sampledata/damage-ff/`; verify each claim per the skill.
 - `/build-fight-context` for the four bosses without a context.

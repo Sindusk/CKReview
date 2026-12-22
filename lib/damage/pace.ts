@@ -4,8 +4,8 @@
 // player's base GCD from their own fastest back-to-back instants, so a
 // player who presses on a slow rhythm all pull gets a slow base, and the
 // gap check measures their idle from it: the slow rhythm itself is never
-// counted. On qpZx3mWaG7gcDdYB pull 3 Hervous (Arms) fitted 1.13s against
-// Cocomber's 0.98s on the same pull; their haste ratings (947 vs 1063)
+// counted. On qpZx3mWaG7gcDdYB pull 3 Arms#11 (Arms) fitted 1.13s against
+// Arms#3's 0.98s on the same pull; their haste ratings (947 vs 1063)
 // explain ~3%, their talents differ in one choice node, and no haste buff
 // differs. The user chose (2026-10-13) to count the difference.
 //
@@ -26,7 +26,7 @@ import { finding, type PlayerCheckContext } from "./checks";
 import { inWindows } from "./timeline";
 
 // The peer's scaled base must be 5%+ faster. At 3% the 100th-percentile
-// Arcane Mage Màzz (3Vz6Qt2RyTPXwpJn) was flagged against a raid member's
+// Arcane Mage Arcane#15 (3Vz6Qt2RyTPXwpJn) was flagged against a raid member's
 // base fitted on 3 minutes alive (1.07s vs 1.03s): fit noise, not play.
 const MARGIN = 0.95;
 const FLOOR_SHARE = 0.5;  // WoW's 0.75s GCD floor, as a share of the recast
@@ -49,8 +49,8 @@ export function checkSameSpecPace(
   if (!own || own.ratingHaste === undefined || !hasteAt) return [];
   // The median of the same-spec players' scaled bases (the slower middle
   // one when even), not the fastest: with eight reference kills loaded the
-  // fastest of many noisy fits drifted low (Sylmigron's benchmark became a
-  // non-top Balance's 0.98s) and the 99th-percentile Kaströ was flagged
+  // fastest of many noisy fits drifted low (Balance#23's benchmark became a
+  // non-top Balance's 0.98s) and the 99th-percentile DemonHunter#4 was flagged
   // against one raid member (JZjf9x3mK76NzabP, 2026-10-13).
   const scaled: { peer: PacePeer; expectedMs: number }[] = [];
   for (const q of peers) {

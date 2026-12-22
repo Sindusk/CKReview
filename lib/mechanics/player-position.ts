@@ -217,7 +217,7 @@ function gatherPositionSamples(
  * apart from each other, and the straight-line assumption degrades fast
  * over that distance — a player who runs out and back covers a path the
  * interpolation reads as "stood in the middle the whole time". Confirmed
- * false positive (2026-08-03, report h2JvDkntZCaBgmLF pull 39): Ayumi Emi
+ * false positive (2026-08-03, report h2JvDkntZCaBgmLF pull 39): PCT
  * was bracketed by samples 4.9s apart while crossing the arena, and the
  * midpoint landed her in the exact opposite quadrant from where the VOD
  * shows her planted. When the span is too wide this fails closed rather

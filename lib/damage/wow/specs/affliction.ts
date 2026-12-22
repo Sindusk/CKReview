@@ -6,21 +6,21 @@
 // cooldowns; the Nightfall expiry in procs.ts). Built in the WoWAnalyzer
 // audit's phase 3 (docs/wowa-audit/warlock-affliction.md), every rule
 // valued as damage lost. Measured 2026-10-17 on 18 Affliction player-pulls,
-// all Mythic: the top parses 大哥别读条了 (9rGDw4WB3bv6VmnK, Vashnik, 100th),
-// Zachx (Kag91qVZ2YJ7MQAb, Vashnik, 98.9th), Weeblock (tcdpmV7MBHK1jGYk,
+// all Mythic: the top parses Affliction#8 (9rGDw4WB3bv6VmnK, Vashnik, 100th),
+// Affliction#6 (Kag91qVZ2YJ7MQAb, Vashnik, 98.9th), Affliction#5 (tcdpmV7MBHK1jGYk,
 // Vashnik, 96.6th; NvX17Tb9yMY8QrDf, Entombed Sentinels, 99.2nd) and
-// Focusino (6kHtGaQXCMWYxFpZ, Entombed Sentinels, 100th); the weaker
-// 八十參 (7B1wQbjNhgXJDaHC, 16.9th), Fluffalicous and Pigson
-// (a4kX1DNT27yHGvqJ, 18th) and Næliel (ZjVtM1vFcrp7w3WC, 20th), all on
-// Vashnik; and the static's Wyrmtongues, 9 wipes on four bosses
+// Affliction#2 (6kHtGaQXCMWYxFpZ, Entombed Sentinels, 100th); the weaker
+// Affliction#7 (7B1wQbjNhgXJDaHC, 16.9th), Affliction#1 and Affliction#4
+// (a4kX1DNT27yHGvqJ, 18th) and Affliction#3 (ZjVtM1vFcrp7w3WC, 20th), all on
+// Vashnik; and the static's Warlock#9, 9 wipes on four bosses
 // (gVDPhzp61Zm29HMw). Spell ids are from those logs' masterData.
 //
 // Talents (from casts, buffs and hits): everyone takes Haunt, Dark
 // Harvest, Unstable Affliction, Summon Darkglare and Nightfall. Six are
-// Hellcaller (Wither, Malevolence, Blackened Soul: Wyrmtongues, Zachx,
-// Weeblock, Focusino, Næliel), four Soul Harvester (Corruption, Succulent
-// Soul, Demonic Soul: 大哥别读条了, 八十參, Fluffalicous, Pigson). 八十參 and
-// Fluffalicous fill with Drain Soul instead of Shadow Bolt (a channel the
+// Hellcaller (Wither, Malevolence, Blackened Soul: Warlock#9, Affliction#6,
+// Affliction#5, Affliction#2, Affliction#3), four Soul Harvester (Corruption, Succulent
+// Soul, Demonic Soul: Affliction#8, Affliction#7, Affliction#1, Affliction#4). Affliction#7 and
+// Affliction#1 fill with Drain Soul instead of Shadow Bolt (a channel the
 // spell survey lacked until this pass: game.ts). Every player has a demon
 // out, so nobody takes Grimoire of Sacrifice.
 //
@@ -42,16 +42,16 @@
 // Gap time = Haunt on no enemy, less forced time and movement, from
 // GCD + 1s (time to reapply). A gap in which the player cast SEED_EXCUSE+
 // Seeds of Corruption is an AoE stretch and isn't counted: the 100th-
-// percentile 大哥别读条了 (Soul Harvester, 86 Seeds) let Haunt drop for
+// percentile Affliction#8 (Soul Harvester, 86 Seeds) let Haunt drop for
 // 16.4s at 0:20 and 13.4s at 5:26 while spreading Seeds on the Venoms.
-// Measured (lost a pull): top 大哥别读条了 32k (4 Seed gaps excused), Zachx
-// 49k (3:20, 6.9s), Focusino 33k, Weeblock none on either kill. Weaker:
-// Næliel 189k (8 gaps of 2–8s, 4:55–5:02 the longest), Fluffalicous 161k,
-// 八十參 57k, Pigson 48k; Wyrmtongues 20–231k on his Vashnik pulls
+// Measured (lost a pull): top Affliction#8 32k (4 Seed gaps excused), Affliction#6
+// 49k (3:20, 6.9s), Affliction#2 33k, Affliction#5 none on either kill. Weaker:
+// Affliction#3 189k (8 gaps of 2–8s, 4:55–5:02 the longest), Affliction#1 161k,
+// Affliction#7 57k, Affliction#4 48k; Warlock#9 20–231k on his Vashnik pulls
 // (Pull 4: 2:13–2:24, 3:18–3:27) and 455k on Ula'tek Pull 1 (4:24–4:49
 // and 7:04–7:38 on the adds). A small loss. WoWAnalyzer's cast-efficiency
-// row (95% of the cooldown) is wrong in its premise: Focusino (100th,
-// 96.9% uptime) spends 88% of the pull with Haunt on cooldown, Zachx 90%.
+// row (95% of the cooldown) is wrong in its premise: Affliction#2 (100th,
+// 96.9% uptime) spends 88% of the pull with Haunt on cooldown, Affliction#6 90%.
 //
 // ── Measured and not built ─────────────────────────────────────────────
 // - Dark Harvest held (1257052; hits 1257065): 60.0s flat for every
@@ -62,10 +62,10 @@
 //   on one enemy, ~1M on 2–3. The Vashnik top players hold it for the
 //   Venoms after Imbibe (the context's hold windows). Held past 3s a
 //   cycle outside forced and hold time, with a hold that ends on 2+
-//   enemies excused: top 6–28k a pull, weaker 0, Wyrmtongues 0–123k (Ula'tek
+//   enemies excused: top 6–28k a pull, weaker 0, Warlock#9 0–123k (Ula'tek
 //   3:21–3:49). Negligible.
 // - Dark Harvest on a target missing a DoT: missing Agony or Wither
-//   changes nothing (Weeblock Vashnik 4:38: 300k on a Burning Venom with
+//   changes nothing (Affliction#5 Vashnik 4:38: 300k on a Burning Venom with
 //   Agony alone vs 288–339k with both), and only adds lack Unstable
 //   Affliction (a one-target DoT), top players included. Negligible.
 // - No Dark Harvest struck nothing: 0 of 101 casts.

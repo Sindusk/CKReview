@@ -72,7 +72,7 @@
 // Known gaps:
 //   - Reach fallback (debuff-reach.ts): a planned debuff on a hit the player
 //     never debuffed goes on their usual boss. On Divers' Dare #2 (Deep
-//     Blue's only) that boss is Red Hot, so Sonder's Feint gets no credit.
+//     Blue's only) that boss is Red Hot, so RPR's Feint gets no credit.
 //   - Freaky Pyrotation (Red Hot and Deep Blue) stays tight and unfixable
 //     partly because no boss debuff was ever tried on it: reach unknown, so
 //     no credit (user kept that rule, 2026-10-11).

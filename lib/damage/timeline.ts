@@ -96,9 +96,9 @@ export function forcedPart(startMs: number, endMs: number, forced: ForcedWindow[
  * window; a 15s Implosion gets 15s of it. For a variable or charge-based
  * cooldown, pass the player's average recharge, as the reader prices it.
  * Measured 2026-10-17 on gVDPhzp61Zm29HMw Ula'tek Pull 1, lost with no
- * windows / uncapped / capped: Fwîî's Implosion 4.08M / 0.93M / 2.22M,
- * Deathstriker's Bestial Wrath (30s) 881k / 30k / 696k, Hervous's Avatar
- * + Colossus Smash 2.10M / 0 / 0, Polpo's Avenging Wrath (60s) 3.12M /
+ * windows / uncapped / capped: Demonology#7's Implosion 4.08M / 0.93M / 2.22M,
+ * BM#2's Bestial Wrath (30s) 881k / 30k / 696k, Arms#11's Avatar
+ * + Colossus Smash 2.10M / 0 / 0, Retribution#7's Avenging Wrath (60s) 3.12M /
  * 0 / 3.12M. The rest of the sample pulls are in types.ts
  * cooldownHoldWindows.
  */
@@ -210,7 +210,7 @@ export function latestBegin(begins: PlayerEvent[], cast: PlayerEvent, slackMs: n
     // Only when an earlier begin of the spell ends at this cast (this cast
     // is its landing): Evoker empowers log their cast at the start, beside
     // the empowerstart, and nothing earlier ends there (same pull,
-    // Bragontix's Fire Breath at 0:04.80). Skipping those read 35 empowers
+    // Devastation#3's Fire Breath at 0:04.80). Skipping those read 35 empowers
     // as cancelled.
     if (cast.timestamp - x.timestamp <= SAME_INSTANT_MS && (x.durationMs ?? 0) > SAME_INSTANT_MS &&
         begins.some((y) => y !== x && y.abilityId === x.abilityId && y.timestamp < x.timestamp &&
@@ -250,7 +250,7 @@ export function gcdUses(player: PlayerInfo, game: DamageGame): GcdUse[] {
 }
 
 // Longest lock a status can hold. Mistweaver's Mana Tea channels a third of
-// a second per stack: up to 7.1s (Chiyune ZjVtM1vFcrp7w3WC, Monkfupera
+// a second per stack: up to 7.1s (Mistweaver#2 ZjVtM1vFcrp7w3WC, Mistweaver#7
 // Ftj4vwHf9RazPcqV 6.9s at 20 stacks); at 6s the whole channel read as idle.
 const STATUS_LOCK_MAX_MS = 10_000;
 
@@ -674,7 +674,7 @@ export function playerValues(
  * already up, still ticking through the gap. An ability whose later ticks
  * outweigh its own damage is upkeep (Agony, Unstable Affliction, Rupture):
  * its presses leave the average too, since the GCD a gap loses is the one
- * pressed in their place. Counting them priced Wyrmtongues' gaps
+ * pressed in their place. Counting them priced Warlock#9's gaps
  * (Affliction, 1bM6VzcZpkqxYtAK Sszorak Pull 38, a 3:04 wipe) at 137-244k
  * per GCD, 75% of it Unstable Affliction, Agony and Wither ticks, against
  * ~100k for the rest of their presses: 12.4M, 39% of their damage, for

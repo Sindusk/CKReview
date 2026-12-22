@@ -3,11 +3,11 @@
 // Elemental Shaman's own checks, beside the shared ones ranged.ts gives it
 // (Ascendance window, Maelstrom at the cap, Flame Shock uptime). Built in
 // the WoWAnalyzer audit's phase 3 (docs/wowa-audit/shaman-elemental.md),
-// every rule valued as damage lost and measured 2026-10-16 on Cocroach's 12
+// every rule valued as damage lost and measured 2026-10-16 on Elemental#1's 12
 // Elemental pulls of gVDPhzp61Zm29HMw and seven top Mythic parses
-// (Vr8dLPtFYWA4G1yg Malegusxd, baRCnPv62YQ1dJZN Fauni, JvQpZk3CXj78Dx2f
-// Kullingen and Spongêbob on Entombed Sentinels; r9CX1kpRGLmKJH4M Elemeta
-// and Unlucky, 9w3bK4qhrRC82gVX Shaziggla on Vashnik the Malignant).
+// (Vr8dLPtFYWA4G1yg Elemental#5, baRCnPv62YQ1dJZN Elemental#3, JvQpZk3CXj78Dx2f
+// Elemental#4 and Elemental#9 on Entombed Sentinels; r9CX1kpRGLmKJH4M Elemental#2
+// and Elemental#11, 9w3bK4qhrRC82gVX Elemental#8 on Vashnik the Malignant).
 // Spell ids are from r9CX1kpRGLmKJH4M's masterData unless noted.
 //
 // ── Casts that can't overload, inside Ascendance (ascendanceNonOverload) ──
@@ -37,7 +37,7 @@
 // - A Flame Shock that put a new DoT on an enemy, or refreshed one that
 //   would have run out before the window ends, is needed now (Lava Burst
 //   only crits on a shocked target): not counted.
-// Measured: top players 0–5 a pull (Voltaic Blaze 3–5 on Vashnik), Cocroach
+// Measured: top players 0–5 a pull (Voltaic Blaze 3–5 on Vashnik), Elemental#1
 // 11 in 12 pulls (4 at Ula'tek).
 //
 // ── Lava Burst without Flame Shock (lavaBurstUnshocked) ────────────────
@@ -48,13 +48,13 @@
 // average less what it did, overloads (285466, 77451) included on both:
 // ~120k each. An enemy that took no more hits within UNSHOCKED_DIES_MS is
 // excused: a Flame Shock first costs a GCD its DoT can't pay back.
-// Measured: top seven 0–4 a pull, Cocroach 15 in 12 pulls (5 on one add at
+// Measured: top seven 0–4 a pull, Elemental#1 15 in 12 pulls (5 on one add at
 // Coiled Altar 2:48–3:11).
 //
 // ── Idle with the Ancestors out (ancestorIdle) ─────────────────────────
 // Call of the Ancestors (447244 on the player; the pet is "Ancestor")
 // mirrors the player: each cast makes every Ancestor out cast once, ~1s
-// later (two Lava Bursts after each Lightning Bolt at two stacks, Elemeta
+// later (two Lava Bursts after each Lightning Bolt at two stacks, Elemental#2
 // 1:07–1:12). 75–93% of their damage lands 0.6–1.7s after a player GCD, and
 // almost none more than 1.6s after the last one, so idle stops them too.
 // Each idle GCD in a window loses a round of their casts: unforced idle
@@ -69,7 +69,7 @@
 // ── Spender before an instant Lava Burst (spenderWithoutMote) ──────────
 // Each Lava Burst grants Master of the Elements (260734), which the next
 // spell takes: an Elemental Blast (117014) or Earthquake (61882), but also
-// a Lightning Bolt, Chain Lightning, Voltaic Blaze or Flame Shock (Elemeta:
+// a Lightning Bolt, Chain Lightning, Voltaic Blaze or Flame Shock (Elemental#2:
 // 25 Elemental Blasts, 16 Lightning Bolts, 8 Earthquakes, 8 Chain
 // Lightnings). It's never wasted, only spent on a weaker spell. So a
 // spender cast without it while an instant Lava Burst was ready (Lava Surge
@@ -107,13 +107,13 @@
 // without it 90 (247 vs 240 casts, outside Ascendance); it doesn't raise
 // the hit (170k vs 170k non-crit). It doesn't stack: after a refresh
 // while up, one free Elemental Blast follows and the next pays 90
-// (Cocroach Entombed Sentinels Pull 3, 2:19–2:25). So a refresh while up
+// (Elemental#1 Entombed Sentinels Pull 3, 2:19–2:25). So a refresh while up
 // loses a free spender, worth the next spender that paid Maelstrom
 // (its damage with overloads; Earthquake at the player's average). Not
 // counted: a refresh landing within OVERCHARGE_SEEN_MS of the proc or by a
 // cast begun before it, and one with no paid spender left in the pull.
-// WoWAnalyzer only counts the refreshes. Cocroach 6 in 12 pulls (1.69M);
-// top players none (Shaziggla's one was a cast already under way).
+// WoWAnalyzer only counts the refreshes. Elemental#1 6 in 12 pulls (1.69M);
+// top players none (Elemental#8's one was a cast already under way).
 
 import type { PlayerEvent } from "@/types/PlayerInfo";
 import type { DamageFinding, JobCheck, Moment } from "../../types";

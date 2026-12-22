@@ -86,7 +86,7 @@
 // were 39-41s) — so everyone carries both Marks for ~20s into every phase
 // BY DESIGN. Mark deaths (78 in the report) read as attrition and are not
 // flagged. A player who keeps re-entering the old boss's range refreshes
-// the old Mark forever (pull 26 Sylmigron died carrying Acid 18 + Blood
+// the old Mark forever (pull 26 Balance#23 died carrying Acid 18 + Blood
 // 18); not flagged yet — crossing is legitimate for Protovenom pairs and
 // orb collection, and no clean discriminator has been found.
 //
@@ -104,12 +104,12 @@
 // Helical Toxins (debuff 1284590, applied to everyone at Stasis, expires
 // 28.0s later): WCL never shows the initial 1/2/3 count, but a collision
 // that does NOT total exactly 4 emits applydebuffstack on BOTH players with
-// `stack` = the combined total (pull 2: Abuki+Veinglas -> 6, then 12). A
+// `stack` = the combined total (pull 2: Mistweaver#1+DeathKnight#9 -> 6, then 12). A
 // total of exactly 4 removes both debuffs at the same instant. Sub-4 merges
-// are recoverable (pull 12 +165: Cocroach+Polpo -> 2, later cleared);
+// are recoverable (pull 12 +165: Elemental#1+Retribution#7 -> 2, later cleared);
 // totals above 4 never clear, tick 1284813 every 2s for ~80-160k, and end
 // in Cultivated Burst. Corpses keep their toxin and still merge (pull 14:
-// Cocomber merged with Shadowmeld 8s after Shadowmeld died). Expiry while
+// Arms#3 merged with MM#21 8s after MM#21 died). Expiry while
 // still holding it = 1284941 Cultivated Burst on the holder only (137-550k),
 // plus debuff 1284947 / 1284948 ticks on survivors. A dead holder's toxin
 // is removed at expiry with no Burst damage.
@@ -140,8 +140,8 @@
 // 18.0s natural expiry; 209 of 248 were dispelled (the healer's
 // Nature's Cure / Purify / Purify Spirit / Detox cast lands on the target
 // at the removal instant). A natural expiry drops a Blood Venom pool
-// 1.0-1.2s later under the carrier (25 expiries; pull 3 +125.7 Bragontix's
-// landed on 7 stacked players, pull 17 +124.5 Neptune's on 8).
+// 1.0-1.2s later under the carrier (25 expiries; pull 3 +125.7 Devastation#3's
+// landed on 7 stacked players, pull 17 +124.5 RestoSham#8's on 8).
 //
 // Venom Coagulation: slime cast 1284251, Contaminate (1284258) pulses the
 // raid every ~3s while it lives. Normal lifetime 13-27s (the post-Stasis
@@ -848,7 +848,7 @@ function detectProtovenom(players: PlayerInfo[], deaths: DeathEvent[], occurrenc
     // The collisions are the closest marked<->unmarked pairs — one per
     // eruption (ties within 1.5yd of the cut-off kept: ambiguity flags all
     // candidates). Marked victims outside those pairs were just caught in
-    // the blast (pull 4 +38.9: Lunapri, 10.6yd out, vs. Neximage's 5.6yd).
+    // the blast (pull 4 +38.9: Priest#1, 10.6yd out, vs. Arcane#17's 5.6yd).
     const pairs = marked.flatMap((m) => unmarked.map((u) => {
       const mp = posOf(m), up = posOf(u);
       return { m, u, dist: mp && up ? distanceBetween(mp, up) : Infinity };
@@ -1151,8 +1151,8 @@ function detectBlightedPools(players: PlayerInfo[], deaths: DeathEvent[], occurr
     // puddle area (rule-meta exposure); a dispelled one tests nobody.
     occurrences?.push({ mechanicKey: ES_BLIGHTED_BLOOD_POOL_RULE_ID, timestamp: drop.t, players: [drop.p.name] });
     // Another carrier whose own pool spawned at the same moment can't be
-    // told apart from "caught by this one" (pull 2 +61: Sylmigron and
-    // Neximage expired together) — leave them out of each other's list.
+    // told apart from "caught by this one" (pull 2 +61: Balance#23 and
+    // Arcane#17 expired together) — leave them out of each other's list.
     const coDroppers = new Set(drops.filter((o) => o !== drop && Math.abs(o.t - drop.t) <= 500).map((o) => o.p.name));
     const caught = players.filter((o) =>
       o !== drop.p && !coDroppers.has(o.name) &&

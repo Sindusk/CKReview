@@ -105,8 +105,8 @@
 //     jXG76ba43VDLAvYz page's third dropped proc). A coil skipped after
 //     Vicewinder (Vices.tsx, 2026-10-18): `viperCoils`, with when a coil
 //     stops being available measured on disk. Matched xivanalysis's coil
-//     counts on cZ42C1y3JRNGXWLH (Anzu Kano) and ymbRNcMgaKqB86Zj fight 6
-//     (Jungleboy Mowglii; the coils the kill cut off are forced here).
+//     counts on cZ42C1y3JRNGXWLH (VPR) and ymbRNcMgaKqB86Zj fight 6
+//     (VPR#2; the coils the kill cut off are forced here).
 // Monk (checked against xivanalysis on qjCMx4bRfgNKwX9T fight 16, 7.5,
 // 2026-10-13, the first Monk sample):
 //   - Riddle of Fire (RiddleOfFire.tsx): 11 GCDs; +15% (FFLogs multiplier
@@ -183,7 +183,7 @@
 //     the Lance Charge misses (2:07 High Jump and Mirage Dive; Mirage Dive
 //     at 3:10, 4:13, 5:13), Life of the Dragon 3:12 6/8 and 6:39 7/8, the
 //     6:39 weave, the Firstminds' Focus lost at 8:46, Battle Litany at 4:16
-//     missing Kade and Mocha (80k), its GCD downtimes by time (4:54, 7:16,
+//     missing SAM and RPR (80k), its GCD downtimes by time (4:54, 7:16,
 //     8:35 are Hot Aerial / Freaky Pyrotation / Insane Air movement here).
 //     Held: Power Surge 101.4% and Chaotic Spring 62.2% are its uptime ÷
 //     fight time less invulnerability; the log has Power Surge down 11.9s
@@ -697,7 +697,7 @@ const ninki: JobCheck = (ctx) => {
   }
   // Bunshin's shadow: +5 per weaponskill it copies, read from the stack
   // each one takes at the player's cast (the shadow's hit can go unlogged:
-  // MFGhwLnJ34pz7cWQ, Keichi's 1:46.28 Aeolian Edge took a stack, no
+  // MFGhwLnJ34pz7cWQ, NIN's 1:46.28 Aeolian Edge took a stack, no
   // shadow hit); +10 its Phantom Kamaitachi.
   const castTimes = ctx.player.casts.map((c) => c.timestamp);
   for (const b of ctx.player.buffs ?? []) {
@@ -1081,7 +1081,7 @@ const samAoe = aoeComboOnOneTarget([
 // the same Sen as Kasha / Gekko from one GCD each, so the finisher's average
 // is the alternative. Outside Meikyo they end the 2-step Fuko combo, which
 // a 3-step finisher's average misprices: not judged. 7zwpcLxk2Fd1h6Vr
-// (Alison Octavious): Oka 3:01.8 and 3:51.5, Mangetsu 3:46.9, each on Red
+// (SAM): Oka 3:01.8 and 3:51.5, Mangetsu 3:46.9, each on Red
 // Hot and Deep Blue (22k for the Oka against ~38k for her Kasha);
 // xivanalysis's 2 + 1.
 const samMeikyoAoeAll = aoeComboOnOneTarget([[id("OKA"), id("KASHA"), 3], [id("MANGETSU"), id("GEKKO"), 3]]);
@@ -1098,7 +1098,7 @@ const samMeikyoAoe: JobCheck = (ctx) => {
 // eight GCDs' averages plus three Sen, over eight) against what the chain
 // dealt plus its Sen. A Sen is a third of what Midare and its Kaeshi add
 // over two combo GCDs. Buff-neutral, priced at the cast's buffs. In 7.4
-// minimum: LmwgxA7B4d1NzqWH (Jena Steel, 14 Fukos on Red Hot and Deep
+// minimum: LmwgxA7B4d1NzqWH (SAM, 14 Fukos on Red Hot and Deep
 // Blue) has a two-target chain at 53-55k base against 61k for two
 // single-target GCDs, three targets would be ~71k. A chain without its
 // finisher counts one GCD and no Sen.
@@ -1254,7 +1254,7 @@ export function samGaugeSpecs(ctx: PlayerCheckContext): GaugeSpec[] {
   }
   // Third Eye / Tengentsu: +10 when a hit lands on her while it's up (the
   // first hit only). Without it Kenki ran negative in 43 of the samples'
-  // lanes (kNQKG6yHmvZTJ2hf Genichiro Ashina 3:57-8:44). The status isn't
+  // lanes (kNQKG6yHmvZTJ2hf SAM 3:57-8:44). The status isn't
   // in the buff stream: from the cast, for its 4s.
   const eyes = new Set(ids("THIRD_EYE", "TENGENTSU"));
   for (const c of casts.filter((x) => eyes.has(x.abilityId))) {
@@ -1501,7 +1501,7 @@ const serpentsTail: JobCheck = (ctx) => {
 // second, until the next GCD. A venom removed beside:
 // - a GCD: the Bites not yet pressed are lost, two if none was pressed
 //   since the coil, else one; her average Bite each. jXG76ba43VDLAvYz Red
-//   Hot and Deep Blue (Rinn Kuma), Twinblood Bite 9:00.6 then Uncoiled
+//   Hot and Deep Blue (VPR), Twinblood Bite 9:00.6 then Uncoiled
 //   Fury 9:01.3: xivanalysis's third dropped oGCD proc.
 // - the other Bite: that Bite went unboosted and the venom is gone. Twinfang
 //   Bite measured 13.3k with its venom, 9.6k without (buff-neutral
@@ -1561,7 +1561,7 @@ const viperBites: JobCheck = (ctx) => {
 // it would have unlocked; the 5 Serpent Offerings it gives aren't counted.
 // A death, the pull's end, or forced or movement time before the breaking
 // GCD: shown, not counted. Seen: CABrk9zXLfJG8h6R and K6qfMamL7rN8yz2Q
-// Lindwurm II (Mocha Dreams, Reawaken right after the 2:13-2:15
+// Lindwurm II (VPR, Reawaken right after the 2:13-2:15
 // Vicewinder), cZ42C1y3JRNGXWLH 0:48.9, Fz72hLDPtrv8Wq1M pull 12 7:03.0.
 const VICE_COILS: [vice: string, coils: string[], bites: string[]][] = [
   ["VICEWINDER", ["HUNTERS_COIL", "SWIFTSKINS_COIL"], ["TWINFANG_BITE", "TWINBLOOD_BITE"]],
@@ -2204,7 +2204,7 @@ const reaperEnhancedOverwrites: JobCheck = (ctx) => {
   // Run out (2026-10-16): the next one of the pair goes unenhanced, the
   // same ~10%. checkProcs skips these statuses (it charged a whole Gibbet,
   // and missed most: Gibbet and Executioner's Gibbet split the removals
-  // under its 60%). HbJ7m1rpTQvh2aDw (Chihiro Omochi): Enhanced Gibbet
+  // under its 60%). HbJ7m1rpTQvh2aDw (RPR): Enhanced Gibbet
   // from 2:17.6 ran out at 3:18.1, the Soul Reaver between went to a
   // Guillotine.
   for (const [statusKey, consumerKeys] of RPR_ENHANCED_CONSUMERS) {

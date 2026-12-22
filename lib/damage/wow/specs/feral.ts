@@ -5,26 +5,26 @@
 // WoWAnalyzer audit's phase 3 (docs/wowa-audit/druid-feral.md), every rule
 // valued as damage lost. Measured 2026-10-17 on 14 Feral player-pulls of
 // 13 players, all Mythic kills fetched for this pass: the top parses
-// Catalyà and Orog (X618LRt7hPqzbVJj, Vashnik 100th), 万花通灵
-// (yrFd7CYZvt6XAz3T, 99.3rd), Vydal (fh6bLKy12gzWvGCH, 98.6th), Scaricat
-// (6Bpq1FmA9aH4WQxc, Entombed Sentinels 100th), Samarae (QFTXqD8VNKCvx9jf,
-// 99.5th), 小奶酱丶 (RbhPKYWd6t1nAC3f, 94th, and the survey's Vashnik
-// pull); the weaker Cheezywizzy (ZvrLTQfk1zbAXMwB, Vashnik 3rd and
-// Entombed Sentinels 20th), Chesteria (C4Kxpn3FtrvjWMAP, 3rd), Lylyvienne
-// (KB1a9CWc6pT4VGqA, 16th), Munchkinz (nhbCYHXRf1T2qAv9, 16th) and Tyger
+// Feral#1 and Feral#6 (X618LRt7hPqzbVJj, Vashnik 100th), Feral#11
+// (yrFd7CYZvt6XAz3T, 99.3rd), Feral#10 (fh6bLKy12gzWvGCH, 98.6th), Feral#8
+// (6Bpq1FmA9aH4WQxc, Entombed Sentinels 100th), Feral#7 (QFTXqD8VNKCvx9jf,
+// 99.5th), Feral#12 (RbhPKYWd6t1nAC3f, 94th, and the survey's Vashnik
+// pull); the weaker Feral#2 (ZvrLTQfk1zbAXMwB, Vashnik 3rd and
+// Entombed Sentinels 20th), Feral#3 (C4Kxpn3FtrvjWMAP, 3rd), Feral#4
+// (KB1a9CWc6pT4VGqA, 16th), Feral#5 (nhbCYHXRf1T2qAv9, 16th) and Feral#9
 // (RwxWC6PF2pJ7Zd9H, 18th). Spell ids are from those logs' masterData.
 //
-// Talents (from casts, buffs and hits): every one but Lylyvienne plays
+// Talents (from casts, buffs and hits): every one but Feral#4 plays
 // Wildstalker (Bloodseeker Vines, Bursting Growth); she plays Druid of the
 // Claw (Ravage 441591). All take Circle of Life and Death (Rake's
 // untouched span is 12.0s, not 15). Nobody takes Bloodtalons (no buff),
 // Thrash, Brutal Slash or Chomp. Two builds: Berserk with Convoke the
 // Spirits on one 120s cooldown (Convoke pressed ~2s after each Berserk)
 // and Apex Predator's Craving (free Bites), or Incarnation (91s) without
-// Convoke (Vydal, 小奶酱丶 on Vashnik, Lylyvienne). Lunar Inspiration
+// Convoke (Feral#10, Feral#12 on Vashnik, Feral#4). Lunar Inspiration
 // (Moonfire 155625, pressed) on the Entombed Sentinels kills only; Primal
 // Wrath and Swipe on Vashnik. Feral Frenzy on a 30s cooldown for all but
-// Chesteria (none) and Lylyvienne (Frantic Frenzy, 1243807).
+// Feral#3 (none) and Feral#4 (Frantic Frenzy, 1243807).
 //
 // ── Tracked cooldowns' value per use (tracked-cooldowns.ts) ────────────
 // None of the four tracked cooldowns had one, so their drift never showed:
@@ -48,11 +48,11 @@
 // Frenzy 30.0 / 32.4s, Convoke 120.0 / 125.5s (the survey's 61s was a
 // build nobody here plays), Berserk 120.5 / 124.2s, Incarnation 91.1 /
 // 92.1s (newly tracked).
-// Measured (lost a pull): Feral Frenzy drift on Catalyà 600k (top: 11
-// presses 35–41s apart, 61.6s held, two uses), Cheezywizzy 353k / 736k,
-// Tyger 664k, Munchkinz 299k, none on the other top players; Tiger's Fury
-// drift on Cheezywizzy's Vashnik kill only (397k, 26s held). Berserk,
-// Incarnation and Convoke lose no whole use on anyone (Scaricat held
+// Measured (lost a pull): Feral Frenzy drift on Feral#1 600k (top: 11
+// presses 35–41s apart, 61.6s held, two uses), Feral#2 353k / 736k,
+// Feral#9 664k, Feral#5 299k, none on the other top players; Tiger's Fury
+// drift on Feral#2's Vashnik kill only (397k, 26s held). Berserk,
+// Incarnation and Convoke lose no whole use on anyone (Feral#8 held
 // Berserk and Convoke 35s once on Entombed Sentinels).
 //
 // Bleed durations, from the enemy debuff stream (spans no refresh or death
@@ -73,13 +73,13 @@
 // as Shred (Shred's hit plus a point as Bite, ÷ 40: 1.7–2.7k an Energy),
 // over the Rip's duration). ~21–28k/s of Rip against ~6–10k/s of
 // resources.
-// Measured (lost a pull): every top player none. Weaker: Cheezywizzy
+// Measured (lost a pull): every top player none. Weaker: Feral#2
 // (ZvrLTQfk1zbAXMwB) 241k on Vashnik (18.8s in five gaps, 3:27–3:35 the
-// longest) and 80k on Entombed Sentinels, Tyger 126k (5:11–5:22), Chesteria
-// 54k, Lylyvienne 47k. Everyone keeps Rip up; a small loss.
+// longest) and 80k on Entombed Sentinels, Feral#9 126k (5:11–5:22), Feral#3
+// 54k, Feral#4 47k. Everyone keeps Rip up; a small loss.
 // Rake, judged the same way (its 35 Energy as Shred less its own hit and
-// point), read 0.22–1.50M on three top players (Vydal fh6bLKy12gzWvGCH
-// 88.6s off in 11 gaps, 4:32–5:03 the longest; 万花通灵 448k; 小奶酱丶
+// point), read 0.22–1.50M on three top players (Feral#10 fh6bLKy12gzWvGCH
+// 88.6s off in 11 gaps, 4:32–5:03 the longest; Feral#11 448k; Feral#12
 // 219k) against 0.01–0.27M on the weak: not built.
 //
 // ── Ferocious Bite below 5 points (biteLowPoints) ──────────────────────
@@ -90,47 +90,47 @@
 // over fewer points. Lost = (5 − points) ÷ 5 × 25 Energy as Shred. A
 // target that dies within DYING_MS (finishing an add) and the pull's last
 // TAIL_MS aren't counted.
-// Measured (lost a pull): top 0–3 a pull at 4 points (Vydal 37k: 0:37 and
-// two on a Shrouded Venom at 3:14; Catalyà 27k; 小奶酱丶 12–22k; 万花通灵
-// 13k), Orog, Scaricat and Samarae none. Weaker: Cheezywizzy 11 on
+// Measured (lost a pull): top 0–3 a pull at 4 points (Feral#10 37k: 0:37 and
+// two on a Shrouded Venom at 3:14; Feral#1 27k; Feral#12 12–22k; Feral#11
+// 13k), Feral#6, Feral#8 and Feral#7 none. Weaker: Feral#2 11 on
 // Vashnik (332k: 1-point Bites on the boss at 1:10, 1:41 and 2:46 with
-// 79–100 Energy), Chesteria 15 (286k, 3:17 one point with 111 Energy),
-// Tyger 4 (84k), Cheezywizzy 5 on Entombed Sentinels (69k), Munchkinz 1
-// (12k), Lylyvienne none.
+// 79–100 Energy), Feral#3 15 (286k, 3:17 one point with 111 Energy),
+// Feral#9 4 (84k), Feral#2 5 on Entombed Sentinels (69k), Feral#5 1
+// (12k), Feral#4 none.
 //
 // ── Incarnation window (incarnationWindow) ─────────────────────────────
 // melee.ts's window check for Feral is keyed to Berserk's buff, so the
 // three Incarnation players had none. The same burstGcdFindings on
-// Incarnation's buff (102543): Vydal 15k, 小奶酱丶 56k, Lylyvienne 44k
+// Incarnation's buff (102543): Feral#10 15k, Feral#12 56k, Feral#4 44k
 // (and 278k in the forced opener), as small as Berserk's on the others.
 //
 // ── Measured and not built ─────────────────────────────────────────────
 // - Rip refreshed early (past the 30% carry-over), valued like Rupture
-//   (assassination.ts): top players clip as much as the weak. Vydal 13
-//   presses, 89s paid for and overwritten (1.25M); 小奶酱丶 0.75 / 1.06M;
-//   Catalyà 509k; Scaricat 305k; Samarae 41k. Weaker 0.14–1.02M
-//   (Cheezywizzy Vashnik 1.02M, Tyger 475k). Mostly not a snapshot
-//   upgrade (Tiger's Fury over a Rip without it: Vydal 12 of the 89s,
-//   小奶酱丶 19–27s of 75–80s; Scaricat 28 of 30s the exception), and the
+//   (assassination.ts): top players clip as much as the weak. Feral#10 13
+//   presses, 89s paid for and overwritten (1.25M); Feral#12 0.75 / 1.06M;
+//   Feral#1 509k; Feral#8 305k; Feral#7 41k. Weaker 0.14–1.02M
+//   (Feral#2 Vashnik 1.02M, Feral#9 475k). Mostly not a snapshot
+//   upgrade (Tiger's Fury over a Rip without it: Feral#10 12 of the 89s,
+//   Feral#12 19–27s of 75–80s; Feral#8 28 of 30s the exception), and the
 //   tick size after a clip doesn't rise (median ×0.94 over 42 clips).
 // - Rip refreshed below 5 points (4 in Berserk): 0–4 a pull on the top
 //   players, 0–6 on the weak, each worth the lost fraction of a 20-Energy
 //   press (under 20k).
 // - Rake refreshed early: same-snapshot excess 0–45s a pull on the top
-//   players (小奶酱丶 45s, 万花通灵 39s), 6–112s on the weak (Cheezywizzy
-//   112s, Lylyvienne 84s), ~7k a second (35 Energy as Shred over 12s): top
+//   players (Feral#12 45s, Feral#11 39s), 6–112s on the weak (Feral#2
+//   112s, Feral#4 84s), ~7k a second (35 Energy as Shred over 12s): top
 //   up to ~0.3M, weak up to ~0.8M; overlapping. Tiger's Fury downgrades
 //   (a Rake without it over one with it, time left): top 0–8s, weak 0–20s.
 //   Moonfire the same: top 0–26s, weak 31–52s.
 // - Bite below 50 Energy: 0–5 paid Bites a pull on the top players
-//   (Catalyà 5), 0–6 on the weak. The extra Energy is worth ~1.7k a point
+//   (Feral#1 5), 0–6 on the weak. The extra Energy is worth ~1.7k a point
 //   to Bite (5-point Bites at 50+ Energy ~86k, ~43k at 25), against
 //   1.4–2.7k as Shred depending on what a combo point is worth: unsettled.
-// - Convoke outside Tiger's Fury: Catalyà 3 of 4 (top), others 0–1 of 3;
+// - Convoke outside Tiger's Fury: Feral#1 3 of 4 (top), others 0–1 of 3;
 //   about the TF bonus on a ~1M Convoke (~150k). Convoke always inside
 //   Berserk (24 of 24), so the Berserk pairing fires on nothing.
 // - Feral Frenzy outside Tiger's Fury (Focused Frenzy): its hits do
-//   ×1.3–1.6 inside TF (snapshot). Top 0–3 a pull, Cheezywizzy 6; none
+//   ×1.3–1.6 inside TF (snapshot). Top 0–3 a pull, Feral#2 6; none
 //   pressed while TF was ready (TF came back 1.4–14.2s later), so each was
 //   a hold of that long against ~100–200k: small either way.
 // - Swipe / Primal Wrath on no enemy: none in 14 pulls; on one enemy 0–4.
@@ -243,7 +243,7 @@ export function convokeValue(player: PlayerInfo, endMs: number): { value: number
  * One Feral Frenzy: its hits (FRENZY_HIT, a bleed) from each of the
  * player's own presses to the next or FRENZY_SPAN_MS, less the GCD it
  * took. Convoke the Spirits casts Frenzies too, under the same hit id; a
- * player who never presses it (Chesteria C4Kxpn3FtrvjWMAP: 485k of
+ * player who never presses it (Feral#3 C4Kxpn3FtrvjWMAP: 485k of
  * Convoke Frenzy hits, no press) has no use to lose.
  */
 export function feralFrenzyValue(player: PlayerInfo, endMs: number, gcdValue: number): { value: number; basis: string } | undefined {
@@ -353,7 +353,7 @@ function bleedGaps(ctx: PlayerCheckContext, id: number, name: string, saved: { p
 }
 
 // Rake isn't judged: the same model read 0.22–1.50M on three of the top
-// players (Vydal fh6bLKy12gzWvGCH 88.6s off in 11 gaps), as much as on the
+// players (Feral#10 fh6bLKy12gzWvGCH 88.6s off in 11 gaps), as much as on the
 // weak (header).
 const ripOff: JobCheck = (ctx) => {
   const perCp = bitePerCp(ctx);

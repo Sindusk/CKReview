@@ -72,12 +72,12 @@ not in tracked-cooldowns.ts.
 
 ## Phase 3 (2026-10-17)
 
-Samples: 7 Discipline player-pulls on disk (Reínuky 6kHtGaQXCMWYxFpZ,
-Pigie 6qVxPcBdCgXrkG8a ×2 (96.6th on Vashnik), Ladoc 9Nfcjg6rnRkYpd2Q,
-Gospipriest KB1a9CWc6pT4VGqA, Fistofpell VWMbYPRyxCAmhZFj, Indeed
+Samples: 7 Discipline player-pulls on disk (Discipline#8 6kHtGaQXCMWYxFpZ,
+Discipline#7 6qVxPcBdCgXrkG8a ×2 (96.6th on Vashnik), Discipline#6 9Nfcjg6rnRkYpd2Q,
+Discipline#3 KB1a9CWc6pT4VGqA, Discipline#2 VWMbYPRyxCAmhZFj, Discipline#4
 hjHXmdnJFwTPpMtK) plus three Vashnik kills fetched from the HPS rankings
-(87 ranked): Jennerpriest jPcLX7zyn8m42rGg fight 59 (100th), Busiekk
-Yz4PLrZ2CcAdMVxG fight 66 (98.9th), Roffpriest 6DpC2MZN9PRy8VGd fight 10
+(87 ranked): Discipline#5 jPcLX7zyn8m42rGg fight 59 (100th), Discipline#1
+Yz4PLrZ2CcAdMVxG fight 66 (98.9th), Discipline#9 6DpC2MZN9PRy8VGd fight 10
 (11.5th).
 
 - **Talents:** all ten are Voidweaver (Entropic Rift, Void Blast,
@@ -92,29 +92,29 @@ Yz4PLrZ2CcAdMVxG fight 66 (98.9th), Roffpriest 6DpC2MZN9PRy8VGd fight 10
   and Holy Priest (120s, shortest interval 120.4s; first use median 5s),
   valued at what an average use added to the party (BuffLedger). The
   casts log twice with Twins (ally, then priest, 0–50ms apart), merged
-  now. Fires on Busiekk (98.9th): 2 uses in 5:09 (the second at 3:09,
+  now. Fires on Discipline#1 (98.9th): 2 uses in 5:09 (the second at 3:09,
   held 64s), 1 lost × 1.58M; the other nine Discipline players pressed it
   within 0–35s of ready and read nothing.
 - **Ultimate Penitence → `no-damage` (proposed):** 0.36–0.66M a cast, but
   it's placed on raid damage: 8 of 9 Vashnik-length pulls cast it once at
-  1:29–3:42, only Jennerpriest (100th) at 0:45 and 4:49. A drift check
+  1:29–3:42, only Discipline#5 (100th) at 0:45 and 4:49. A drift check
   opening at the 100th's 0:45 would flag 8 of 9, the 98.9th and 96.6th
   included.
 - **Penance bolts → `unverifiable`:** bolts per cast run 3–6 (without
   Harsh Discipline 3, 4 or 5; with it 4, 5 or 6), and other presses land
-  mid-volley with bolts still coming (Fistofpell: 35 of 40 casts), so a
+  mid-volley with bolts still coming (Discipline#2: 35 of 40 casts), so a
   press doesn't cut the volley. Nothing in the log gives a cast's expected
   count; a short one is worth ~11k a bolt (Penance 50–67k over 4–6 bolts).
 - **Shadow Word: Pain uptime (the open question):** settled by the log:
   5–7% of damage and on the boss for the whole pull on all four Vashnik
   players measured, top and weak (the Rift and Penance keep it up; cast
   0.2 a minute). Nothing to judge.
-- **Active time (superseded):** `checkGcdGaps` fires (Jennerpriest 4 gaps,
+- **Active time (superseded):** `checkGcdGaps` fires (Discipline#5 4 gaps,
   after Angelic Feather and Void Shield); since the survey sweep no press
   is missing before the gaps.
 - **The app's own heal-GCD check:** Power Word: Radiance read 80–301k on
   all ten (its 0%-effective casts are the pre-damage ramps at 0:00–0:13),
-  Flash Heal most on the 100th (Jennerpriest 601k: all 13 wasted ones free
+  Flash Heal most on the 100th (Discipline#5 601k: all 13 wasted ones free
   Surge of Light casts, 855k of Atonement healing on their targets in the
   next 15s). Both are Atonement applicators, judged by Atonement, so
   neither is judged now; the fetch keeps too few Atonement buff events to

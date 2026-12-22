@@ -4,16 +4,16 @@
 // one). Built in the WoWAnalyzer audit's phase 3 (docs/wowa-audit/
 // evoker-augmentation.md), every rule valued as damage lost. Measured
 // 2026-10-17 on 31 Augmentation player-pulls, all Mythic kills: the top
-// parses Batchester (baRCnPv62YQ1dJZN, Vashnik 100th and Entombed
-// Sentinels 98.1st), 영능턴종영능 (phzkLrdNBgtfCmW9, Vashnik 99.8th),
-// Fuexovoker (MrVh6X8p1BRAJCYt, 99.3rd), Dreamsweet (LckJC7GMhQvD6rdw,
-// Entombed Sentinels 99.8th), Augmentfluup (6qVxPcBdCgXrkG8a, 98.5th),
-// 식용드래곤 (aZ6NnwL8g9PdpGJ1, 96.3rd), Dracman (PAgdKqkXDTRfLnJy,
-// 95.9th); the weaker Yùkîï (7pFPAqzc2NHLXjwZ, Vashnik 4th), Uvokerx
-// (ZC7YNpr2HVQLtjv1, Entombed Sentinels 8th), Chiggen (a4kX1DNT27yHGvqJ,
-// 17.6th), Имродорми (7L3RKpavDA8T4MjY, 18.4th), Snarkareth
-// (KB1a9CWc6pT4VGqA, 23.8th), Avelinna (6qVxPcBdCgXrkG8a, 44th / 83rd),
-// Shixxevo (zdyhBj7pxWG6A8QZ, 47th), Dwng (8kVQMJ4rmpnyRjBH, 47th) and 15
+// parses Augmentation#4 (baRCnPv62YQ1dJZN, Vashnik 100th and Entombed
+// Sentinels 98.1st), Augmentation#24 (phzkLrdNBgtfCmW9, Vashnik 99.8th),
+// Augmentation#12 (MrVh6X8p1BRAJCYt, 99.3rd), Augmentation#10 (LckJC7GMhQvD6rdw,
+// Entombed Sentinels 99.8th), Augmentation#1 (6qVxPcBdCgXrkG8a, 98.5th),
+// Augmentation#23 (aZ6NnwL8g9PdpGJ1, 96.3rd), Augmentation#9 (PAgdKqkXDTRfLnJy,
+// 95.9th); the weaker Augmentation#21 (7pFPAqzc2NHLXjwZ, Vashnik 4th), Augmentation#19
+// (ZC7YNpr2HVQLtjv1, Entombed Sentinels 8th), Augmentation#7 (a4kX1DNT27yHGvqJ,
+// 17.6th), Augmentation#22 (7L3RKpavDA8T4MjY, 18.4th), Augmentation#17
+// (KB1a9CWc6pT4VGqA, 23.8th), Augmentation#3 (6qVxPcBdCgXrkG8a, 44th / 83rd),
+// Augmentation#15 (zdyhBj7pxWG6A8QZ, 47th), Augmentation#11 (8kVQMJ4rmpnyRjBH, 47th) and 15
 // between. Percentiles are WCL's Augmentation ranking, which counts the
 // support damage below. Spell ids are from those logs' masterData.
 //
@@ -27,7 +27,7 @@
 // Warcraft Logs writes what Ebon Might, Prescience, Shifting Sands, Fate
 // Mirror, Inferno's Blessing and Breath of Eons add to allies as the
 // Evoker's damage events: about three quarters of an Augmentation's damage
-// (第十九个布丁 76%, Uvokerx 76%; Ebon Might alone about a quarter). So these checks price support with the player's own
+// (Player#24 76%, Augmentation#19 76%; Ebon Might alone about a quarter). So these checks price support with the player's own
 // log; nothing waits on the rDPS split. It also mispriced idle GCDs
 // (game.ts AUG_SUPPORT_HITS).
 //
@@ -52,10 +52,10 @@
 // per second it was up this pull (its 395152 hits ÷ uptime: 48–76k/s).
 // Lapses while the cooldown was still running aren't counted: uptime is
 // capped by the cooldown, and the top players lapse there too.
-// Measured (lost a pull): the top players 0–123k (Batchester 0 / 123k,
-// 영능턴종영능 0, Fuexovoker 0, Dreamsweet 0, Augmentfluup 16k / 58k);
-// weaker Dwng 601k (6.9s at 2:22), Avelinna 422k on Entombed Sentinels,
-// Paxthyr 314k, Snarkareth 221k, Nutnut 198k, Имродорми 161k. A raw 27s
+// Measured (lost a pull): the top players 0–123k (Augmentation#4 0 / 123k,
+// Augmentation#24 0, Augmentation#12 0, Augmentation#10 0, Augmentation#1 16k / 58k);
+// weaker Augmentation#11 601k (6.9s at 2:22), Augmentation#3 422k on Entombed Sentinels,
+// Augmentation#14 314k, Augmentation#17 221k, Augmentation#13 198k, Augmentation#22 161k. A raw 27s
 // cooldown (Temporal Burst unmodelled) had read up to 2.0M.
 //
 // ── Prescience charges capped (prescienceCapped) ──────────────────────
@@ -67,11 +67,11 @@
 // of Eons (pooling both charges for the Breath window is the common line).
 // A lost press = the player's Prescience and Fate Mirror hits ÷ presses
 // (333–598k) less a GCD.
-// Measured: the top players 0–430k (영능턴종영능 0, 식용드래곤 27k,
-// Dracman 96k, Batchester 163k / 236k, Augmentfluup 166k / 175k,
-// Fuexovoker 334k, Dreamsweet 430k: 10s lost at 0:08–0:29); weaker
-// Avelinna 1.37M / 1.74M, Имродорми 1.22M (12.7s at 4:53–5:09), Snarkareth
-// 743k, Paxthyr 672k, Dwng 634k. Chiggen and Yùkîï (weak) 31–38k.
+// Measured: the top players 0–430k (Augmentation#24 0, Augmentation#23 27k,
+// Augmentation#9 96k, Augmentation#4 163k / 236k, Augmentation#1 166k / 175k,
+// Augmentation#12 334k, Augmentation#10 430k: 10s lost at 0:08–0:29); weaker
+// Augmentation#3 1.37M / 1.74M, Augmentation#22 1.22M (12.7s at 4:53–5:09), Augmentation#17
+// 743k, Augmentation#14 672k, Augmentation#11 634k. Augmentation#7 and Augmentation#21 (weak) 31–38k.
 //
 // ── Breath of Eons and Time Skip held (heldUses) ──────────────────────
 // Replaces tracked-cooldowns.ts's fixed 74s / 135s, which were worth 0 a
@@ -82,21 +82,21 @@
 // allowance each) would have fit one more before the last 16s (a Breath
 // there never explodes), when 10s+ was held. A Breath is worth the
 // player's average explosion (0.53–1.66M) less a GCD.
-// Measured: no top player loses a Breath. Bddrgdotcom (6Bpq1FmA9aH4WQxc,
-// 68.5th) 963k and Blueprínt (VWMbYPRyxCAmhZFj) 856k skipped the opener
-// Breath (first at 1:26 / 1:15: room for 4, cast 3); Nutnut 1.08M.
+// Measured: no top player loses a Breath. Augmentation#5 (6Bpq1FmA9aH4WQxc,
+// 68.5th) 963k and Augmentation#6 (VWMbYPRyxCAmhZFj) 856k skipped the opener
+// Breath (first at 1:26 / 1:15: room for 4, cast 3); Augmentation#13 1.08M.
 // Time Skip is valued (inference) by 30s of recovery as a quarter Breath
 // plus two Prescience presses (0.6–1.2M), and counts whole recharges held
 // only: room fired on every Entombed Sentinels kill, top ones included
 // (all cast two, the second at 2:44–2:55), so it was left out. It fires on
-// nobody here (Snarkareth held 48s, Yùkîï 59s).
+// nobody here (Augmentation#17 held 48s, Augmentation#21 59s).
 //
 // ── Breath of Eons never exploded (breathNoExplosion) ─────────────────
 // Temporal Wound's explosion (409632) lands 12.1–14.7s after every Breath
 // cast. A Breath 16s+ before the end with none after it banked nothing
 // (it missed the targets, or they died or left): lost = the player's
-// average explosion. 3 of the 106 such Breaths: Yùkîï and Snarkareth's Vashnik
-// openers (0:04, 941k and 1.11M) and Dreamsweet's 3:02 on Entombed
+// average explosion. 3 of the 106 such Breaths: Augmentation#21 and Augmentation#17's Vashnik
+// openers (0:04, 941k and 1.11M) and Augmentation#10's 3:02 on Entombed
 // Sentinels (971k; every enemy kept being hit through 3:20, so not an
 // early death). A Breath in the last 16s of a kill never explodes either
 // (6 casts, top players among them): not judged, the kill took the
@@ -360,7 +360,7 @@ function heldUses(ctx: PlayerCheckContext, spec: HeldSpec) {
   }
   // Room: every use pressed as soon as it's back (outside forced and dead
   // time), under the same recovery. Holds that each fall short of a whole
-  // recharge can still cost the last use before the end (Snarkareth's
+  // recharge can still cost the last use before the end (Augmentation#17's
   // second Time Skip 216s after his first left no room for a third).
   // Each use in the room count takes the same allowance a hold gets.
   let room = 0;

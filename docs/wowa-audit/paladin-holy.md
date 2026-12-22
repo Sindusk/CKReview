@@ -41,7 +41,7 @@
 | id | status | app check | talents | fires-on | notes |
 |---|---|---|---|---|---|
 | paladin-holy/AlwaysBeCasting/active-time | superseded | `checkGcdGaps` | Crusader's Might (adds Crusader Strike to the healing list) | idle time | The guide grades healing uptime at a lax 70%-of-active-time Good, no tier below; the healer base class carries 20 / 35% downtime and 30 / 40 / 45% non-healing-time thresholds. Whole fight, Stasis included. The non-healing share is a healing-shape display, not damage. |
-| paladin-holy/HolyPowerOverview/holy-power-waste | no-damage | — (`spenderSnapshotWaste` exists, Ret only) | none | builders cast at 5 Holy Power or into a proc | Waste above 2 / 5 / 8% (the class threshold). Holy Power is logged on spenders only, so the app would rebuild it as it does for Retribution (41.9% vs 33.5% on Polpo, 12.9% vs 10.4% on a 99th-percentile Ret: ~80% of WoWAnalyzer's figure). **Value is the problem:** Holy's spenders are mostly heals (Eternal Flame 623 casts, Light of Dawn 229, Shield of the Righteous 27 in the survey), so "damage per unit spent" is near zero. A usable value is a spender GCD at the healer's filler damage, which is a stretch. The fit needs 15 uncapped intervals and 20 costed spends per player. Likely fails phase 3: a reactive healer spends when someone needs it. |
+| paladin-holy/HolyPowerOverview/holy-power-waste | no-damage | — (`spenderSnapshotWaste` exists, Ret only) | none | builders cast at 5 Holy Power or into a proc | Waste above 2 / 5 / 8% (the class threshold). Holy Power is logged on spenders only, so the app would rebuild it as it does for Retribution (41.9% vs 33.5% on Retribution#7, 12.9% vs 10.4% on a 99th-percentile Ret: ~80% of WoWAnalyzer's figure). **Value is the problem:** Holy's spenders are mostly heals (Eternal Flame 623 casts, Light of Dawn 229, Shield of the Righteous 27 in the survey), so "damage per unit spent" is near zero. A usable value is a spender GCD at the healer's filler damage, which is a stretch. The fit needs 15 uncapped intervals and 20 costed spends per player. Likely fails phase 3: a reactive healer spends when someone needs it. |
 | paladin-holy/AplCheck/apl-cap-spend | superseded | — | Eternal Flame (swaps Word of Glory) | a non-spender cast at 5 Holy Power | Spend at 5, any of three spenders satisfies it. Same loss as the waste row above. Pre-pull casts are ignored by the checker; "frequently skipped" is over 40% of chances. |
 | paladin-holy/AplCheck/apl-infusion-flash | no-damage | — | Infusion of Light | Holy Shock or a spender cast with a proc banked | Spend the proc on Flash of Light before anything below the cap rule. A choice between heals. Outranking Holy Shock is unusual and doubtful at 12.1. Judgment may spend a proc per the guide text but is not on the list. |
 | paladin-holy/AplCheck/apl-holy-shock | superseded | — | Holy Shock; Light's Conviction (+1 charge) | a spender at 3-4 Holy Power or a Flash of Light chosen while Holy Shock was ready | Holy Shock whenever ready. The app's version would be the Holy Shock cast-efficiency row below; readiness comes from a modelled cooldown, not the log. |
@@ -94,9 +94,9 @@
 ## Phase 3 (2026-10-17)
 
 Samples: 18 Holy Paladin player-pulls measured in full (of 105 on disk),
-among them three top Vashnik kills fetched for it (HPS rankings): 三系精通骑 2tCKk8xfM1Wbzj6c fight 1 (100th), Stillw
-1Rx3cDy2fF6jpPVk fight 19 (99.9th; Neuropala and Ivanaris in the same
-kill), Clarius JQVkMCb8T324yWca fight 27 (99.8th).
+among them three top Vashnik kills fetched for it (HPS rankings): HolyPal#6 2tCKk8xfM1Wbzj6c fight 1 (100th), HolyPal#5
+1Rx3cDy2fF6jpPVk fight 19 (99.9th; HolyPal#4 and HolyPal#3 in the same
+kill), HolyPal#1 JQVkMCb8T324yWca fight 27 (99.8th).
 
 - **Talents, from casts:** Crusader Strike is pressed 0 times on 109
   player-pulls, so Crusader's Might (as written) is taken by nobody.
@@ -109,11 +109,11 @@ kill), Clarius JQVkMCb8T324yWca fight 27 (99.8th).
 - **Overhealing (covered):** confirmed firing, but its price was wrong.
   The filler it took (the most-cast damage GCD) was Judgment, a cooldown
   pressed when ready, so heal GCDs bought nothing: it read 0.25–2.27M on
-  the top three (Neuropala 2.26M with 1.86M of damage in all), up to 2.0M
+  the top three (HolyPal#4 2.26M with 1.86M of damage in all), up to 2.0M
   on weaker ones. Fixed in healer.ts: heal GCDs price at 0, except an
   overhealed Holy Power heal within 10s of one of the paladin's own
   Shields of the Righteous, priced at that Shield (20–44k). Now 0–133k a
-  pull (Drpippen zdyhBj7pxWG6A8QZ 133k), top three 0–20k.
+  pull (HolyPal#2 zdyhBj7pxWG6A8QZ 133k), top three 0–20k.
 - **Holy Power waste → `no-damage` (proposed):** the spender a wasted
   point would have bought is a heal for all three top players (0–1
   Shields a pull) and for most others; a damage price only exists for the
@@ -121,7 +121,7 @@ kill), Clarius JQVkMCb8T324yWca fight 27 (99.8th).
   Holy Power isn't rebuilt for Holy (`spenderSnapshotWaste` is Ret's).
 - **Holy Shock cast efficiency → `no-damage` (proposed):** a held Holy
   Shock is mostly lost healing. Top players aim it at enemies 0–24 times
-  of 69–107 casts (Neuropala and Clarius 0, 三系精通骑 7); its cooldown
+  of 69–107 casts (HolyPal#4 and HolyPal#1 0, HolyPal#6 7); its cooldown
   depends on unlogged reductions (survey interval 1.06s shortest).
   Imbued Infusions' reduction (folded into it) → `no-damage` with it.
 - **Avenging Wrath and Divine Toll drift → `no-damage` (proposed):**

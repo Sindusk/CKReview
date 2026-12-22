@@ -5,22 +5,22 @@
 // Built in the WoWAnalyzer audit's phase 3 (docs/wowa-audit/
 // evoker-devastation.md), every rule valued as damage lost. Measured
 // 2026-10-17 on 19 Devastation player-pulls, all Mythic kills: the top
-// parses Mythvoker (vRPGT4MN6VALQWFh, Entombed Sentinels 100th, Vashnik
-// 99.0th), Tëemo (fcj1YgaCJBT2kXFm, Vashnik 100th), Galakrussy
-// (dG8D9y6WxrfmtgXp, Entombed Sentinels 99.7th), Fistlad
-// (Kag91qVZ2YJ7MQAb, Vashnik 99.4th), Aqrippae (MLy7nw8kaW1D394Y, 98.2nd),
-// Elfuêgo (r9CX1kpRGLmKJH4M, 94.2nd) and Millzd (tcdpmV7MBHK1jGYk 89.7th,
-// NvX17Tb9yMY8QrDf 83.5th); the weaker Brakkarion (atJRCq3YM8P4KGpD,
-// Vashnik 1st), Skysong (1NL29tyvbzGhZgPK, 9.3rd), Qiyue
-// (VbAHWZDdPwJBajmx, 16.0th), Lanidra (fh6bLKy12gzWvGCH, 16.7th), 夜漪微澜
-// (MaWQwnygjkh1czL8, 32.4th), Emerie (nhbCYHXRf1T2qAv9, Entombed
-// Sentinels 32.7th), Meatbulb (9w3bK4qhrRC82gVX, 47.1st), Jorblóx
-// (VBPkNJnWMdZx8wQ1, 48.0th), Asuia (ZvrLTQfk1zbAXMwB, 68.8th) and the
-// static's Bragontix (qpZx3mWaG7gcDdYB, the case study). Percentiles are
+// parses Devastation#13 (vRPGT4MN6VALQWFh, Entombed Sentinels 100th, Vashnik
+// 99.0th), Devastation#16 (fcj1YgaCJBT2kXFm, Vashnik 100th), Devastation#8
+// (dG8D9y6WxrfmtgXp, Entombed Sentinels 99.7th), Devastation#7
+// (Kag91qVZ2YJ7MQAb, Vashnik 99.4th), Devastation#1 (MLy7nw8kaW1D394Y, 98.2nd),
+// Devastation#5 (r9CX1kpRGLmKJH4M, 94.2nd) and Devastation#12 (tcdpmV7MBHK1jGYk 89.7th,
+// NvX17Tb9yMY8QrDf 83.5th); the weaker Devastation#4 (atJRCq3YM8P4KGpD,
+// Vashnik 1st), Devastation#15 (1NL29tyvbzGhZgPK, 9.3rd), Devastation#14
+// (VbAHWZDdPwJBajmx, 16.0th), Devastation#10 (fh6bLKy12gzWvGCH, 16.7th), Devastation#17
+// (MaWQwnygjkh1czL8, 32.4th), Devastation#6 (nhbCYHXRf1T2qAv9, Entombed
+// Sentinels 32.7th), Devastation#11 (9w3bK4qhrRC82gVX, 47.1st), Devastation#9
+// (VBPkNJnWMdZx8wQ1, 48.0th), Devastation#2 (ZvrLTQfk1zbAXMwB, 68.8th) and the
+// static's Devastation#3 (qpZx3mWaG7gcDdYB, the case study). Percentiles are
 // WCL's Devastation ranking. Spell ids are from those logs' masterData.
 //
 // Talents (casts and buffs): 18 of 19 play Scalecommander (Deep Breath
-// with Strafing Run, Mass Disintegrate, Bombardments); Emerie plays
+// with Strafing Run, Mass Disintegrate, Bombardments); Devastation#6 plays
 // Flameshaper (27 Fire Breaths, no Deep Breath). Everyone takes
 // Dragonrage, Tip the Scales, Font of Magic (Fire Breath 382266, Eternity
 // Surge 382411), Burnout, Essence Burst, Leaping Flames, Imminent
@@ -43,13 +43,13 @@
 // GCD rate. A last tick dropped at 3.8–4T gains almost nothing; two ticks
 // dropped at 2.5T for an empower about break even, so only late clips cost.
 // Clips whose next press is in forced or movement time aren't counted.
-// Measured (lost a pull): top Tëemo 960k (12 clips; a Burnout Living Flame
-// pressed 10ms before the last tick at 3:33 and 4:23, 99k each), Mythvoker
-// 798k / 482k, Millzd 438k / 150k, Galakrussy 376k, Fistlad 290k, Aqrippae
-// 213k; weaker Elfuêgo (94th) 2.44M (10 instant Living Flames on the last
-// tick), Qiyue 1.42M (27 clips), Skysong 1.22M, Lanidra 1.00M, Jorblóx
-// 768k, Asuia 566k, Bragontix 468k, Brakkarion 406k, 夜漪微澜 389k,
-// Meatbulb 182k, Emerie (Flameshaper) 88k. It fires on the top players
+// Measured (lost a pull): top Devastation#16 960k (12 clips; a Burnout Living Flame
+// pressed 10ms before the last tick at 3:33 and 4:23, 99k each), Devastation#13
+// 798k / 482k, Devastation#12 438k / 150k, Devastation#8 376k, Devastation#7 290k, Devastation#1
+// 213k; weaker Devastation#5 (94th) 2.44M (10 instant Living Flames on the last
+// tick), Devastation#14 1.42M (27 clips), Devastation#15 1.22M, Devastation#10 1.00M, Devastation#9
+// 768k, Devastation#2 566k, Devastation#3 468k, Devastation#4 406k, Devastation#17 389k,
+// Devastation#11 182k, Devastation#6 (Flameshaper) 88k. It fires on the top players
 // too, but each moment is a tick paid for and dropped for no time gained,
 // and the habit separates them: a clip of the last tick alone 3–13 times a
 // pull on the top players (median 6), 7–24 on the weaker (median 14).
@@ -61,7 +61,7 @@
 // 50–100ms 20, 100–150ms 17, 150–300ms 38, 300ms+ 19 (54% under 150ms);
 // weak 166: 14, 25, 14, 28, 48, 37 (49% under 150ms). A 150ms tolerance
 // would cut both alike.
-// WoWAnalyzer grades the same ticks (its tick efficiency; Bragontix
+// WoWAnalyzer grades the same ticks (its tick efficiency; Devastation#3
 // 340 / 385 against 380 / 415 here, chains counted as carried).
 //
 // ── Dragonrage drift: a use's worth (dragonrageValue) ─────────────────
@@ -77,11 +77,11 @@
 // the raw damage rate inside vs outside (2.4–9.3M a use) carries the
 // empowers, lust and potions lined up with it, so neither is used.
 // Ready time in the fight's hold windows isn't held (burstHold), and a
-// Dragonrage pressed before the pull counts (prePullStatusIds: Mythvoker,
+// Dragonrage pressed before the pull counts (prePullStatusIds: Devastation#13,
 // Vashnik, first removal 0:09, first cast 2:01.9).
-// Measured: no top player loses a use. Qiyue 1.22M (ready 6:22, kill
-// 6:35: room for a fourth), Emerie 783k (2:01 → 2:42 outside Stasis);
-// Meatbulb's 23s at 4:15 falls in Vashnik's hold window.
+// Measured: no top player loses a use. Devastation#14 1.22M (ready 6:22, kill
+// 6:35: room for a fourth), Devastation#6 783k (2:01 → 2:42 outside Stasis);
+// Devastation#11's 23s at 4:15 falls in Vashnik's hold window.
 //
 // ── Fire Breath and Eternity Surge held (empowersHeld) ────────────────
 // The two empowers (Font of Magic: Fire Breath 382266, Eternity Surge
@@ -93,7 +93,7 @@
 // most 1–3s over it: a Disintegrate channel finishing), Eternity Surge
 // 26.0s less 0.55s and 0.3s (3 of 319 under). Recharges run 14–18s in
 // practice. A player with more than a tenth of their intervals under the
-// line isn't judged for that empower (Emerie's Flameshaper Fire Breath:
+// line isn't judged for that empower (Devastation#6's Flameshaper Fire Breath:
 // 19 of 26).
 // Held = ready → next press, less forced, dead, movement and hold-window
 // time (one recharge before its target) and 3s a cycle; a hold that ends
@@ -103,19 +103,19 @@
 // is the gap check's. A held second costs that share of a press: held ÷
 // the average modelled recharge × (the player's press, its hits and burn
 // by name, 180–585k − a Living Flame, the filler in its place, 45–87k).
-// Measured (lost a pull): top Tëemo 156k (Fire Breath ready 0:55, pressed
-// 1:04), Fistlad 84k, Elfuêgo 83k, Galakrussy 82k, Millzd 51k / 15k,
-// Mythvoker 17k / 0, Aqrippae 11k; weaker Emerie 613k (Eternity Surge;
-// 0:57, 2:58, 3:43, 5:45), Jorblóx 305k (Eternity Surge ready 2:27,
-// pressed 3:00), Bragontix 301k, Meatbulb 207k, Lanidra 196k, Qiyue 118k,
-// Skysong 104k, 夜漪微澜 67k, Asuia 52k. Small next to the other losses;
+// Measured (lost a pull): top Devastation#16 156k (Fire Breath ready 0:55, pressed
+// 1:04), Devastation#7 84k, Devastation#5 83k, Devastation#8 82k, Devastation#12 51k / 15k,
+// Devastation#13 17k / 0, Devastation#1 11k; weaker Devastation#6 613k (Eternity Surge;
+// 0:57, 2:58, 3:43, 5:45), Devastation#9 305k (Eternity Surge ready 2:27,
+// pressed 3:00), Devastation#3 301k, Devastation#11 207k, Devastation#10 196k, Devastation#14 118k,
+// Devastation#15 104k, Devastation#17 67k, Devastation#2 52k. Small next to the other losses;
 // the per-window empower count (WoWAnalyzer's Dragonrage rows) is mostly
 // this hold, seen inside the window.
 //
 // Tip the Scales (370553) stays tracked and unvalued: it makes one
 // empower instant at full rank, and every player here releases theirs
 // early (0.5–1.1s of charge on average), so a use saves about half a GCD,
-// ~0.1–0.2M. Its drift (Qiyue, Emerie, Elfuêgo, Mythvoker's 48s at
+// ~0.1–0.2M. Its drift (Devastation#14, Devastation#6, Devastation#5, Devastation#13's 48s at
 // 2:27–3:15 on Vashnik) is left unpriced.
 
 import type { PlayerInfo } from "@/types/PlayerInfo";
@@ -265,7 +265,7 @@ const empowersHeld: JobCheck = (ctx) => {
   const dr = statusWindows(p, new Set([DRAGONRAGE]), ctx.endMs);
   const filler = perCast(p, "Living Flame", ctx.endMs);
   // After the player's last press nothing was cast at all: the idle is the
-  // gap check's, not a held empower's (Qiyue stopped at 5:59 of 6:35).
+  // gap check's, not a held empower's (Devastation#14 stopped at 5:59 of 6:35).
   const lastPress = Math.max(0, ...ctx.uses.filter((u) => u.startMs < ctx.endMs).map((u) => u.startMs));
   const out = [];
   for (const E of EMPOWERS) {

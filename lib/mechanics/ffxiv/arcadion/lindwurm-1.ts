@@ -661,14 +661,14 @@ const EPISODE_MS         = 3000;
 // connecting 0.8-1.6y apart (not stretched afterwards: both named).
 const CHAIN_FAR          = 500;
 // A beta this far from the center left their alpha too little room (A50:
-// Ayumi 5.7y out at her first pulse).
+// PCT 5.7y out at her first pulse).
 const CHAIN_OFF_CENTER   = 500;
 const CHAIN_PULSE_WINDOW_MS = 15_000;
 // Metamitosis launch spots (46257 casts) in every resolution where all eight
 // towers were soaked: two island layouts x 8, every launch within 2.3y of
 // its spot (A26..A74 and A75..B6, 23 pulls). A free player launching this far
 // from all of them misplaced the pair's two towers (user, 2026-10-12, A69
-// +3:40: Sin 4.7y north of the spot while Yoro stood on his).
+// +3:40: SGE 4.7y north of the spot while AST stood on his).
 const LAUNCH_SPOTS = [
   [11096, 10404], [11873, 9639], [9597, 8603], [8905, 9610], [10417, 11387], [8120, 10381], [10400, 9383], [9589, 10610],
   [11070, 11400], [8912, 10612], [11913, 10628], [8111, 9414], [11872, 8625], [8891, 8636], [11096, 9396], [8101, 11396],
@@ -1085,9 +1085,9 @@ function detectPersonalOverlaps(players: PlayerInfo[], life: Life, casts: EnemyE
  * missed their bait, and a tank hit by a green orb stood in the healers'
  * and DPS's baits (inside the boss's hitbox) and then took their purple
  * under Poison Resistance Down. Those players are named; the ones who caught
- * the leftover orbs are not (user, 2026-10-12, A25 +0:42: Sonder too far on
+ * the leftover orbs are not (user, 2026-10-12, A25 +0:42: RPR too far on
  * the left, both tanks inside the hitbox, Shiny not close enough on the
- * right; Sin and Sayacissa took the orbs meant for them). Undefined when
+ * right; SGE and DRK took the orbs meant for them). Undefined when
  * nobody fits, so the generic overlap names the pair instead.
  */
 function mortalSlayerBlame(players: PlayerInfo[], life: Life, res: Hit[], byPlayer: Map<PlayerInfo, Set<string>>, fam: Family): PullError[] | undefined {
@@ -1226,12 +1226,12 @@ const ROMAN = ["", "I", "II", "III", "IV"];
  * alpha leaves through the opening and beta stays inside.
  * - Connected far apart (CHAIN_FAR): the chain could no longer break, and
  *   the partner farther from the center left early (user, 2026-10-12, A8
- *   +2:27 the alpha Sayacissa and +2:32 the alpha Sonder left the coil one
+ *   +2:27 the alpha DRK and +2:32 the alpha RPR left the coil one
  *   turn early). Named even if they then died: their partner's pulses are
- *   their error (Sayacissa jumped off to spare Mabel the pulses).
+ *   their error (DRK jumped off to spare PCT the pulses).
  * - Otherwise a beta off the center (CHAIN_OFF_CENTER, at the connection or
  *   at their first pulse) left the alpha too little room (user, A50 +2:28:
- *   Ayumi wasn't dead center, so Mabel couldn't stretch it).
+ *   PCT#2 wasn't dead center, so PCT couldn't stretch it).
  * - Otherwise both partners are named.
  * A partner already dead when the chain connected makes it fallout.
  */

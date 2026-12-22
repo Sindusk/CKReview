@@ -1,8 +1,8 @@
 # Case study: pQN92wtfWMqCR3zj fight 2 (FFXIV)
 
 P8S door boss (Hephaistos) kill, 54:19, solo, synced to level 90, patch
-7.5 (report 2026-11-10); app Pull 1. One player: Dark Knight Chauzey
-Solstice (the recorder). Started 2026-11-11 to tune the Dark Knight's
+7.5 (report 2026-11-10); app Pull 1. One player: Dark Knight
+(the recorder). Started 2026-11-11 to tune the Dark Knight's
 level-90 analysis; fight context deliberately ignored (user).
 
 ## Data on disk
@@ -12,7 +12,7 @@ level-90 analysis; fight context deliberately ignored (user).
   baselines. Damage context for Hephaistos: MISSING (not wanted).
 - combatantInfo: crit 1869, det 1237, DH / SkS / SpS 400 (the level-90
   base), so exactly 2.50s.
-- xivanalysis page: `sampledata/damage-ff/Chauzey Solstice _ xivanalysis.html`
+- xivanalysis page: `sampledata/damage-ff/<player> _ xivanalysis.html`
   (it has no level-90 rules: its Esteem text and Delirium rules are 100's).
 
 ## Done (DRK)

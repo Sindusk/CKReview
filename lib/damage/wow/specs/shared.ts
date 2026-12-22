@@ -65,7 +65,7 @@ export function burstGcdFindings(ctx: PlayerCheckContext, spec: BurstGcdSpec): D
     const gcdMs = ctx.baseGcdMs / ctx.factor * ctx.factorAt(w.startMs);
     // Time a channel, cast or flight held the player past one GCD isn't
     // room for another GCD: Devastation's Disintegrates lock 1.3–1.8s
-    // against a 0.97s GCD, and Bragontix's 0:03 Dragonrage (qpZx3mWaG7gcDdYB
+    // against a 0.97s GCD, and Devastation#3's 0:03 Dragonrage (qpZx3mWaG7gcDdYB
     // pull 3), with almost no idle, read 26 of 34.
     const inside = ctx.uses.filter((u) => u.startMs >= w.startMs && u.startMs <= w.endMs);
     const heldMs = inside.reduce((a, u) => {
@@ -256,7 +256,7 @@ export function castTimeProcFindings(ctx: PlayerCheckContext, spec: CastTimeProc
 // Arms' Avatar and Colossus Smash come back faster the more Rage is spent
 // (measured on three Arms Warriors, qpZx3mWaG7gcDdYB / NK1hBtW9rckdjq36,
 // 2026-10-13: Avatar 90s − 1s per 20 Rage, Colossus Smash 45s − 1s per 20;
-// Eroka's Avatar after 650 Rage: 57.5s predicted, 57.5s actual). A fixed
+// Arms#6's Avatar after 650 Rage: 57.5s predicted, 57.5s actual). A fixed
 // recast can't judge them (tracked-cooldowns.ts leaves them out), so after
 // each cast the next ready time is simulated from the player's own spends:
 // the first moment elapsed time + spent ÷ perUnit seconds reaches baseMs.
@@ -399,8 +399,8 @@ export function spentCooldownDrift(ctx: PlayerCheckContext, spec: SpentCooldownS
 // non-negative least squares, so untracked sources (Art of War procs,
 // Crusading Strikes' every-other-swing) land in the fitted gains. In an
 // interval that ended at the cap, predicted − observed was lost.
-// Checked against WoWAnalyzer (2026-10-13): Polpo (qpZx3mWaG7gcDdYB) 33.5%
-// vs its 41.9%, the 99th-percentile Yenvenger (ACmXHMFtaPLR9k8w) 10.4% vs
+// Checked against WoWAnalyzer (2026-10-13): Retribution#7 (qpZx3mWaG7gcDdYB) 33.5%
+// vs its 41.9%, the 99th-percentile Retribution#13 (ACmXHMFtaPLR9k8w) 10.4% vs
 // 12.9%: ~80% of its figure for both, same order. Value: the units lost ×
 // the player's damage per unit spent (spender damage × the costed share
 // of spender casts, so free procs don't inflate it ÷ units spent).

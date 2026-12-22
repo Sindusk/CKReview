@@ -10,19 +10,19 @@
 // clone), so its rules were checked against the log, not trusted.
 //
 // Measured on 31 Unholy player-pulls, all Mythic kills: the top parses
-// Youlongdk (Mp129Kf8bqcVZmrv, Vashnik 100th, fetched for this pass),
-// Yldksi (VbAHWZDdPwJBajmx, Vashnik 99.9th), Finesthour (th1Ap4QrBPJyma23,
-// 98.1st), Zetalive (mC2HTDW7n3A1xK4b, Entombed Sentinels 100th, fetched),
-// Zarmakai (Kag91qVZ2YJ7MQAb) and Kleaver (KB1a9CWc6pT4VGqA); the weaker
-// Skargur (BTAdZMzQxgJf4XyH, Entombed Sentinels 8.8th, fetched), Klingdeath
-// (Ndh2H6Qw4Pp1qaMk, Vashnik 17th) with Dkchilly beside him, 封神幻憶
-// (7B1wQbjNhgXJDaHC, 17.6th), 默陌然, 亡者大軍, Varandar, Tilvayne and the
+// Unholy#13 (Mp129Kf8bqcVZmrv, Vashnik 100th, fetched for this pass),
+// Unholy#12 (VbAHWZDdPwJBajmx, Vashnik 99.9th), Unholy#2 (th1Ap4QrBPJyma23,
+// 98.1st), Unholy#15 (mC2HTDW7n3A1xK4b, Entombed Sentinels 100th, fetched),
+// Unholy#14 (Kag91qVZ2YJ7MQAb) and Unholy#5 (KB1a9CWc6pT4VGqA); the weaker
+// Unholy#9 (BTAdZMzQxgJf4XyH, Entombed Sentinels 8.8th, fetched), Unholy#6
+// (Ndh2H6Qw4Pp1qaMk, Vashnik 17th) with Unholy#1 beside him, Unholy#19
+// (7B1wQbjNhgXJDaHC, 17.6th), Unholy#21, Unholy#17, Unholy#11, Unholy#10 and the
 // rest of the Vashnik and Entombed Sentinels kills on disk. Spell ids are
 // from those logs' masterData.
 //
 // Talents (casts, buffs, pets; CombatantInfo has entry ids without
 // names): 30 of 31 are San'layn (Vampiric Strike, Essence of the Blood
-// Queen, Blood Beast); Фаерволочка (7L3RKpavDA8T4MjY) is Rider of the
+// Queen, Blood Beast); Unholy#16 (7L3RKpavDA8T4MjY) is Rider of the
 // Apocalypse (the four horsemen, no Vampiric Strike, no Abomination).
 // Everyone plays Putrefy, Festering Scythe, Lesser Ghouls, Forbidden
 // Knowledge (Army of the Dead's 30s: Death Coil becomes Necrotic Coil),
@@ -36,20 +36,20 @@
 // consumes both plagues on its target for one big Erupt (1.04M a press).
 // The next Scourge / Vampiric Strike puts Virulent Plague (191587) back;
 // Dread Plague (1240996) comes back only ~0.5s after the next Putrefy. The
-// top players press Putrefy right after Blightfall (Youlongdk 0:26.4 →
+// top players press Putrefy right after Blightfall (Unholy#13 0:26.4 →
 // 0:27.1), so Dread Plague never leaves them; the weaker ones press
 // Blightfall outside Dark Transformation with no Putrefy to follow
-// (Klingdeath 3:01 → 3:33, 33s without it). A second of uptime is worth the
+// (Unholy#6 3:01 → 3:33, 33s without it). A second of uptime is worth the
 // plague's ticks plus the Erupts the strikes burst from it (the strikes'
 // Erupts need the plague up; Blightfall's own left out): Dread Plague 21–23k
 // a second (ticks 9–11k, Erupts 10–12k), Virulent 11–13k. Gaps from the
 // first application, outside forced time, past one GCD + 1s (time to
-// reapply), on any enemy. Measured (lost a pull): Dread Plague top Yldksi
-// 48k, Zarmakai 64k, Zetalive 160k (5:19, 4.4s), Youlongdk, Finesthour,
-// Kleaver none; weaker Dkchilly 1.85M (88.7s in eight stretches, 5:43–6:11
-// the longest), Klingdeath 1.48M, 默陌然 1.41M, Varandar 945k, Bdknevermeta
-// 709k, 烽痞巴拉刚 667k, Skargur 630k. Virulent Plague top 0–54k, weaker up
-// to 258k (Varandar).
+// reapply), on any enemy. Measured (lost a pull): Dread Plague top Unholy#12
+// 48k, Unholy#14 64k, Unholy#15 160k (5:19, 4.4s), Unholy#13, Unholy#2,
+// Unholy#5 none; weaker Unholy#1 1.85M (88.7s in eight stretches, 5:43–6:11
+// the longest), Unholy#6 1.48M, Unholy#21 1.41M, Unholy#11 945k, DeathKnight#1
+// 709k, Player#21 667k, Unholy#9 630k. Virulent Plague top 0–54k, weaker up
+// to 258k (Unholy#11).
 //
 // ── Strike without a Lesser Ghoul (strikeWithoutGhoul) ─────────────────
 // Festering Strike, Festering Scythe and Putrefy put Lesser Ghoul charges
@@ -61,10 +61,10 @@
 // strike with none lost the ghoul it would have raised: the Lesser Ghouls'
 // hits over the ghouls raised, 24–40k (Army's ghouls in the count too).
 // Spent = a charge removal 20ms before to 60ms after the strike. Measured
-// (stackless strikes, lost): top Yldksi 0, Youlongdk 1 (31k), Finesthour 1,
-// Zarmakai 1, Zetalive 4 (159k: 0:18, 0:19, 3:46, 5:02), Kleaver 3; weaker
-// 默陌然 37 (1.07M), Dkchilly 26 (903k), 亡者大軍 25 (671k), 堕落者埃蒙 20
-// (646k), Skargur 17 (452k).
+// (stackless strikes, lost): top Unholy#12 0, Unholy#13 1 (31k), Unholy#2 1,
+// Unholy#14 1, Unholy#15 4 (159k: 0:18, 0:19, 3:46, 5:02), Unholy#5 3; weaker
+// Unholy#21 37 (1.07M), Unholy#1 26 (903k), Unholy#17 25 (671k), Unholy#18 20
+// (646k), Unholy#9 17 (452k).
 //
 // ── Sudden Doom lost (suddenDoomLost) ──────────────────────────────────
 // Sudden Doom (81340, two stacks, 10.0s: 4 removals with no coil at
@@ -81,10 +81,10 @@
 // "refreshed" with no stackRemoved beside it). checkProcs has no entry for
 // it (procs.ts). Everyone spends it fast (median 1.4–2.6s after the gain,
 // top and weak alike), so speed isn't judged. Measured (lost a pull): top
-// Youlongdk, Yldksi, Zarmakai, Zetalive none; Finesthour 206k (two at
+// Unholy#13, Unholy#12, Unholy#14, Unholy#15 none; Unholy#2 206k (two at
 // 4:40–4:42, held at full Runic Power through his Army / Dark
-// Transformation opener), Kleaver 80k; weaker Tilvayne 406k (7), Varandar
-// 224k (9), Machiñe 184k, 燃烧的火龙 165k, Heringodie 138k, Klingdeath 134k.
+// Transformation opener), Unholy#5 80k; weaker Unholy#10 406k (7), Unholy#11
+// 224k (9), Unholy#7 184k, Player#22 165k, Unholy#3 138k, Unholy#6 134k.
 //
 // ── Dark Transformation's and Army of the Dead's worth ─────────────────
 // Neither deals damage under its cast id, so the tracked drift
@@ -93,18 +93,18 @@
 // pets included (per ability, median non-crit inside ÷ outside, weighted,
 // capped at 30%; Erupts read ×1.9, Putrefy ×1.3, the ghoul's melee ×3.5,
 // so the cap always holds), × the damage inside each window: 0.95–2.74M a
-// use (Youlongdk 2.73M, Skargur 949k). armyOfTheDeadValue: the
+// use (Unholy#13 2.73M, Unholy#9 949k). armyOfTheDeadValue: the
 // Abomination's hits a use (0.38–0.93M; none for the Rider) plus Forbidden
 // Knowledge's Necrotic Coils over as many Death Coils (0.18–1.21M a use),
 // less the GCD it takes: 0.6–1.9M (the Rider ~0.1M). Dark Transformation is a clean 45s
-// (shortest 45.0s, Skargur's median 45.8s), Army 90.3–91.1s. Drift now
-// fires on no top player; weaker Klingdeath (Dark Transformation 0:51 →
-// 1:57, 1.48M; Army 0:03 → 1:58, 972k), 堕落者埃蒙, Tilvayne, 钰秀, Varandar
-// (1.14–1.98M a use lost), Ketaminkeith (Army 912k).
+// (shortest 45.0s, Unholy#9's median 45.8s), Army 90.3–91.1s. Drift now
+// fires on no top player; weaker Unholy#6 (Dark Transformation 0:51 →
+// 1:57, 1.48M; Army 0:03 → 1:58, 972k), Unholy#18, Unholy#10, Unholy#20, Unholy#11
+// (1.14–1.98M a use lost), Unholy#4 (Army 912k).
 //
 // ── Runic Power at the cap: dropped for Unholy (melee.ts) ──────────────
-// The shared check read 41–507k a pull on everyone (Youlongdk 275k:
-// Dark Transformation ×2 and Death Grip at 1000; Heringodie 507k from
+// The shared check read 41–507k a pull on everyone (Unholy#13 275k:
+// Dark Transformation ×2 and Death Grip at 1000; Unholy#3 507k from
 // Death Grip ×5 and Blightfall). Every cast it can see at full Runic Power
 // generates none: bracketed to the next Runic-Power-logging cast within
 // 1.2s, Festering Scythe gave ≤3 in 236 of 250 pairs, Dark Transformation
@@ -116,7 +116,7 @@
 //
 // ── Measured and not built (numbers in the ledger) ─────────────────────
 // - Reaping run out (the Soul Reaper per Dark Transformation): 30.0s, 7
-//   expiries on 31 player-pulls (top Youlongdk 1; 亡者大軍 and Skargur 3).
+//   expiries on 31 player-pulls (top Unholy#13 1; Unholy#17 and Unholy#9 3).
 //   A Soul Reaper with it is 65–167k, at or under the average GCD (81–156k
 //   once the Erupts and Orders count, game.ts), so a lost one is worth ~0.
 // - Putrefy charges and Putrefy outside Dark Transformation: no charge
@@ -130,8 +130,8 @@
 //   so its loss can't be priced.
 // - A lead outside WoWAnalyzer's rules: Lesser Ghoul charges lost to the
 //   cap of 8 (Festering Strike / Scythe or Putrefy pressed at 7–8): top
-//   5–18 charges a pull, most weaker players the same, but Varandar ~134
-//   and Phobius ~102 (Festering Strike pressed at 8, 35–41 presses a pull
+//   5–18 charges a pull, most weaker players the same, but Unholy#11 ~134
+//   and Unholy#8 ~102 (Festering Strike pressed at 8, 35–41 presses a pull
 //   against the usual ~20). Unpriced.
 
 import type { PlayerInfo } from "@/types/PlayerInfo";

@@ -2,7 +2,7 @@
 
 AAC Heavyweight, Vamp Fatale kill (fight 1, the app's Pull 1, 8:36), report
 started 2026-03-19, patch 7.4. Started 2026-10-13 from the Bard's
-perspective (Apollo Tomyris); no xivanalysis page yet.
+perspective (BRD); no xivanalysis page yet.
 
 ## Data on disk
 

@@ -297,7 +297,7 @@ const EARTHQUAKE_CRUST_LOOKBACK_MAX_MS = 1500;
 
 // Accretion's own delay is much less consistent: 3 of 4 confirmed removals
 // show the same tight ~1069-1113ms, but one (report G7kTFVxjcAC6p1MN pull
-// 9, Galileo Astraeus) shows 2139ms — because the Accretion debuff itself
+// 9, SAM) shows 2139ms — because the Accretion debuff itself
 // can visibly fall off well BEFORE the real trigger (the player actually
 // being healed back to FULL hp), exactly as the module header warns ("the
 // Accretion debuff WILL fall off"). The debuff's own removedebuff timestamp

@@ -9,23 +9,23 @@
 // `stale` (marked unmaintained), so every rule was checked against the log.
 //
 // Measured on 42 Protection Paladin player-pulls, all Mythic kills of
-// Entombed Sentinels and Vashnik: the top parses Redoar (Vr8dLPtFYWA4G1yg,
-// Entombed Sentinels 99.7th), Turbodin (bahTK6jXp9kZDzd4, 99.6th), Holyvi
-// (VWMbYPRyxCAmhZFj, 99th) and 大忑 (RjL7A9CYbcQKTVng, Vashnik 100th,
-// fetched for this pass), with Eluviell (1ZtTkMm4qfF9KBPw), Zeép
-// (6DpC2MZN9PRy8VGd) and Divinetrôll (KB1a9CWc6pT4VGqA), the best Vashnik
-// kills on disk; the weaker Siukzen (PzG3QDc4g7AKdJw8), Ataxs
-// (LnNK1CxVJZQ9kfX3), Relixp (MrVh6X8p1BRAJCYt), 悸动的青春
-// (tdPcqXCya18rzVZK), 猴子么么哒 (qTFxBHJKANCR48zD), Jénsénn
+// Entombed Sentinels and Vashnik: the top parses ProtPal#11 (Vr8dLPtFYWA4G1yg,
+// Entombed Sentinels 99.7th), ProtPal#16 (bahTK6jXp9kZDzd4, 99.6th), ProtPal#6
+// (VWMbYPRyxCAmhZFj, 99th) and ProtPal#18 (RjL7A9CYbcQKTVng, Vashnik 100th,
+// fetched for this pass), with ProtPal#3 (1ZtTkMm4qfF9KBPw), ProtPal#17
+// (6DpC2MZN9PRy8VGd) and Paladin#2 (KB1a9CWc6pT4VGqA), the best Vashnik
+// kills on disk; the weaker ProtPal#13 (PzG3QDc4g7AKdJw8), ProtPal#1
+// (LnNK1CxVJZQ9kfX3), ProtPal#12 (MrVh6X8p1BRAJCYt), ProtPal#19
+// (tdPcqXCya18rzVZK), ProtPal#20 (qTFxBHJKANCR48zD), ProtPal#10
 // (VJgMTWKFBA7n1j3p, Vashnik 22nd percentile) and the case study's
-// Thatapaddlin (qpZx3mWaG7gcDdYB), among 30 others already on disk. Spell
+// ProtPal#15 (qpZx3mWaG7gcDdYB), among 30 others already on disk. Spell
 // ids are from those logs' masterData.
 //
 // Talents (casts, buffs, hit ids): all 42 take Sentinel (no Avenging
 // Wrath), Divine Toll with Divine Resonance, Blessed Hammer (no Hammer of
 // the Righteous), Grand Crusader and Divine Purpose (223819). 40 are
-// Lightsmith (Holy Bulwark 432459 / Sacred Weapon 432472); Athenä
-// (mtv6nZTcXF4RDWaf) and 难说 (78hvzrVRXKn6NYMa) are Templar (Hammer of
+// Lightsmith (Holy Bulwark 432459 / Sacred Weapon 432472); ProtPal#2
+// (mtv6nZTcXF4RDWaf) and ProtPal#21 (78hvzrVRXKn6NYMa) are Templar (Hammer of
 // Light 427453). Nobody presses Eye of Tyr.
 //
 // ── Avenger's Shield held (avengersShieldHeld) ─────────────────────────
@@ -41,12 +41,12 @@
 // casts outside Divine Toll / Divine Resonance, whose shields log under the
 // same id: 28–56k) less the cheapest of the presses made instead, each by
 // its hits ÷ casts: one GCD swapped, a lower bound (the shield's cooldown
-// restarts 6s late too). Measured (lost a pull): top Redoar, Holyvi,
-// Eluviell none, Turbodin 25k (5:12), Zeép 29k, 大忑 38k (3 run-outs);
-// weaker Ataxs 508k (13: 0:18, 0:35, 0:46 ...; Avenger's Shield every 25s
-// against the top players' 11–13s), Siukzen 299k (12; 14 presses in 6:57),
-// Relixp 171k, 悸动的青春 147k, 오리털 122k (phzkLrdNBgtfCmW9), 猴子么么哒
-// 90k, Thatapaddlin 51k (1:41, 2:15, 5:38). WoWAnalyzer's priority list
+// restarts 6s late too). Measured (lost a pull): top ProtPal#11, ProtPal#6,
+// ProtPal#3 none, ProtPal#16 25k (5:12), ProtPal#17 29k, ProtPal#18 38k (3 run-outs);
+// weaker ProtPal#1 508k (13: 0:18, 0:35, 0:46 ...; Avenger's Shield every 25s
+// against the top players' 11–13s), ProtPal#13 299k (12; 14 presses in 6:57),
+// ProtPal#12 171k, ProtPal#19 147k, ProtPal#23 122k (phzkLrdNBgtfCmW9), ProtPal#20
+// 90k, ProtPal#15 51k (1:41, 2:15, 5:38). WoWAnalyzer's priority list
 // asks for the same press, by its own cooldown model.
 //
 // ── Sentinel and Divine Toll (tracked-cooldowns.ts) ────────────────────
@@ -61,7 +61,7 @@
 //   outside, × the damage inside ÷ (1 + bonus)), capped at 20%: melee
 //   swings read +7–31% (median 17%) on 12 players, but the per-ability
 //   read runs to +50–98% on some (Unrelenting Edict +239–313% inside the
-//   window on Holyvi, Athenä, 범석; cleave on Vashnik reads negative).
+//   window on ProtPal#6, ProtPal#2, ProtPal#22; cleave on Vashnik reads negative).
 //   Damage inside runs 2.6–3.5× outside (Hammer of Wrath is usable only in
 //   the window: 17–24 presses a window-minute on everyone, under 2 a minute
 //   outside). 0.32–0.67M a use.
@@ -69,30 +69,30 @@
 //   Shield, Tyr's Enforcer, within 1.5s) plus Divine Resonance's (386730,
 //   a shield every 5s for 15s, no cast), less the average GCD: 0.08–0.15M
 //   a use.
-// Measured (lost a pull): every top player none. Sentinel: Athenä 666k
-// (62s held), 범석 600k (41s; one more use before the kill), Thatapaddlin
-// 597k (16s; one more before the kill at 6:36), Jenspala 324k
-// (ZTGbp8m9DjJtvAf3, first interval 95s). Divine Toll: 猴子么么哒 243k (3
-// presses in 6:40, 115s held), Athenä 153k, Hævñ 104k
-// (p4G1xa2yMqCDznZT), Grimi 86k (8kVQMJ4rmpnyRjBH), 범석 83k.
+// Measured (lost a pull): every top player none. Sentinel: ProtPal#2 666k
+// (62s held), ProtPal#22 600k (41s; one more use before the kill), ProtPal#15
+// 597k (16s; one more before the kill at 6:36), ProtPal#9 324k
+// (ZTGbp8m9DjJtvAf3, first interval 95s). Divine Toll: ProtPal#20 243k (3
+// presses in 6:40, 115s held), ProtPal#2 153k, ProtPal#7 104k
+// (p4G1xa2yMqCDznZT), ProtPal#5 86k (8kVQMJ4rmpnyRjBH), ProtPal#22 83k.
 //
 // ── Divine Purpose (procs.ts) ──────────────────────────────────────────
 // 223819, a free Shield of the Righteous: 12.0s (714 gains, 3 ran out at
 // 11.99–12.00s, every other one spent within 11.5s). All three ran out in
-// forced time (Shieldboy 0:58, Thatapaddlin 2:39 and 6:10).
+// forced time (Paladin#8 0:58, ProtPal#15 2:39 and 6:10).
 //
 // ── Measured and not built (numbers in the ledger) ─────────────────────
 // - Holy Power at the cap (spenderSnapshotWaste, as Retribution): 0–7% of
-//   generation on everyone, top as weak (Eluviell 286k, Zeép 290k; 难说
-//   465k, Snakeadin 210k, Siukzen 128k); Shield of the Righteous is a
+//   generation on everyone, top as weak (ProtPal#3 286k, ProtPal#17 290k; ProtPal#21
+//   465k, ProtPal#14 210k, ProtPal#13 128k); Shield of the Righteous is a
 //   mitigation spend a tank times.
 // - Hammer of Light (Templar, two players): pressed 0.9–3.7s after its
 //   free buff (Light's Deliverance 433732) on 11 of 12 grants, one 17.5s
-//   hold (Athenä 0:46–1:03); the buff never runs out. No top Templar.
+//   hold (ProtPal#2 0:46–1:03); the buff never runs out. No top Templar.
 // - Shield of the Righteous with no hit: 0–16 a pull, top as weak
-//   (Idiafadin 16, Grimi 9; Hævñ 12); pressed for its armor.
+//   (ProtPal#8 16, ProtPal#5 9; ProtPal#7 12); pressed for its armor.
 // - Holy Armaments: top players press 6–8 a pull, two weaker ones 1–3,
-//   but Sacred Weapon's damage doesn't follow the presses (悸动的青春 2.37M
+//   but Sacred Weapon's damage doesn't follow the presses (ProtPal#19 2.37M
 //   from one), so a use's worth can't be read.
 
 import type { PlayerInfo } from "@/types/PlayerInfo";

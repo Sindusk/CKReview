@@ -285,7 +285,7 @@ node .claude/skills/damage-analysis/tools/wowa-html-audit.js <page.html>...   # 
   45s − 1s per 20 Rage spent): fit interval vs spent between casts; judge
   with `spentCooldownDrift`, not a fixed recast.
 - **Its single-target APL "accuracy" doesn't value anything** and misleads
-  on cleave fights (Cocomber 39% accuracy, more damage than 67% Hervous).
+  on cleave fights (Arms#3 39% accuracy, more damage than 67% Arms#11).
 - **When there's no VOD, the top players' logs are the check.** Fetch the
   best parse of the same spec on the same boss (ask the user for a log),
   compare with `damage-compare-wow` and side-by-side counts (GCDs/min,

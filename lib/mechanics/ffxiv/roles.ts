@@ -48,15 +48,15 @@
 //     either melee has no logged hit position.
 //
 //     Confirmed 2026-08-10 against report PM8HY9nJ7kTR4tdQ, where the user
-//     stated the ground truth directly ("Sonder in this report is Melee 1,
-//     Sachi is Melee 2") and asked for exactly this — slots learned from the
+//     stated the ground truth directly ("RPR in this report is Melee 1,
+//     SAM is Melee 2") and asked for exactly this — slots learned from the
 //     assigned spread positions rather than guessed. That report's learned
-//     Wave Cannon spots put Sonder Dreams (Reaper) at x=10179 and Sachi Gaen
-//     (Samurai) at x=10546: Sonder west, so Sonder is M1. The same west-to-
+//     Wave Cannon spots put RPR at x=10179 and SAM
+//     at x=10546: RPR west, so RPR is M1. The same west-to-
 //     east reading of the SUPPORT conga (H2-H1-OT-MT) independently
 //     reproduces that report's MT/OT split — Sage 8238, White Mage 8809,
-//     Dark Knight 9271, Paladin 9629, giving OT=Sayacissa Morsaelth and
-//     MT=Kup'o Noodles, which is exactly what the (already 100%-validated)
+//     Dark Knight 9271, Paladin 9629, giving OT=DRK and
+//     MT=PLD, which is exactly what the (already 100%-validated)
 //     opening-auto-attack signal resolves. That cross-check is why the conga
 //     order is trusted here; MT/OT itself still comes from the auto-attack,
 //     which needs no such derivation.

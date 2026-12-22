@@ -7,17 +7,17 @@
 // every rule valued as damage lost, pets included: the pet and the beasts
 // it brings do 47–61% of a BM player's damage. Measured 2026-10-17 on the
 // 37 BM player-pulls on disk, all Mythic: the top Entombed Sentinels parses
-// Luumu (baRCnPv62YQ1dJZN, 99.6th) and Yaji (NvX17Tb9yMY8QrDf, 99.8th),
-// with Волкерокхант (Vr8dLPtFYWA4G1yg) and Levipeepee (6kHtGaQXCMWYxFpZ);
-// on Vashnik Yaji (tcdpmV7MBHK1jGYk), Käächhunt (zdyhBj7pxWG6A8QZ),
-// 小红手经年 and Minttu (MaWQwnygjkh1czL8), 干嘛喵 (VbAHWZDdPwJBajmx),
-// Arteyparty (hjHXmdnJFwTPpMtK), Hirvihotline (8kVQMJ4rmpnyRjBH), 曉月的終焉
-// (7B1wQbjNhgXJDaHC), Полли and Авалайзи (7L3RKpavDA8T4MjY), 爱美女的菠萝 and
-// 嗜血魔圣 (9rGDw4WB3bv6VmnK), Yolt (Ftj4vwHf9RazPcqV), Floala
-// (r9CX1kpRGLmKJH4M), and the 100th-percentile 爹丶爹 (RbhPKYWd6t1nAC3f
-// fight 40, fetched); the weaker Koralie (8AFnLQKdrcgawzDC fight 224, 20th,
-// fetched) and Snobshot beside her, Jimache and Nidzoz (v8bmgMAdcnBCj9Ya),
-// and the static's Deathstriker (qpZx3mWaG7gcDdYB, the case study, and his
+// BM#7 (baRCnPv62YQ1dJZN, 99.6th) and BM#12 (NvX17Tb9yMY8QrDf, 99.8th),
+// with BM#13 (Vr8dLPtFYWA4G1yg) and BM#6 (6kHtGaQXCMWYxFpZ);
+// on Vashnik BM#12 (tcdpmV7MBHK1jGYk), BM#5 (zdyhBj7pxWG6A8QZ),
+// BM#15 and BM#9 (MaWQwnygjkh1czL8), BM#16 (VbAHWZDdPwJBajmx),
+// BM#1 (hjHXmdnJFwTPpMtK), Hunter#2 (8kVQMJ4rmpnyRjBH), Player#16
+// (7B1wQbjNhgXJDaHC), Hunter#5 and Hunter#4 (7L3RKpavDA8T4MjY), Player#23 and
+// BM#14 (9rGDw4WB3bv6VmnK), Hunter#3 (Ftj4vwHf9RazPcqV), Hunter#1
+// (r9CX1kpRGLmKJH4M), and the 100th-percentile BM#17 (RbhPKYWd6t1nAC3f
+// fight 40, fetched); the weaker BM#4 (8AFnLQKdrcgawzDC fight 224, 20th,
+// fetched) and BM#11 beside her, BM#3 and BM#10 (v8bmgMAdcnBCj9Ya),
+// and the static's BM#2 (qpZx3mWaG7gcDdYB, the case study, and his
 // 16 pulls on seven bosses in gVDPhzp61Zm29HMw): 40 player-pulls. Spell
 // ids are from those logs' masterData.
 //
@@ -37,59 +37,59 @@
 // priced a use by the cast id's own hits, so it was worth 0 and Bestial
 // Wrath drift never showed. A use is worth the player's Bloodshed and
 // Bestial Wrath hits per cast plus what the windows added to the pet's hits
-// (each × (1 − 1/ratio)): 1.1–2.1M a use on the 37 (Deathstriker 1.29M on
-// the case study, Luumu 1.62M).
+// (each × (1 − 1/ratio)): 1.1–2.1M a use on the 37 (BM#2 1.29M on
+// the case study, BM#7 1.62M).
 //
 // ── Bestial Wrath held (bestialWrathHeld) ──────────────────────────────
 // Replaces the tracked-cooldown drift (tracked-cooldowns.ts), which once
 // valued would have flagged both top players on MaWQwnygjkh1czL8 (1.55M,
 // 1.68M): on Vashnik, BM players hold Bestial Wrath for the Venoms after
-// Imbibe (小红手经年 ready 2:48, pressed 3:14; Yaji tcdpmV7MBHK1jGYk ready
+// Imbibe (BM#15 ready 2:48, pressed 3:14; BM#12 tcdpmV7MBHK1jGYk ready
 // 1:35, pressed 1:50), which the context's hold windows allow and that check
 // doesn't read. Same model as Demonology's held checks: held = ready → next
 // press (or the pull's last BW_TAIL_MS), less forced time, the context's
 // hold windows, time whose next BW_LOOKAHEAD_MS is mostly forced, and
-// BW_ALLOW_MS a cycle (the top players' ordinary 0–2.7s: Käächhunt 30.0–
-// 32.7s apart, Luumu 30.1–33.5s). A held second is that share of a use:
+// BW_ALLOW_MS a cycle (the top players' ordinary 0–2.7s: BM#5 30.0–
+// 32.7s apart, BM#7 30.1–33.5s). A held second is that share of a use:
 // held ÷ 30s × (the player's use − their average GCD, the GCD the press
 // takes). The opener counts from BW_FIRST_MS.
-// Measured (lost a pull): top Luumu, Yaji (both kills), Волкерокхант,
-// 小红手经年, 爱美女的菠萝, 曉月的終焉 none; Käächhunt 18k, 干嘛喵 33k, Minttu
-// 89k, 爹丶爹 229k (2.4s at 3:44, 1.6s at 5:09: he presses it 30–34s
+// Measured (lost a pull): top BM#7, BM#12 (both kills), BM#13,
+// BM#15, Player#23, Player#16 none; BM#5 18k, BM#16 33k, BM#9
+// 89k, BM#17 229k (2.4s at 3:44, 1.6s at 5:09: he presses it 30–34s
 // apart, and opens with it at 0:27, inside the first hold window). Weaker:
-// Koralie 154k (2:03), Snobshot 20k; 嗜血魔圣 2.10M (9rGDw4WB3bv6VmnK; ready 2:20, pressed 2:41 and
-// 3:44 → 4:19, 15s each), Jimache 1.84M (v8bmgMAdcnBCj9Ya; 3:57 → 4:50),
-// Arteyparty 916k, Hirvihotline 557k, Nidzoz 353k, Floala 359k; Deathstriker
+// BM#4 154k (2:03), BM#11 20k; BM#14 2.10M (9rGDw4WB3bv6VmnK; ready 2:20, pressed 2:41 and
+// 3:44 → 4:19, 15s each), BM#3 1.84M (v8bmgMAdcnBCj9Ya; 3:57 → 4:50),
+// BM#1 916k, Hunter#2 557k, BM#10 353k, Hunter#1 359k; BM#2
 // 125k on the case study (5:02 → 5:07) and 0–881k on each of his static's
 // 16 pulls (Ula'tek 881k: 2:40 → 2:59, 3:29 → 3:42, 4:12 → 4:18).
 //
 // ── Kill Command without Nature's Ally (killCommandUnbuffed) ───────────
 // Nature's Ally (1276720, every one of the 37) is a buff each Cobra Shot
 // (193455) or Barbed Shot (217200) applies and each Kill Command (34026)
-// takes: its removal logs at the cast's instant (Luumu, 76 of 76; no other
+// takes: its removal logs at the cast's instant (BM#7, 76 of 76; no other
 // consumer). It raises the Kill Command: the pet's (83381) and the Pack
 // Leader beasts' (1232922) non-crit hits ×1.13–1.65 with it vs without
-// (players with 5+ unbuffed; median ~1.3; Deathstriker 26k vs 21k, beasts
+// (players with 5+ unbuffed; median ~1.3; BM#2 26k vs 21k, beasts
 // 16k vs 12k), so a Kill Command without it lost its hits × (1 − 1/ratio):
 // the player's own ratio when NA_MIN_UNBUFFED_HITS each side, else
 // NA_DEFAULT_RATIO. Kill Cleave (389448) is a share of the Kill Command
 // and counts too. What it is, nearly always: two Kill Commands in a row
-// (Deathstriker 0:03.9 → 0:04.8, 0:20.8 → 0:21.9, 0:34.4 → 0:35.4 on the
+// (BM#2 0:03.9 → 0:04.8, 0:20.8 → 0:21.9, 0:34.4 → 0:35.4 on the
 // case study), where a Cobra Shot between would have given the buff. The
 // top players almost never do it on one enemy, so the extra GCD doesn't
 // cost them Kill Commands (15–18 a minute). Not counted: forced time, and a
 // Kill Command whose hits found two or more enemies. On Vashnik the top
 // players double up in the Venom burst after Imbibe (the 100th-percentile
-// 爹丶爹, RbhPKYWd6t1nAC3f fight 40: 11 unbuffed, the three largest at
+// BM#17, RbhPKYWd6t1nAC3f fight 40: 11 unbuffed, the three largest at
 // 0:29, 1:52 and 3:17 on the Venoms, 4–5s after each Imbibe), where a
 // Kill Command held a GCD can land on dead adds; with them counted he read
-// 229k against the 20th-percentile Koralie's 322k.
-// Measured (lost a pull): top Luumu, Yaji (Entombed Sentinels),
-// Волкерокхант none; Yaji (Vashnik) 37k, Minttu 21k, 爹丶爹 47k (4), 干嘛喵
-// 54k, Käächhunt 86k (3), 小红手经年 104k (3: 0:04 after the opener's
-// Bestial Wrath, 5:10, 5:34). Weaker: Koralie 144k (8AFnLQKdrcgawzDC fight
-// 224, 20th; 9), Snobshot 58k beside her, 嗜血魔圣 277k (10), 爱美女的菠萝
-// 131k, Jimache 151k, Yolt 140k, Nidzoz 64k (13, small hits); Deathstriker
+// 229k against the 20th-percentile BM#4's 322k.
+// Measured (lost a pull): top BM#7, BM#12 (Entombed Sentinels),
+// BM#13 none; BM#12 (Vashnik) 37k, BM#9 21k, BM#17 47k (4), BM#16
+// 54k, BM#5 86k (3), BM#15 104k (3: 0:04 after the opener's
+// Bestial Wrath, 5:10, 5:34). Weaker: BM#4 144k (8AFnLQKdrcgawzDC fight
+// 224, 20th; 9), BM#11 58k beside her, BM#14 277k (10), Player#23
+// 131k, BM#3 151k, Hunter#3 140k, BM#10 64k (13, small hits); BM#2
 // 159k on the case study (10) and 113–342k on each of his static's 16
 // pulls (6–18 a pull; Entombed Sentinels Pull 5 342k, 14). WoWAnalyzer only
 // annotates each unbuffed cast.
@@ -100,17 +100,17 @@
 // ~10s buff on the player it applies each press) makes the pet's attacks
 // cleave (Beast Cleave 118459, Kill Cleave 389448). On one enemy the hit is
 // 16–83k (median ~40k) against the player's Cobra Shot's 72–113k, and the
-// buff does nothing visible there (Deathstriker Kith'ix Pull 2: pet Claw
+// buff does nothing visible there (BM#2 Kith'ix Pull 2: pet Claw
 // and melee ×0.95–0.98 with it). It doesn't give Nature's Ally either. So
 // a press whose pet hit one enemy, and whose Beast Cleave (to the next
 // press) cleaved nothing, lost a Cobra Shot less its own hit. This is the
 // premise of WoWAnalyzer's "Beast Cleave windows with no hits" rule, which
 // phase 2 had marked `wrong` because Beast Cleave used to come for free.
 // Not counted in forced time or the pull's last WT_HIT_MS.
-// Measured (lost a pull): top Luumu, Yaji (Entombed Sentinels),
-// Волкерокхант, Käächhunt, Minttu none; Yaji (Vashnik) 60k (1), 爹丶爹 76k
-// (1, 2:19), 小红手经年 181k (3: 2:42, 4:49, 5:23). Weaker: Koralie 284k
-// (5, from 0:05), Arteyparty 121k, Hirvihotline 96k, 嗜血魔圣 50k. Deathstriker none on the case study but a habit on
+// Measured (lost a pull): top BM#7, BM#12 (Entombed Sentinels),
+// BM#13, BM#5, BM#9 none; BM#12 (Vashnik) 60k (1), BM#17 76k
+// (1, 2:19), BM#15 181k (3: 2:42, 4:49, 5:23). Weaker: BM#4 284k
+// (5, from 0:05), BM#1 121k, Hunter#2 96k, BM#14 50k. BM#2 none on the case study but a habit on
 // single-target bosses: Kith'ix Pull 2 782k (17 of 19 presses, every ~10s
 // to keep Beast Cleave up), Nek'zali Pulls 1 and 2 648k and 682k (18, 15),
 // Ula'tek 637k (8).

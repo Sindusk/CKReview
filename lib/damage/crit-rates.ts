@@ -45,7 +45,7 @@ export function ratesFromStats(criticalHit: number, directHit: number): Omit<Hit
 
 // An estimate from fewer hits is too loose for crit luck: one pull's
 // ~150-300 unbuffed hits put the crit rate ±3% out, which moved the kill's
-// percentiles 30-60 points (Kade 76th pooled, 18th from the kill alone).
+// percentiles 30-60 points (SAM 76th pooled, 18th from the kill alone).
 // About 8-10 pulls.
 export const MIN_ESTIMATE_HITS = 2_000;
 
@@ -93,7 +93,7 @@ export function tickHitRates(players: PlayerInfo[], game: DamageGame): HitRates 
  * `pull`, the pool their rates come from. A synced ultimate is a different
  * stat budget: GKnDWAxdbmhNaV7c's 22 Dragonsong's Reprise pulls (level 90)
  * beside its Dancing Mad kill made the ticks' most common direct-hit rate
- * 0% for Kairu and Aniyun (18.1% / 12.5% at 100), and the kill read 100th.
+ * 0% for SCH and WHM (18.1% / 12.5% at 100), and the kill read 100th.
  */
 export function sameSyncPlayers(pull: Pull, pulls: Pull[], name: string, game: DamageGame): PlayerInfo[] {
   const level = game.levelOf?.(pull);

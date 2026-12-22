@@ -5,29 +5,29 @@
 // WoWAnalyzer audit's phase 3 (docs/wowa-audit/mage-frost.md), every rule
 // valued as damage lost. WoWAnalyzer's Frost is `lagging` (12.0.7), so each
 // rule was tested against the log first. Measured 2026-10-17 on 21 Frost
-// Mage player-pulls, all Mythic kills: fetched for it, the top Zhenglanxin
-// (q1khJN3tL7Qcpg9d fight 30, Entombed Sentinels, 100th), Choechoi
-// (nHavrDhPVtBYkMXA fight 48, 99.8th), 악용유저 (gtQBmXVDnHqYChRG fight
-// 32, 99.6th; Redhexs is the other Frost Mage there), 夏夜椿湫
-// (3ZYVyGkBqpDhKLFt fight 28, Vashnik, 100th), and the weaker Purer and
-// Voxdeii (p4G1xa2yMqCDznZT fight 10, 20.6th for Purer), Mabho
-// (hRr3amXQtW1FNgnf fight 2, 21.0th), Raisedxfist (K4anTbXNgf1H6Dzd fight
-// 47, 21.6th); on disk Serasín (BTAdZMzQxgJf4XyH, 98.5th), Noribert
-// (NvX17Tb9yMY8QrDf, 94.8th), Huggmark (PAgdKqkXDTRfLnJy, 93.3th),
-// Choechoi on Vashnik (phzkLrdNBgtfCmW9, 89.5th), Pheanixx
-// (dp6am4TQhG3cKFxR, Vashnik, 87.2th), Babymage (hjHXmdnJFwTPpMtK), Kysoon
-// (9Nfcjg6rnRkYpd2Q), Angelona (zQq63GHTRwPgt2Bp), Lariel
-// (CdMnBQWKX3gLYxym), Gerky (JdNq6WVXbvmxDgH9), Shaddâr
-// (NrAkz46XQFvB7dT2), Supertitis (X618LRt7hPqzbVJj). Spell ids are from
+// Mage player-pulls, all Mythic kills: fetched for it, the top FrostMage#18
+// (q1khJN3tL7Qcpg9d fight 30, Entombed Sentinels, 100th), FrostMage#3
+// (nHavrDhPVtBYkMXA fight 48, 99.8th), FrostMage#20 (gtQBmXVDnHqYChRG fight
+// 32, 99.6th; FrostMage#13 is the other Frost Mage there), FrostMage#19
+// (3ZYVyGkBqpDhKLFt fight 28, Vashnik, 100th), and the weaker FrostMage#11 and
+// FrostMage#17 (p4G1xa2yMqCDznZT fight 10, 20.6th for FrostMage#11), FrostMage#8
+// (hRr3amXQtW1FNgnf fight 2, 21.0th), FrostMage#12 (K4anTbXNgf1H6Dzd fight
+// 47, 21.6th); on disk FrostMage#14 (BTAdZMzQxgJf4XyH, 98.5th), FrostMage#9
+// (NvX17Tb9yMY8QrDf, 94.8th), FrostMage#5 (PAgdKqkXDTRfLnJy, 93.3th),
+// FrostMage#3 on Vashnik (phzkLrdNBgtfCmW9, 89.5th), FrostMage#10
+// (dp6am4TQhG3cKFxR, Vashnik, 87.2th), FrostMage#2 (hjHXmdnJFwTPpMtK), FrostMage#6
+// (9Nfcjg6rnRkYpd2Q), FrostMage#1 (zQq63GHTRwPgt2Bp), FrostMage#7
+// (CdMnBQWKX3gLYxym), FrostMage#4 (JdNq6WVXbvmxDgH9), FrostMage#15
+// (NrAkz46XQFvB7dT2), FrostMage#16 (X618LRt7hPqzbVJj). Spell ids are from
 // those logs' masterData.
 //
 // Talents (from casts and buffs): every Entombed Sentinels player is
 // Spellslinger (Frost Splinter 443722, Splinterstorm), presses Frostbolt,
 // Ice Lance, Flurry, Glacial Spike, Frozen Orb and Ray of Frost, and no
 // Comet Storm. Three Vashnik players are Frostfire (Frostfire Bolt 431044,
-// Comet Storm, Meteor; Choechoi switches to it there). Nobody presses Icy
+// Comet Storm, Meteor; FrostMage#3 switches to it there). Nobody presses Icy
 // Veins: the spec has no burst window to judge. Shatter (1246949) is the
-// spec's biggest hit (Zhenglanxin 43.2M, ~40% of his damage), dealt when
+// spec's biggest hit (FrostMage#18 43.2M, ~40% of his damage), dealt when
 // an Ice Lance shatters the target; its Freezing stacks (1221389) aren't
 // in the fetched enemy debuffs.
 //
@@ -35,42 +35,42 @@
 // Fingers of Frost (44544) stacks to two; a proc gained at two logs as a
 // "refreshed" with no stackRemoved at the same millisecond, and is lost.
 // A full Ray of Frost channel (8 ticks) grants two: the top players enter
-// it holding none (Zhenglanxin 10 of 10, Choechoi 8 of 8, Huggmark 8 of 9),
-// the weaker often with one (Purer 6 of 10), and the second proc in the
+// it holding none (FrostMage#18 10 of 10, FrostMage#3 8 of 8, FrostMage#5 8 of 9),
+// the weaker often with one (FrostMage#11 6 of 10), and the second proc in the
 // channel is wasted. Counted when the proc lands in a press made with two
 // held, or a Ray of Frost pressed with one, the held count reached
 // REACT_MS+ before the press (a Frostbolt or Glacial Spike that lands as
-// Ray of Frost begins can't be answered: Purer 3:12.9, 4:02.1). A third
+// Ray of Frost begins can't be answered: FrostMage#11 3:12.9, 4:02.1). A third
 // proc landing in a press begun with none (two procs in one Ray) isn't
 // counted. Unforced only.
 // Value: an Ice Lance with Fingers of Frost lost, priced as the player's
 // average Ice Lance press with it − without (each press's hits and the
-// Shatter hits to the next press): 36–200k on the 21 (Zhenglanxin 415k −
-// 350k, Purer 222k − 186k, Babymage 354k − 186k). Lenient: an Ice Lance
+// Shatter hits to the next press): 36–200k on the 21 (FrostMage#18 415k −
+// 350k, FrostMage#11 222k − 186k, FrostMage#2 354k − 186k). Lenient: an Ice Lance
 // without Fingers often shatters too.
-// Measured (lost a pull): top Zhenglanxin, Choechoi (both bosses), 夏夜椿湫,
-// Noribert, Kysoon, Gerky none; 악용유저 199k (1, Ray of Frost at 0:02 with
-// one held from the pre-pull); Serasín 90k. Others: Redhexs 2.94M (14;
-// entered five Rays with two held, 1:00, 1:40, 3:52, 5:25), Babymage 1.17M
-// (7; Frostbolt pressed with two held at 1:13, 2:36, 4:10, 5:12), Pheanixx
-// 1.16M (7), Shaddâr 504k, Lariel 491k, Supertitis 390k, Huggmark 303k,
-// Raisedxfist 222k, Angelona 114k, Purer 109k, Mabho 80k, Voxdeii 37k.
+// Measured (lost a pull): top FrostMage#18, FrostMage#3 (both bosses), FrostMage#19,
+// FrostMage#9, FrostMage#6, FrostMage#4 none; FrostMage#20 199k (1, Ray of Frost at 0:02 with
+// one held from the pre-pull); FrostMage#14 90k. Others: FrostMage#13 2.94M (14;
+// entered five Rays with two held, 1:00, 1:40, 3:52, 5:25), FrostMage#2 1.17M
+// (7; Frostbolt pressed with two held at 1:13, 2:36, 4:10, 5:12), FrostMage#10
+// 1.16M (7), FrostMage#15 504k, FrostMage#7 491k, FrostMage#16 390k, FrostMage#5 303k,
+// FrostMage#12 222k, FrostMage#1 114k, FrostMage#11 109k, FrostMage#8 80k, FrostMage#17 37k.
 // The 20th-percentile players read low (their Ice Lances without Fingers
 // are worth nearly as much), so it marks a habit more than a rank.
 //
 // ── Measured and not built (mage-frost.md has the rows) ────────────────
 // - Brain Freeze overwritten (190446 "refreshed", at a Frozen Orb press or
 //   the landing of a Frostbolt / Glacial Spike pressed with it held): top
-//   0–3 a pull (Zhenglanxin 1, Choechoi 0, 악용유저 3, 夏夜椿湫 1), the
-//   others 0–9 (Purer 7, Mabho 7, Babymage 9, Raisedxfist 3, Huggmark 0). The empowered Flurry is worth only
+//   0–3 a pull (FrostMage#18 1, FrostMage#3 0, FrostMage#20 3, FrostMage#19 1), the
+//   others 0–9 (FrostMage#11 7, FrostMage#8 7, FrostMage#2 9, FrostMage#12 3, FrostMage#5 0). The empowered Flurry is worth only
 //   −57k to +43k more than a plain one (with − without), so ≤0.4M a pull at
 //   that price. Whether a Brain Freeze also grants the Flurry press (a
 //   charge) isn't in the log: 5–17 Flurries a pull are cast without it.
 // - Flurry into Thermal Void (1247730, an 8.0s buff): 0–2 a pull on top
-//   and weak alike (Redhexs 5). Negligible.
-// - Ray of Frost ticks clipped: top players clip as often (악용유저 5 of 10
-//   Rays at 7 ticks, Mabho 7 of 10), and Frostfire players clip on purpose
-//   to reset Comet Storm (Choechoi on Vashnik: all 5 Rays at 2–3 ticks).
+//   and weak alike (FrostMage#13 5). Negligible.
+// - Ray of Frost ticks clipped: top players clip as often (FrostMage#20 5 of 10
+//   Rays at 7 ticks, FrostMage#8 7 of 10), and Frostfire players clip on purpose
+//   to reset Comet Storm (FrostMage#3 on Vashnik: all 5 Rays at 2–3 ticks).
 // - Brain Freeze never runs out (0 of ~600 removals without a Flurry), so
 //   it has no duration; Fingers of Frost's 15s is in procs.ts.
 

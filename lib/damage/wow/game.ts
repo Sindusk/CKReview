@@ -112,7 +112,7 @@ const CHANNEL_IDS = new Set([
   // GCD came 2.1–2.4s after the use (p10–median, 32 uses on 11 players of
   // 7 specs, fixed-GCD Rogues too; the Beast Mastery pass of the
   // WoWAnalyzer audit, 2026-10-17). Read as a plain GCD, each use was ~1s
-  // of idle ("No GCD after Font of Venomous Rage" on the top BM Yaji).
+  // of idle ("No GCD after Font of Venomous Rage" on the top BM BM#12).
   1297908,
   47540,   // Penance (Discipline; SWEEP_PRESSES)
   234153,  // Drain Life (SWEEP_PRESSES)
@@ -130,7 +130,7 @@ const CHANNEL_IDS = new Set([
 // ran under 4 ticks (T 0.41–0.61s, hasted), the next press 0.25s after the
 // last tick at the median, up to 0.55s (p90); Mind Flay: Insanity (T
 // 0.21–0.31s) 282 of 971 under 4. Read to the last tick, each clip was
-// idle: the 99.9th-percentile Kleenonean (fh6bLKy12gzWvGCH) carried ~30
+// idle: the 99.9th-percentile Shadow#7 (fh6bLKy12gzWvGCH) carried ~30
 // "late after Mind Flay" delays a pull.
 const CHANNEL_TICKS = new Map<number, number>([
   [356995, 5],   // Disintegrate
@@ -140,7 +140,7 @@ const CHANNEL_TICKS = new Map<number, number>([
 
 // GCDs that lock the player for as long as a buff of their own: Scalecommander
 // Deep Breath flies 1.3–2.4s (its 433874 buff; qpZx3mWaG7gcDdYB pull 3,
-// Bragontix's next GCD came 0.0–0.4s after each removal). Read as a plain
+// Devastation#3's next GCD came 0.0–0.4s after each removal). Read as a plain
 // GCD, every flight was a ~1.1s gap.
 // Two more from the healer pass of the WoWAnalyzer audit (2026-10-17), each
 // read as ~1–2s of idle per press before:
@@ -164,7 +164,7 @@ const LOCK_STATUSES = new Map<number, number>([
   // its own id on the player at the cast and removes it when the player is
   // free (cast → removal p10–p90; next GCD p10–p50 after the cast):
   // - Void Ray (Devourer): 1.64–2.21s; next GCD 2.2–3.1s (121 casts,
-  //   Konudh 8kVQMJ4rmpnyRjBH, Jexro and Chelx a4kX1DNT27yHGvqJ). Read as a
+  //   Devourer#11 8kVQMJ4rmpnyRjBH, Devourer#10 and DemonHunter#2 a4kX1DNT27yHGvqJ). Read as a
   //   plain GCD it preceded 286s of their "idle". The ~1s after its removal
   //   that the sweep left open is an Eradicate press the log doesn't write
   //   (devourerUnlogged below).
@@ -220,22 +220,22 @@ const MORTAL_STRIKE = 12294;
 // Aldrachi Reaver's Reaver's Glaive (442294; Havoc, the WoWAnalyzer audit's
 // phase 3, 2026-10-17) isn't in the survey, so each press read as an idle
 // GCD. It's an on-GCD press: the next GCD came 0.75s+ after it (median
-// 0.99–1.15s; Poetry LckJC7GMhQvD6rdw, Ldh baRCnPv62YQ1dJZN, Mythnarra
+// 0.99–1.15s; Havoc#13 LckJC7GMhQvD6rdw, Havoc#8 baRCnPv62YQ1dJZN, Havoc#10
 // qpZx3mWaG7gcDdYB, 20–26 a pull).
 const REAVERS_GLAIVE = 442294;
 // Affliction's Drain Soul (198590; the WoWAnalyzer audit's phase 3,
 // 2026-10-17) isn't in the survey either, so each channel read as idle: on
-// a4kX1DNT27yHGvqJ (Vashnik) Fluffalicous's 44 Drain Souls put his GCD
+// a4kX1DNT27yHGvqJ (Vashnik) Affliction#1's 44 Drain Souls put his GCD
 // uptime at 57% and 25.3M in gaps. It's an on-GCD channel that ticks under
 // its own id: 4 ticks, the last 1.4s after the cast, the next cast 0.2–0.6s
-// after that (median; Fluffalicous, and 八十參 on 7B1wQbjNhgXJDaHC).
+// after that (median; Affliction#1, and Affliction#7 on 7B1wQbjNhgXJDaHC).
 const DRAIN_SOUL = 198590;
 // Templar Retribution's Hammer of Light (427453; the WoWAnalyzer audit's
 // phase 3, 2026-10-17) isn't in the survey (53 of 58 Retribution
 // player-pulls are Herald of the Sun), so each press read as idle. It's an
 // on-GCD press, pressed after every Wake of Ashes and on each Light's
 // Deliverance: the next GCD came 0.76s+ after it (median 1.00–1.03s;
-// Yenvenger ACmXHMFtaPLR9k8w 22 a pull, Polpo gVDPhzp61Zm29HMw Nek'zali
+// Retribution#13 ACmXHMFtaPLR9k8w 22 a pull, Retribution#7 gVDPhzp61Zm29HMw Nek'zali
 // 17 and 25). The Empyrean Hammers, Divine Hammers and Sacrosanct Crusade
 // it logs as casts are procs, not presses.
 const HAMMER_OF_LIGHT = 427453;
@@ -243,13 +243,13 @@ const CRUSADING_STRIKES = 408385;
 // Vengeance's Sigil of Chains (202138; the WoWAnalyzer audit's phase 3,
 // 2026-10-17) isn't in the survey, so each press read as an idle GCD. It's
 // an on-GCD press: the next GCD came 0.77s+ after it (p10 0.77–1.03s,
-// median 1.0–1.6s; Supadh atJRCq3YM8P4KGpD, Felsky 9w3bK4qhrRC82gVX,
-// Chajinadh Ftj4vwHf9RazPcqV, Misohornie gVDPhzp61Zm29HMw; 1–5 a pull on
+// median 1.0–1.6s; Vengeance#6 atJRCq3YM8P4KGpD, Vengeance#4 9w3bK4qhrRC82gVX,
+// Vengeance#2 Ftj4vwHf9RazPcqV, Vengeance#5 gVDPhzp61Zm29HMw; 1–5 a pull on
 // 11 of 24 Vengeance player-pulls).
 const SIGIL_OF_CHAINS = 202138;
 // Guardian Druid (the WoWAnalyzer audit's phase 3, 2026-10-17): no Guardian
 // was in the survey, so none of its bear presses were actions and every
-// one read as idle (the 100th-percentile 주황양배추 aZ6NnwL8g9PdpGJ1: 4.5%
+// one read as idle (the 100th-percentile Guardian#12 aZ6NnwL8g9PdpGJ1: 4.5%
 // GCD uptime, 19.0M "lost"). On-GCD presses, the next cast of any
 // candidate press coming 0.82s+ after each (p05; median 1.09–1.10s; 25
 // player-pulls of 9 Guardians on aZ6NnwL8g9PdpGJ1, mNkHXhaD6Y2tqQTg,
@@ -285,7 +285,7 @@ const SWEEP_PRESSES: { spec: string; specId: number; ids: SweepPress[] }[] = [
   // 10). Off the GCD (near p05 0.07–0.14s): Ignore Pain, Shield Block,
   // Avatar, Shield Wall, Taunt.
   // Demolish (Colossus; Protection Warrior's phase 3, 2026-10-17): no
-  // sample had it; 31 casts on Kilwen cpdvJRj9g3WAThzx and Sense
+  // sample had it; 31 casts on ProtWar#7 cpdvJRj9g3WAThzx and ProtWar#9
   // mNkHXhaD6Y2tqQTg, next press p05 0.81s, median 1.50s. A ~1.4s channel
   // whose buff (same id) runs cast to removal (median 1.36s; its hits
   // 440884 / 440886 / 440888 end ~1.16s in): LOCK_STATUSES.
@@ -304,8 +304,8 @@ const SWEEP_PRESSES: { spec: string; specId: number; ids: SweepPress[] }[] = [
     [17364, "Stormstrike"], [115356, "Windstrike"], [187874, "Crash Lightning"], [60103, "Lava Lash"],
     [452201, "Tempest"], [114051, "Ascendance"],
   ] },
-  // 3 Discipline Priests (Reínuky 6kHtGaQXCMWYxFpZ, Indeed hjHXmdnJFwTPpMtK,
-  // Fistofpell VWMbYPRyxCAmhZFj): near p05 0.73–0.78s at the 0.75s floor
+  // 3 Discipline Priests (Discipline#8 6kHtGaQXCMWYxFpZ, Discipline#4 hjHXmdnJFwTPpMtK,
+  // Discipline#2 VWMbYPRyxCAmhZFj): near p05 0.73–0.78s at the 0.75s floor
   // (Void Blast 356, Penance 138, Void Shield 97, Power Word: Radiance 71,
   // Evangelism 12). Penance is a channel (CHANNEL_IDS): its bolts log as
   // "Penance", the last 1.19s after the cast (median). Evangelism casts a
@@ -316,26 +316,26 @@ const SWEEP_PRESSES: { spec: string; specId: number; ids: SweepPress[] }[] = [
   ] },
   // Devourer (8 on 7B1wQbjNhgXJDaHC, 8kVQMJ4rmpnyRjBH, a4kX1DNT27yHGvqJ,
   // LCFp3wbHvQqNP4my, zdyhBj7pxWG6A8QZ, VBPkNJnWMdZx8wQ1): Collapsing Star
-  // is a 1.9s hard cast (136, near p05 0.75s; 98s of Konudh/Jexro/Chelx
+  // is a 1.9s hard cast (136, near p05 0.75s; 98s of three players'
   // "idle" sat around it). Voidblade 1245414 (13, near 1.02s; the 1245412
-  // twin and Pierce the Veil log with it) and Reaper's Toll (17 on Kraa
+  // twin and Pierce the Veil log with it) and Reaper's Toll (17 on Devourer#12
   // LCFp3wbHvQqNP4my, near 0.74s) are presses. Void Ray: LOCK_STATUSES.
   // Devourer's phase 3 (2026-10-17, 47 player-pulls, 9 of them taking The
   // Hunt): Hungering Slash 1239123 (29 casts, 8 players; the next press
   // 0.90s+ after it, p05) and The Hunt 1246167 (23 casts, 9 players: a
   // 0.77s cast, median; the next press 0.26s+ after it lands, p05, so ~1.0s
   // from its begin) are presses; both sat inside "idle" gaps as weaves
-  // (Limofans VbAHWZDdPwJBajmx 0:11, 4:23). The Hunt's 1246169 twin, logged
+  // (Devourer#14 VbAHWZDdPwJBajmx 0:11, 4:23). The Hunt's 1246169 twin, logged
   // ~0.27s after it, stays off. Voidblade's own GCD is DEVOURER_VOIDBLADE_MS.
   { spec: "Devourer Demon Hunter", specId: 1480, ids: [
     [1221150, "Collapsing Star"], [1245414, "Voidblade"], [1245470, "Reaper's Toll"],
     [1239123, "Hungering Slash"], [1246167, "The Hunt"],
   ] },
-  // Frost Mage (Babymage hjHXmdnJFwTPpMtK, Noribert NvX17Tb9yMY8QrDf,
-  // Huggmark PAgdKqkXDTRfLnJy): Frostbolt, a 1.35s cast (94, near p05
-  // 0.86s), was missing; it sat inside 113s of Babymage's "idle".
+  // Frost Mage (FrostMage#2 hjHXmdnJFwTPpMtK, FrostMage#9 NvX17Tb9yMY8QrDf,
+  // FrostMage#5 PAgdKqkXDTRfLnJy): Frostbolt, a 1.35s cast (94, near p05
+  // 0.86s), was missing; it sat inside 113s of FrostMage#2's "idle".
   { spec: "Frost Mage", specId: 64, ids: [[116, "Frostbolt"]] },
-  // Fire: Flamestrike (Katbelle Ndh2H6Qw4Pp1qaMk, 22, near 1.01s; inside
+  // Fire: Flamestrike (Fire#2 Ndh2H6Qw4Pp1qaMk, 22, near 1.01s; inside
   // 185s of her "idle").
   { spec: "Fire Mage", specId: 63, ids: [[2120, "Flamestrike"]] },
   // Destruction (16 players): Havoc (178, near p05 0.79–0.81s) and Summon
@@ -343,7 +343,7 @@ const SWEEP_PRESSES: { spec: string; specId: number; ids: SweepPress[] }[] = [
   // GndQ9VFWtLzNjKpk, gVDPhzp61Zm29HMw). The survey had one Destruction
   // Warlock and 3–4 casts of each.
   { spec: "Destruction Warlock", specId: 267, ids: [[80240, "Havoc"], [1122, "Summon Infernal"]] },
-  // Affliction: Drain Life is a channel (Wyrmtongues gVDPhzp61Zm29HMw, 11,
+  // Affliction: Drain Life is a channel (Warlock#9 gVDPhzp61Zm29HMw, 11,
   // last tick 1.32s after the cast, near p05 1.11s).
   { spec: "Affliction Warlock", specId: 265, ids: [[234153, "Drain Life"]] },
   // Demonology: Singe Magic, the imp's dispel (10 casts, 7 players, near
@@ -354,7 +354,7 @@ const SWEEP_PRESSES: { spec: string; specId: number; ids: SweepPress[] }[] = [
   // J3ckBVtrZNfWv1h7 and r9CX1kpRGLmKJH4M were cast inside Bladestorm, and
   // as a press it cut the channel's lock (Arms gaps 2.5M → 3.0M a pull).
   { spec: "Arms Warrior", specId: 71, ids: [[772, "Rend"]] },
-  // Fury: Execute 280735 (Bekon wWx8B1GPZMLghAyz, 45, near p05 0.76s).
+  // Fury: Execute 280735 (Fury#1 wWx8B1GPZMLghAyz, 45, near p05 0.76s).
   { spec: "Fury Warrior", specId: 72, ids: [[280735, "Execute"]] },
   // Hunters: Freezing Trap (50 BM + 19 MM, near p05 1.00–1.10s) and
   // Binding Shot (BM 29, 0.91s).
@@ -362,19 +362,19 @@ const SWEEP_PRESSES: { spec: string; specId: number; ids: SweepPress[] }[] = [
   // Balance: Typhoon (25 casts, 11 players, near p05 0.88s). Guardian:
   // Stampeding Roar 77761 (38, 10 players, 0.85s).
   { spec: "Balance Druid", specId: 102, ids: [[61391, "Typhoon"], [77761, "Stampeding Roar"]] },
-  // Feral (小奶酱丶 RbhPKYWd6t1nAC3f, the only one): Swipe (18, near p05
+  // Feral (Feral#12 RbhPKYWd6t1nAC3f, the only one): Swipe (18, near p05
   // 0.97s) and Primal Wrath (8, p25 0.98s) sat inside 51s of "idle".
   // Feral's phase 3 (2026-10-17, 14 player-pulls on 11 reports): Lunar
   // Inspiration's Moonfire 155625 (243 casts on the four Entombed
   // Sentinels players who take it, ~30 a pull, near p05 0.74s), Frantic
-  // Frenzy 1243807 (Lylyvienne KB1a9CWc6pT4VGqA, 6, near p05 0.96s) and
+  // Frenzy 1243807 (Feral#4 KB1a9CWc6pT4VGqA, 6, near p05 0.96s) and
   // Feral's Stampeding Roar 77764 (13 casts, 8 players, near p05 0.74s).
   { spec: "Feral Druid", specId: 103, ids: [
     [106785, "Swipe"], [285381, "Primal Wrath"], [155625, "Moonfire"], [1243807, "Frantic Frenzy"], [77764, "Stampeding Roar"],
   ] },
   // Rogues (fixed 1.0s GCD): Poisoned Knife (Assassination, 8, near p05
-  // 0.99s), Gloomblade (Subtlety, Nickledon, 49, 0.99s), Pistol Shot
-  // (Outlaw Buffoutlaw a4kX1DNT27yHGvqJ, Loktark Kag91qVZ2YJ7MQAb: 294
+  // 0.99s), Gloomblade (Subtlety, Subtlety#11, 49, 0.99s), Pistol Shot
+  // (Outlaw Outlaw#2 a4kX1DNT27yHGvqJ, Outlaw#6 Kag91qVZ2YJ7MQAb: 294
   // casts, two thirds of them the extra shots logged 0.1–0.3s after the
   // first: COINCIDENT_AUTO's follow-up rule). Subtlety's Shuriken Toss
   // (Subtlety phase 3, 2026-10-17: 12 casts on 3 of 41 player-pulls, near
@@ -410,7 +410,7 @@ const SWEEP_PRESSES: { spec: string; specId: number; ids: SweepPress[] }[] = [
 //   0.2s (5 had one); the next logged press came 0.68s (p01), 0.72s (p10),
 //   0.81s (median) after the removal: a hasted GCD. The other 72 have no
 //   hit: the buff dropped and came back as Void Metamorphosis began or
-//   ended (Ribblez 8AFnLQKdrcgawzDC 1:48.50), not a press. Without the
+//   ended (DemonHunter#7 8AFnLQKdrcgawzDC 1:48.50), not a press. Without the
 //   press, the next press after a Void Ray came 1.12s after it ended
 //   (median, 742 Void Rays) against 0.18s when no Eradicate sat between
 //   (743): the sweep's unexplained gap.
@@ -461,7 +461,7 @@ function devourerUnlogged(player: PlayerInfo): PlayerEvent[] {
 // Felblade p05 0.17s, p25 0.93s; 104 Felblades on LckJC7GMhQvD6rdw,
 // tcdpmV7MBHK1jGYk, K4x8cMZYVpGCDbJH, atJRCq3YM8P4KGpD): such a Felblade
 // is a weave, not a press (isAutoCast), or it cut that GCD's lock short and
-// read as drift (Backendorse K4x8cMZYVpGCDbJH: drift 21 → 84 findings).
+// read as drift (DemonHunter#1 K4x8cMZYVpGCDbJH: drift 21 → 84 findings).
 const FELBLADE = 232893;
 const FELBLADE_GCD_MS = 500;
 const FELBLADE_WEAVE_MS = 700;
@@ -482,9 +482,9 @@ const DEVOURER_VOIDBLADE_MS = 500;
 //   1,191 Crash Lightnings; Storm Unleashed is spent there). Each pair
 //   takes one GCD: the next press comes a median 1.17s / 1.08s later, as
 //   after a lone Stormstrike (1.19s) or spender (1.18s).
-// Dropping Havoc's twins cuts its GCD count (Backendorse K4x8cMZYVpGCDbJH
+// Dropping Havoc's twins cuts its GCD count (DemonHunter#1 K4x8cMZYVpGCDbJH
 // 300 → 280), so each GCD is worth more and a few Havoc gap totals rose
-// (his 3.78M → 4.30M; Mythnarra gVDPhzp61Zm29HMw +0.6–1.3M a pull).
+// (his 3.78M → 4.30M; Havoc#10 gVDPhzp61Zm29HMw +0.6–1.3M a pull).
 const COINCIDENT_AUTO = new Map<number, number[]>([
   [115356, [188196, 188443, 452201]],
   [17364, [188196, 188443, 452201]],
@@ -494,7 +494,7 @@ const COINCIDENT_AUTO = new Map<number, number[]>([
 ]);
 const COINCIDENT_MS = 30;
 // Outlaw's Pistol Shot logs each extra shot as a cast 0.1–0.3s after the
-// first (110 of 166 intervals on Buffoutlaw under 0.3s, the rest 1.0s+).
+// first (110 of 166 intervals on Outlaw#2 under 0.3s, the rest 1.0s+).
 const PISTOL_SHOT = 185763;
 const PISTOL_FOLLOW_MS = 500;
 
@@ -503,9 +503,9 @@ const PISTOL_FOLLOW_MS = 500;
 // from the Pack Leader beasts, Kill Cleave 389448 on other enemies), and so
 // are Bestial Wrath's hit (344572), Wild Thrash's (1264355) and the Stomp
 // (201754) that lands within a second of a Barbed Shot or Bestial Wrath
-// (tcdpmV7MBHK1jGYk Yaji: 88 of 88 Kill Command bursts <1s after the cast,
+// (tcdpmV7MBHK1jGYk BM#12: 88 of 88 Kill Command bursts <1s after the cast,
 // Stomp 48 of 58 after Barbed Shot / Bestial Wrath). Priced at the player's
-// own hits only, a BM GCD read about half its worth (Deathstriker
+// own hits only, a BM GCD read about half its worth (BM#2
 // qpZx3mWaG7gcDdYB pull 3: 71k of 150k; ×1.8–3.3 on all 37 BM player-pulls
 // on disk), so every BM gap was priced at half. Pet melee, Bloodshed's DoT
 // and Beast Cleave keep going while the player idles and stay out.
@@ -517,7 +517,7 @@ const PISTOL_FOLLOW_MS = 500;
 // Survival's Kill Command too (phase 3, 2026-10-17): the cast (259489) hits
 // nothing itself; its attack is the pet's (259277), within 30ms of every one
 // of 940 casts on 10 Survival player-pulls. Without it a Survival GCD counted
-// a third of its presses at 0 (Reggienoble zQq63GHTRwPgt2Bp: 133k a GCD).
+// a third of its presses at 0 (Survival#11 zQq63GHTRwPgt2Bp: 133k a GCD).
 // The pet's Strike As One, Sic 'Em and basic attacks don't follow a press
 // (0–14 of 224–518 within 1s of a Kill Command) and stay out.
 const PET_PRESS_HITS = new Set([83381, 1232922, 389448, 344572, 1264355, 201754, 1294264, 1300330, 259277]);
@@ -539,8 +539,8 @@ const UNHOLY_PRESS_HITS = new Set([1241167, 1241171]);
 // Blessing, which match no press). Ebon Might's id is its cast's and
 // Prescience's name is its cast's, so isGcdDamage counted 25–40% of the
 // Evoker's damage as GCD damage, though it keeps landing while the Evoker
-// idles (92–94k/s against 103k/s whole-pull on 第十九个布丁 K4x8cMZYVpGCDbJH
-// in his 1.5s+ gaps; 56k/s against 68k/s on Имродорми 7L3RKpavDA8T4MjY).
+// idles (92–94k/s against 103k/s whole-pull on Player#24 K4x8cMZYVpGCDbJH
+// in his 1.5s+ gaps; 56k/s against 68k/s on Augmentation#22 7L3RKpavDA8T4MjY).
 // Counted, an Augmentation GCD read 148–221k on 31 player-pulls against
 // 45–92k for its own presses, pricing every gap ~3× high. Ebon Might down
 // and Prescience held are judged by their own checks (specs/augmentation.ts).
@@ -629,7 +629,7 @@ const ACTIONS = new Map<number, GameAction>();
   const vb = ACTIONS.get(DEVOURER_VOIDBLADE);
   if (vb) ACTIONS.set(DEVOURER_VOIDBLADE, { ...vb, recastMs: DEVOURER_VOIDBLADE_MS, cooldownMs: DEVOURER_VOIDBLADE_MS, speedScaled: false });
   // Retribution's Crusading Strikes replaces the auto-attack and logs a
-  // cast per swing (Polpo, 172 of them on gVDPhzp61Zm29HMw Kith'ix pull 2):
+  // cast per swing (Retribution#7, 172 of them on gVDPhzp61Zm29HMw Kith'ix pull 2):
   // read as presses, every swing was a weave in gap labels and the
   // dialog's GCD hover.
   const cs = ACTIONS.get(CRUSADING_STRIKES);
@@ -669,8 +669,8 @@ function autoCasts(player: PlayerInfo): (c: PlayerEvent) => boolean {
  * player's own Bladestorm buff. Fury's Slayer Bladestorm (the same 446035,
  * a ~2.4s channel) casts a Bloodthirst, or Bloodbath in Recklessness, every
  * ~0.73s by itself: 3–4 a channel, 22–38 of the 26–38 Bloodbaths a top Fury
- * presses (WoWAnalyzer audit phase 3, 2026-10-17; Naxxio zBb3HQpZCkxAfvqn,
- * Golgatron dp6am4TQhG3cKFxR). Read as presses they padded the GCD count
+ * presses (WoWAnalyzer audit phase 3, 2026-10-17; Fury#9 zBb3HQpZCkxAfvqn,
+ * Fury#4 dp6am4TQhG3cKFxR). Read as presses they padded the GCD count
  * and made up most of Fury's "Bloodbath at full Rage".
  */
 const BLADESTORM_AUTO = new Set([MORTAL_STRIKE, 23881, 335096]);
@@ -720,7 +720,7 @@ export const WOW_DAMAGE: DamageGame = {
   // an on-GCD action's ticks count too.
   // Or a hit named like an on-GCD action the player cast: Havoc's Chaos
   // Strike, Annihilation and Eye Beam hit under other ids than their casts,
-  // and by id alone Mythnarra's average GCD read 7k of a real ~219k
+  // and by id alone Havoc#10's average GCD read 7k of a real ~219k
   // (qpZx3mWaG7gcDdYB pull 3), pricing every gap at a thirtieth.
   // A Beast Mastery or Unholy press's pet hits too (PET_PRESS_HITS), and
   // Unholy's plague Erupts (UNHOLY_PRESS_HITS), and Devourer's Eradicate hits

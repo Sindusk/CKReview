@@ -568,14 +568,14 @@ function detectDashErrors(
   // instance->player assignment is a single-victim hit whose OWN position
   // matches that instance's fitted slot. Whatever's left over — the
   // missing player(s) plus whichever OTHER player(s) a redirected clone
-  // mis-hit (e.g. pull 12's Further, hit by Galileo's clone #3 while
+  // mis-hit (e.g. pull 12's Further, hit by SAM's clone #3 while
   // actually standing correctly at HER OWN #7) — gets resolved in two
   // passes: first, match each mis-hit player's own (correctly recorded,
   // since the hit really did land on them) position against whichever
   // leftover instance's slot it actually fits; second, whatever single
   // instance/player pair is left over after that must be each other's
   // match with zero geometry needed (confirmed: this alone recovers
-  // Galileo=#3 on pull 12, matching the analyzer's ground truth exactly).
+  // SAM=#3 on pull 12, matching the analyzer's ground truth exactly).
   // Deliberately conservative — if more than one instance/player remains
   // ambiguous, no number is assigned rather than guessing.
   const assignedNumberByActor = new Map<number, number>();
@@ -622,7 +622,7 @@ function detectDashErrors(
   // regen, ability 1302, ~every 3s passively, is just the densest one when
   // nothing else is happening). atOrBefore because a later position would
   // already reflect the dash outcome. Confirmed 2026-07 (pull 12): a regen
-  // tick 847ms before the first dash put Galileo ~2 yalms from bait #6's
+  // tick 847ms before the first dash put SAM ~2 yalms from bait #6's
   // spot and ~33 yalms from his own (#3), matching the analyzer's "stood
   // closest to 6" exactly. Capped at 5s stale — regen fires often enough
   // that a real position is normally within 1-2s of any given moment;

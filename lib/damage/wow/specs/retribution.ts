@@ -6,16 +6,16 @@
 // Wake of Ashes, Avenging Wrath, Execution Sentence, Divine Toll). Built in
 // the WoWAnalyzer audit's phase 3 (docs/wowa-audit/paladin-retribution.md),
 // every rule valued as damage lost, measured 2026-10-17 on the 58
-// Retribution player-pulls on disk, all Mythic: the top parses Tracer
-// (GndQ9VFWtLzNjKpk, 100th on Entombed Sentinels), Blabang
-// (aZ6NnwL8g9PdpGJ1, 99.0th), Yenvenger (ACmXHMFtaPLR9k8w, 99th), Yappin
-// (MLy7nw8kaW1D394Y, 98.6th), Pipala (7pFPAqzc2NHLXjwZ fight 21, 100th on
-// Vashnik) and Pçpaladin (1NL29tyvbzGhZgPK fight 18, 99.8th); the weaker
-// Vengadora (91.3th) and Ifeepaladin (81.1th), the Vashnik kills under the
-// 80th (Dogsxxt, 欸那個誰, Rhetorica, 耶叶蓝, Hèff, Dêko, Solidjen,
-// 乌克兰外星人, Zebroz, 半夏丶, Ësoria) and the other Entombed Sentinels kills
-// (Sonnypala, Blëss, Xeg, Goredin, Relentlessxd, Mushtard); and the static's
-// Polpo and Jgwentworth (16 pulls each on seven bosses, gVDPhzp61Zm29HMw,
+// Retribution player-pulls on disk, all Mythic: the top parses Retribution#10
+// (GndQ9VFWtLzNjKpk, 100th on Entombed Sentinels), Retribution#1
+// (aZ6NnwL8g9PdpGJ1, 99.0th), Retribution#13 (ACmXHMFtaPLR9k8w, 99th), Retribution#12
+// (MLy7nw8kaW1D394Y, 98.6th), Retribution#6 (7pFPAqzc2NHLXjwZ fight 21, 100th on
+// Vashnik) and Retribution#8 (1NL29tyvbzGhZgPK fight 18, 99.8th); the weaker
+// Retribution#11 (91.3th) and Retribution#3 (81.1th), the Vashnik kills under the
+// 80th (Paladin#3, Player#19, Paladin#7, Player#26, Retribution#2, Paladin#4, Retribution#9,
+// Retribution#15, Retribution#14, Retribution#16, Paladin#11) and the other Entombed Sentinels kills
+// (Paladin#9, Paladin#1, Paladin#10, Paladin#5, Paladin#6, Retribution#5); and the static's
+// Retribution#7 and Retribution#4 (16 pulls each on seven bosses, gVDPhzp61Zm29HMw,
 // and the case study qpZx3mWaG7gcDdYB). Spell ids are from those logs'
 // masterData.
 //
@@ -24,8 +24,8 @@
 // Strike press), Execution Sentence, Divine Toll with Divine Resonance,
 // Wake of Ashes, Art of War, Divine Purpose, Divine Arbiter and Expurgation.
 // 53 of 58 are Herald of the Sun (Dawnlight, Sun's Avatar, Blessing of
-// An'she); Yenvenger and Polpo at Nek'zali (two pulls) are Templar
-// (Hammer of Light, Light's Deliverance, Empyrean Hammer). Jgwentworth
+// An'she); Retribution#13 and Retribution#7 at Nek'zali (two pulls) are Templar
+// (Hammer of Light, Light's Deliverance, Empyrean Hammer). Retribution#4
 // played Radiant Glory on four pulls (Avenging Wrath 454351 from Wake,
 // Avenging Wrath every ~30s, no Execution Sentence).
 //
@@ -52,23 +52,23 @@
 //   (Hammer of Wrath 1279408, or Judgment 406957 when Hammer of Wrath
 //   isn't usable), plus Divine Resonance (1266308, three stacks, up to
 //   30s): each stack makes the next Hammer of Wrath or Judgment hit about
-//   twice as hard (Tracer 230k against 117k), so the gain over the
+//   twice as hard (Retribution#10 230k against 117k), so the gain over the
 //   player's ordinary press of the same spell counts, less the average GCD
 //   the press took. 0.13–0.33M a use.
 // All four are burstHold (checks.ts): on Vashnik the 99.8th-percentile
-// Pçpaladin pressed all four 2–3s after each Imbibe, 84s apart (the
+// Retribution#8 pressed all four 2–3s after each Imbibe, 84s apart (the
 // context's hold window: 30s before an Imbibe to 5s after). Counted as
-// holds they read 10.3M lost; excused, 0. Pipala (100th) uses them on
+// holds they read 10.3M lost; excused, 0. Retribution#6 (100th) uses them on
 // cooldown and holds only into the 3:12, 4:36 and 6:00 Imbibes. On
 // Ula'tek both static Paladins pressed Avenging Wrath at the two Hearts
-// (+200%); Polpo held his through the P2 adds, which read 4.8M before
+// (+200%); Retribution#7 held his through the P2 adds, which read 4.8M before
 // Ula'tek's context got its hold windows (ulatek-damage-context.ts).
 // Measured with the values (lost a pull, unforced): every top player none;
-// Mushtard 2.64M (wWx8B1GPZMLghAyz, Avenging Wrath and Execution Sentence
-// held 19.8s, one more use before the kill, 3:06), Polpo 0.48M at Coiled
+// Retribution#5 2.64M (wWx8B1GPZMLghAyz, Avenging Wrath and Execution Sentence
+// held 19.8s, one more use before the kill, 3:06), Retribution#7 0.48M at Coiled
 // Altar Pull 1 (Divine Toll 81.5s, 2:10) and 0.13M on the case study
-// (Divine Toll), Hèff 0.42M, Jgwentworth 0.11–0.45M on five pulls,
-// 欸那個誰 0.12M, Xeg 69k (Wake of Ashes).
+// (Divine Toll), Retribution#2 0.42M, Retribution#4 0.11–0.45M on five pulls,
+// Player#19 0.12M, Paladin#10 69k (Wake of Ashes).
 //
 // ── Divine Arbiter expired (divineArbiterExpired) ──────────────────────
 // Divine Arbiter has two halves: Final Verdict grants 1306161, which the
@@ -82,23 +82,23 @@
 // the Final Verdict it would replace (Final Verdict's average press minus
 // Divine Storm's, when positive). Not counted: an expiry whose 20s was
 // mostly forced time or death.
-// Measured (lost a pull): every top player none; Jgwentworth on seven of
+// Measured (lost a pull): every top player none; Retribution#4 on seven of
 // his 16 pulls, 0.21–0.63M (Vashnik Pull 4: three, 4:07, 5:42, 6:28);
-// Zebroz 0.74M (r9CX1kpRGLmKJH4M, three: 2:50, 3:36, 4:33), Solidjen
-// 0.56M (hjHXmdnJFwTPpMtK, 2:35 and 6:00). Polpo's two (Entombed Sentinels
+// Retribution#14 0.74M (r9CX1kpRGLmKJH4M, three: 2:50, 3:36, 4:33), Retribution#9
+// 0.56M (hjHXmdnJFwTPpMtK, 2:35 and 6:00). Retribution#7's two (Entombed Sentinels
 // Pull 4 and the case study) ran out mostly in Vitriolic Stasis.
 //
 // ── Measured and not built (numbers in the ledger) ─────────────────────
 // - Hammer of Light after Wake of Ashes: both Templar players pressed it
 //   1.0–3.5s after every Wake (33 of 33).
 // - Expurgation uptime (383346): 18–62k a pull on the top players, 0–186k
-//   on the weaker ones (Jgwentworth's Ula'tek 459k, mostly target swaps).
+//   on the weaker ones (Retribution#4's Ula'tek 459k, mostly target swaps).
 // - Execution Sentence before Wake of Ashes: a Wake pressed 1–5s before
 //   the Execution Sentence misses ~19% of its damage, 13–54k each; never
-//   on the top players, at most 0.18M a pull (半夏丶, 乌克兰外星人).
+//   on the top players, at most 0.18M a pull (Retribution#16, Retribution#15).
 // - Melee swings missed (Crusading Strikes casts a swing): outside forced
 //   and movement windows 50–100k on the top Entombed Sentinels players,
-//   but 1.12M on Pipala (100th, Vashnik) against Zebroz's 0.98M.
+//   but 1.12M on Retribution#6 (100th, Vashnik) against Retribution#14's 0.98M.
 
 import type { PlayerInfo } from "@/types/PlayerInfo";
 import type { JobCheck, Moment } from "../../types";

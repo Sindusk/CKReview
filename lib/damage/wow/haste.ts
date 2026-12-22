@@ -31,7 +31,7 @@
 // within 0.75–1.5s, and never faster than the fastest back-to-back
 // instant the player pressed within ±15s (when there are 3+): haste the
 // list doesn't know about lands in the intercept, which would otherwise
-// make every stretch without it look slow (Polpo, before Avenging Wrath
+// make every stretch without it look slow (Retribution#7, before Avenging Wrath
 // was listed: base 1050ms, rating says ~1240ms). With the cap, a missing
 // haste source can only make the model lenient. A player with too few instants for an intercept (most
 // casters' GCD-side evidence is casts) takes their base from their haste
@@ -56,8 +56,8 @@
 //   nobody on that kill needed it. The published gear conversion is 44 per
 //   1% with diminishing returns (docs/dps-analysis.md, "WoW secondary
 //   stats"); the gap to the fit is talent haste.
-// - Blood DK Veinglas fits a 0.90s base with no haste buff (rating says
-//   ~1.1s). The 99th-percentile Blood DK Frostydn (ACmXHMFtaPLR9k8w) fits
+// - Blood DK DeathKnight#9 fits a 0.90s base with no haste buff (rating says
+//   ~1.1s). The 99th-percentile Blood DK Blood#6 (ACmXHMFtaPLR9k8w) fits
 //   0.91s at the same rating haste, so it's Blood's GCD (an unlisted
 //   passive or shorter GCDs), not a play gap; harmless to the checks.
 
@@ -88,12 +88,12 @@ const LOCAL_MS = 15_000;
 // Abilities with a shorter GCD of their own that the 0.85× median test
 // above misses: Mistweaver's Rushing Wind Kick and Soothing Mist (the
 // WoWAnalyzer audit's phase 3, 2026-10-17). The next press after either
-// comes at the 0.75s floor (p25 0.74–0.76s on seven Mistweavers: Abuki
-// gVDPhzp61Zm29HMw, Chiyune ZjVtM1vFcrp7w3WC, Icyricy wWx8B1GPZMLghAyz,
-// Zolairoshi r9CX1kpRGLmKJH4M and three more), against 0.84–0.97s after a
+// comes at the 0.75s floor (p25 0.74–0.76s on seven Mistweavers: Mistweaver#1
+// gVDPhzp61Zm29HMw, Mistweaver#2 ZjVtM1vFcrp7w3WC, Mistweaver#4 wWx8B1GPZMLghAyz,
+// Mistweaver#8 r9CX1kpRGLmKJH4M and three more), against 0.84–0.97s after a
 // Renewing Mist or Vivify. Rushing Wind Kick's median sat on the
-// threshold (Abuki 759 vs 757ms, Chiyune 785 vs 770), so on some pulls it
-// stayed in and pulled the base down: Abuki's base read 768–789ms on three
+// threshold (Mistweaver#1 759 vs 757ms, Mistweaver#2 785 vs 770), so on some pulls it
+// stayed in and pulled the base down: Mistweaver#1's base read 768–789ms on three
 // Vashnik pulls and 865–884ms on two at the same rating.
 const SHORT_GCD_IDS = [467307, 115175];
 

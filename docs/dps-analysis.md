@@ -194,7 +194,7 @@ howbadwasmycritinxiv.com and the `ffxiv_stats` package
 - **Rates pool only pulls at the same sync level** (`sameSyncPlayers`).
   GKnDWAxdbmhNaV7c has 22 Dragonsong's Reprise pulls (level 90) beside
   its Dancing Mad kill. Pooled, the DSR ticks' 0% direct hit won the
-  most-common-value vote, and Kairu, Aniyun and Ayumi read 100th on the
+  most-common-value vote, and SCH, WHM and DRK read 100th on the
   kill (user, 2026-11-06). Gear stats are skipped below the cap: the
   level-100 formulas don't apply there.
 - **Check:** `node scripts/validate.js crit-rates <folder> --calibrate`.
@@ -477,7 +477,7 @@ docs/damage-case-studies/qpZx3mWaG7gcDdYB.md. What generalizes:
   Most of a top player's idle (~13%) belongs to no mechanic.
 - **WoW queues casts into the same millisecond.** A hard cast lands and the
   next begins at the same timestamp; pairing the cast with that begin
-  orphaned the next cast and read its cast time as idle (Wyrmtongues
+  orphaned the next cast and read its cast time as idle (Warlock#9
   16.4M → 13.5M after the fix). FFLogs never does this.
 - **The GCD changes with haste all pull** (procs, gear, lust; haste
   multiplies). `lib/damage/wow/haste.ts` fits it per player from hard-cast
@@ -499,20 +499,20 @@ docs/damage-case-studies/qpZx3mWaG7gcDdYB.md. What generalizes:
 - **A same-spec comparison separates habit from setup**: the ~80ms press
   delay all three Arms Warriors (the 99th percentile too) showed isn't a
   finding; Havoc on the main target, which the top two never did, is.
-- **A per-player GCD fit excuses a slow rhythm.** Hervous's base fitted
-  1.13s against Cocomber's 0.98s (ratings explain ~3%). The pace check
+- **A per-player GCD fit excuses a slow rhythm.** Arms#11's base fitted
+  1.13s against Arms#3's 0.98s (ratings explain ~3%). The pace check
   (`lib/damage/pace.ts`, inference) expects the fastest same-spec base on
   the pull or a loaded clear, scaled by rating haste, and counts the
-  longer lock on instant GCDs: 2.18M for Hervous, not the ~6–7M a raw
+  longer lock on instant GCDs: 2.18M for Arms#11, not the ~6–7M a raw
   1.2s-vs-0.98s count gives (the gap check already counts idle past his
   own base). Healers are left out. The expectation is the **median** of the
   same-spec players loaded (pull + references), not the fastest: with
   eight reference kills the fastest drifted onto non-top players and
   flagged a 99th-percentile Havoc. Its result depends on which references
   are loaded; say which when quoting it.
-- **Movement stays lenient (user, 2026-10-13).** Shadowmeld idled 29–52%
+- **Movement stays lenient (user, 2026-10-13).** MM#21 idled 29–52%
   inside his Murk, Miasma and slime-switch windows; the 100th-percentile
-  Marksmanship Hunter (3Vz6Qt2RyTPXwpJn's Imnotanorc) 0–1% in the same
+  Marksmanship Hunter (3Vz6Qt2RyTPXwpJn's MM#11) 0–1% in the same
   kinds of window. The user chose not to count that against the player:
   showing it (blue) is enough, and demanding reference-level movement
   would push players to dodge mechanics to parse. Don't propose judging
@@ -523,9 +523,9 @@ docs/damage-case-studies/qpZx3mWaG7gcDdYB.md. What generalizes:
   died in the window.
 - **A GCD's value must match hits by name too.** WoW logs many hits under
   another id than their cast (Havoc's Chaos Strike, Annihilation, Eye
-  Beam). Matching by id alone priced Mythnarra's average GCD at 7k of a
-  real ~219k and undervalued most players' gaps (Blkphnx 26k of 221k,
-  Sylmigron 52k of 223k); every study number before 2026-10-13's fix was
+  Beam). Matching by id alone priced Havoc#10's average GCD at 7k of a
+  real ~219k and undervalued most players' gaps (Windwalker#1 26k of 221k,
+  Balance#23 52k of 223k); every study number before 2026-10-13's fix was
   low. Check: a player's average GCD must sit below damage ÷ GCDs.
 - **...but not DoT upkeep** (2026-10-18). Name matching also pulled in
   every DoT tick, which keeps landing through a gap. A 3:04 Sszorak wipe
@@ -545,7 +545,7 @@ docs/damage-case-studies/qpZx3mWaG7gcDdYB.md. What generalizes:
   not shared with health potions. Light's Potential measured +20–40% on
   hits (same ability, target and other buffs, within 60s); Potion of
   Recklessness valued by its measured haste. Some top players drink none.
-- **Evoker exposed four engine assumptions** (Bragontix): empowers log
+- **Evoker exposed four engine assumptions** (Devastation#3): empowers log
   their cast at the start beside the empowerstart (read as cancelled);
   a buff extended by removal + re-application in the same instant
   (Dragonrage under Animosity) split its window; a GCD that locks for a
@@ -606,7 +606,7 @@ What the log can't show (stop looking):
 Floors and leniency (user's choices):
 - **Movement** idle is shown, never counted against a same-spec reference.
 - **Idle during Stasis** is forced: casting through it showed no payoff
-  after it (Arcane: Màzz cast through, hit no harder after).
+  after it (Arcane: Arcane#15 cast through, hit no harder after).
 - **Energy specs** (Assassination) read GCD gaps as loss that is really
   pooling: the 99th-percentile Rogues show more than ours.
 - **Utility and defensives** (Touch of Karma, Astral Shift, Aspect of the
@@ -668,19 +668,19 @@ updated 2026-03-13); Wowhead, "Diminishing Returns on Secondary Stats"
 
   | Player | Spec | Crit rating | Gear crit | Observed | Gap |
   |---|---|---|---|---|---|
-  | Veinglas | Blood DK | 1171 | 30.5% | 33.0% | +2.6 |
-  | Fwîî | Demonology | 1556 | 38.4% | 45.1% | +6.6 |
-  | Bragontix | Devastation | 1251 | 32.2% | 39.4% | +7.2 |
-  | Thatapaddlin | Protection Paladin | 1241 | 32.0% | 40.5% | +8.5 |
-  | Neximage | Arcane | 660 | 19.3% | 29.9% | +10.5 |
-  | Cocomber | Arms | 1306 | 33.4% | 50.2% | +16.8 |
-  | Wyrmtongues | Destruction | 1146 | 29.9% | 47.1% | +17.2 |
-  | Polpo | Retribution | 1387 | 35.1% | 53.1% | +18.0 |
-  | Nearby | Assassination | 1522 | 37.8% | 57.1% | +19.3 |
-  | Blkphnx | Windwalker | 1058 | 28.0% | 48.1% | +20.1 |
-  | Mythnarra | Havoc | 1548 | 38.3% | 61.9% | +23.6 |
-  | Shadowmeld | Marksmanship | 1714 | 41.5% | 65.9% | +24.4 |
-  | Cocroach | Elemental | 999 | 26.7% | 53.1% | +26.4 |
+  | DeathKnight#9 | Blood DK | 1171 | 30.5% | 33.0% | +2.6 |
+  | Demonology#7 | Demonology | 1556 | 38.4% | 45.1% | +6.6 |
+  | Devastation#3 | Devastation | 1251 | 32.2% | 39.4% | +7.2 |
+  | ProtPal#15 | Protection Paladin | 1241 | 32.0% | 40.5% | +8.5 |
+  | Arcane#17 | Arcane | 660 | 19.3% | 29.9% | +10.5 |
+  | Arms#3 | Arms | 1306 | 33.4% | 50.2% | +16.8 |
+  | Warlock#9 | Destruction | 1146 | 29.9% | 47.1% | +17.2 |
+  | Retribution#7 | Retribution | 1387 | 35.1% | 53.1% | +18.0 |
+  | Assassination#15 | Assassination | 1522 | 37.8% | 57.1% | +19.3 |
+  | Windwalker#1 | Windwalker | 1058 | 28.0% | 48.1% | +20.1 |
+  | Havoc#10 | Havoc | 1548 | 38.3% | 61.9% | +23.6 |
+  | MM#21 | Marksmanship | 1714 | 41.5% | 65.9% | +24.4 |
+  | Elemental#1 | Elemental | 999 | 26.7% | 53.1% | +26.4 |
 
   The gap is talents, per-spell and conditional crit (execute ranges,
   guaranteed-crit casts, stacking buffs), procs and sets, none of which

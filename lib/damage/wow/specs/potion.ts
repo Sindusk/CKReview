@@ -3,18 +3,18 @@
 // Combat potions not used (every non-healer WoW spec). Midnight's combat
 // potions (buff-stream.ts WOW_COMBAT_POTION_IDS) last 30s on a 5-minute
 // cooldown that health potions don't share: on qpZx3mWaG7gcDdYB pull 3
-// Bragontix drank Light's Potential at 0:03 and 6:25 with a health potion
+// Devastation#3 drank Light's Potential at 0:03 and 6:25 with a health potion
 // at 2:36. WoWAnalyzer's "Number of Potions Used" flags a pull with room
-// for another (Shadowmeld, 1 of 2 on a 6:36 kill; the 100th-percentile
-// Imnotanorc on 3Vz6Qt2RyTPXwpJn too).
+// for another (MM#21, 1 of 2 on a 6:36 kill; the 100th-percentile
+// MM#11 on 3Vz6Qt2RyTPXwpJn too).
 //
 // Uses: casts of a potion, plus a potion buff already up in the first
 // 1.5s with no cast (drunk before the pull). Room: one at the pull, then
 // one 300s after each use; a use that never came is missed when at least
 // MIN_ROOM_MS of the analysed window was left with the player alive.
 // Lenient on purpose: a late potion isn't judged, only a missing one.
-// Some top players drink none (3Vz6Qt2RyTPXwpJn's Illhitu and two Blood
-// DKs, NK1hBtW9rckdjq36's Chazh): no potion buff, cast or hit snapshot.
+// Some top players drink none (3Vz6Qt2RyTPXwpJn's Player#6 and two Blood
+// DKs, NK1hBtW9rckdjq36's MM#5): no potion buff, cast or hit snapshot.
 //
 // Value (inference): the 30s it would have covered (less what the pull
 // had left) × the player's damage per second alive × the potion's bonus,
@@ -46,8 +46,8 @@ const COOLDOWN_MS = 300_000;
 const DURATION_MS = 30_000;
 const PRE_PULL_MS = 1_500;
 // WoWAnalyzer's line, measured (2026-10-13): it calls one potion right on
-// a 5:20 kill (Holyvi, 18s left after the cooldown) and flags a 5:29 one
-// (Imnotanorc, 26s left).
+// a 5:20 kill (ProtPal#6, 18s left after the cooldown) and flags a 5:29 one
+// (MM#11, 26s left).
 const MIN_ROOM_MS = 20_000;
 const NEAR_MS = 60_000;
 const BONUS_CAP = 0.3;

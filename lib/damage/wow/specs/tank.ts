@@ -20,7 +20,7 @@
 //   Revenge / Thunder Clap went out instead. Top players none, the weaker
 //   23–97k.
 // - Rage at the cap (the shared check): top 0–27k, the weaker up to 637k
-//   (Kilwen cpdvJRj9g3WAThzx, 38 casts at full Rage).
+//   (ProtWar#7 cpdvJRj9g3WAThzx, 38 casts at full Rage).
 // - Thunder Blast and Burst of Power expire in procs.ts; Demolish
 //   (Colossus) is a GCD press with a lock (game.ts).
 // - Not judged: idle inside Avatar, Shield Charge and Demolish drift,
@@ -29,21 +29,21 @@
 // ── Guardian Druid ─────────────────────────────────────────────────────
 // No spec check (WoWAnalyzer audit phase 3, 2026-10-17;
 // docs/wowa-audit/druid-guardian.md has every number). Measured on 27
-// Guardian player-pulls, all Mythic: the top Sol (mNkHXhaD6Y2tqQTg,
-// Vashnik 100th), Shasta (Ndh2H6Qw4Pp1qaMk, 99.7th), 주황양배추
-// (aZ6NnwL8g9PdpGJ1, Entombed Sentinels 100th), Thwash (L8yGzCABtm6Zx1YR,
-// 99.3rd); Gowownage, 失落的桃子, Worthtwo, Kirabearr, Zhorxanina; the weak
-// Экстраособь (7L3RKpavDA8T4MjY) and Mêrùem (LCFp3wbHvQqNP4my); the
-// static's Diggersby (16 pulls on seven bosses, gVDPhzp61Zm29HMw).
+// Guardian player-pulls, all Mythic: the top Guardian#6 (mNkHXhaD6Y2tqQTg,
+// Vashnik 100th), Guardian#5 (Ndh2H6Qw4Pp1qaMk, 99.7th), Guardian#12
+// (aZ6NnwL8g9PdpGJ1, Entombed Sentinels 100th), Guardian#7 (L8yGzCABtm6Zx1YR,
+// 99.3rd); Guardian#2, Guardian#11, Guardian#8, Guardian#3, Guardian#9; the weak
+// Guardian#10 (7L3RKpavDA8T4MjY) and Guardian#4 (LCFp3wbHvQqNP4my); the
+// static's Guardian#1 (16 pulls on seven bosses, gVDPhzp61Zm29HMw).
 // Talents (casts and buffs): everyone plays Incarnation: Guardian of Ursoc
 // (102558, which casts Wild Guardian 1269658), Gore, and Elune's Chosen
 // (Lunar Beam 204066, Fury of Elune procs); Red Moon (1252871) on all but
-// three (失落的桃子, Kirabearr and Mêrùem press Moonfire). Nobody casts
+// three (Guardian#11, Guardian#3 and Guardian#4 press Moonfire). Nobody casts
 // Berserk or Convoke; Tooth and Claw shows nowhere; Galactic Guardian on
 // those three.
 // - Presses: none of the bear presses were in the spell survey, so every
-//   Mangle and Thrash read as idle (4.5% GCD uptime on 주황양배추); game.ts
-//   GUARDIAN_PRESSES. Top players now 86–93%, Diggersby 66–81%: he casts
+//   Mangle and Thrash read as idle (4.5% GCD uptime on Guardian#12); game.ts
+//   GUARDIAN_PRESSES. Top players now 86–93%, Guardian#1 66–81%: he casts
 //   no Swipe and waits on Mangle / Thrash (Entombed Sentinels Pull 5
 //   2:51, 3.3s after a Mangle).
 // - Gap price runs high: an idle Guardian GCD is priced at the average
@@ -54,7 +54,7 @@
 //   Gore expires in procs.ts (all four expiries in forced time).
 // - Measured, not built: Incarnation drift (180s less 1s per 25 Rage
 //   spent, fitted on 49 intervals with none under the line; seven of nine
-//   top and middle tanks hold one use 32–67s, the weak 1–12s, Diggersby
+//   top and middle tanks hold one use 32–67s, the weak 1–12s, Guardian#1
 //   63–85s, so it doesn't separate; no whole use is lost on anyone); idle inside Incarnation (0–6 GCDs
 //   short a window, top as weak); Red Moon drift (fires only on the two
 //   top players who sync it with Lunar Beam); Rage at the cap (0–4 casts
@@ -78,10 +78,10 @@
 //   generate none (Blood Boil, Death Grip); rebuilt from the real
 //   generators it doesn't separate top from weak (blood.ts). The note
 //   below is the case study's, from before. Death Strike isn't "mostly a
-//   heal" in these logs: 20–30% of a top player's damage (Lyrîa 20M,
+//   heal" in these logs: 20–30% of a top player's damage (Blood#11 20M,
 //   180k a press).
-// - Checked against WoWAnalyzer on qpZx3mWaG7gcDdYB pull 3 (Veinglas;
-//   reference ACmXHMFtaPLR9k8w's Frostydn, 99th percentile; 2026-10-13):
+// - Checked against WoWAnalyzer on qpZx3mWaG7gcDdYB pull 3 (DeathKnight#9;
+//   reference ACmXHMFtaPLR9k8w's Blood#6, 99th percentile; 2026-10-13):
 //   Runic Power wasted 354 vs 48 there; this check finds 115 vs 40 (only
 //   casts made at the cap; passive gains while capped, Runic Attenuation
 //   and Anti-Magic Shell absorbs, aren't seen). A per-cast rebuild
@@ -96,7 +96,7 @@
 // specs/protpaladin.ts holds the models and every number, 42 player-pulls).
 // - Avenger's Shield held (protpaladin.ts): Grand Crusader (its reset,
 //   6.0s) ran out unpressed while other presses went out. Top players
-//   0–38k a pull, the weaker up to 508k (Ataxs LnNK1CxVJZQ9kfX3, 13).
+//   0–38k a pull, the weaker up to 508k (ProtPal#1 LnNK1CxVJZQ9kfX3, 13).
 // - Sentinel and Divine Toll drift are valued now (both were worth 0 a
 //   use): Sentinel by its window's bonus (0.32–0.67M), Divine Toll by its
 //   shields and Divine Resonance's (0.08–0.15M); burstHold for Vashnik.
@@ -108,14 +108,14 @@
 // - Holy Power is logged on spenders only (Shield of the Righteous at 5 of
 //   5 on 43 of 90 casts, nRGxQ1b8LdMvzC4D pull 6), which can't tell waste
 //   from pooling. Not judged: rebuilt from the snapshots (as Retribution)
-//   it reads 0–7% of generation, top as weak (Eluviell 286k, 难说 465k).
-//   (WoWAnalyzer rates Thatapaddlin 7.0% and the 99th-percentile Holyvi
+//   it reads 0–7% of generation, top as weak (ProtPal#3 286k, ProtPal#21 465k).
+//   (WoWAnalyzer rates ProtPal#15 7.0% and the 99th-percentile ProtPal#6
 //   3.7% wasted, both "perfect".)
 // - Not judged: Hammer of Wrath in Sentinel (pressed at the same rate top
 //   and weak), Hammer of Light (two Templar players, no top one), Holy
 //   Armaments (its damage doesn't follow the presses).
-// - Checked against WoWAnalyzer on qpZx3mWaG7gcDdYB pull 3 (Thatapaddlin;
-//   reference VWMbYPRyxCAmhZFj fight 9's Holyvi, 99th percentile;
+// - Checked against WoWAnalyzer on qpZx3mWaG7gcDdYB pull 3 (ProtPal#15;
+//   reference VWMbYPRyxCAmhZFj fight 9's ProtPal#6, 99th percentile;
 //   2026-10-13): no new check. Sentinel 98%, Divine Toll 91%, defensives
 //   and priority accuracy (81% vs 85%) close. Ability uptime 73.0% vs
 //   83.4%: the app's small delays (19.3s) and gaps, 6.7k/s vs 3.1k/s est.
@@ -138,8 +138,8 @@
 // specs/brewmaster.ts holds the model and every number, 9 player-pulls).
 // - Breath of Fire reset lost (brewmaster.ts): each Keg Smash resets
 //   Breath of Fire; a second Keg Smash before the Breath of Fire wastes
-//   one (37–52k a press). Top players 1 a pull (Fluffytail 5), the weaker
-//   6–15 (Qywsi 656k).
+//   one (37–52k a press). Top players 1 a pull (Brewmaster#3 5), the weaker
+//   6–15 (Brewmaster#8 656k).
 // - Tracked: Exploding Keg (60s, now with its later hits and Fuel on the
 //   Fire, burstHold for Vashnik's Venoms) and Invoke Niuzao (120s, valued
 //   by its hits and the Flurry Strikes its window adds).

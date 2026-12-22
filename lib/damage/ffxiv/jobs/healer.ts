@@ -33,7 +33,7 @@
 // - Cooldown drift: tracked-cooldowns.ts. Astrologian's Macrocosmos
 //   (2026-10-18) is valued only from casts that hit two or more enemies:
 //   on one it's level with Fall Malefic (macrocosmosValue there). Matched
-//   xivanalysis's "only 1 cast" on fJxTNgwtRKjYbvZp fight 7 (Passel Teale).
+//   xivanalysis's "only 1 cast" on fJxTNgwtRKjYbvZp fight 7 (AST).
 // - Hardcast AoE spells on one target (aoeOnOneTarget, below).
 // - Astrologian, checked against xivanalysis on jN3XDrf2z8PmLgRJ Vamp pull
 //   8: its missed Lightspeed (Divination at 4:08) isn't a finding of its
@@ -654,7 +654,7 @@ function lilySim(ctx: PlayerCheckContext): LilySim {
   // The paused time adds up across stretches: every second at 3 pushes
   // every later Lily back, so a Lily is lost each time the total reaches
   // another 20s (xivanalysis: expired time ÷ 20s). Rounding each stretch
-  // down on its own read Kai Dazkar's fGjA9DKLQbRa2q1k as 3 where
+  // down on its own read WHM's fGjA9DKLQbRa2q1k as 3 where
   // xivanalysis has 8 (2026-10-16).
   const lost: number[] = [];
   let paused = 0;

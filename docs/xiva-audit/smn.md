@@ -31,7 +31,7 @@
 | smn/Summons/demi-gcds | covered | `checkGcdGaps` | under 6 GCDs in a demi summon | Minor 1, ... A missing demi GCD is idle time, which the gap check counts; not valued at the demi GCD's higher potency. |
 | smn/Summons/window-table | superseded | `checkGcdGaps` | short egi attunements | Display only. Fight 16's short attunements were all forced (2:44, 3:01, 6:03, 14:11, 18:19). |
 | smn/Summons/deathflare | covered | `smnDemis` | a Bahamut window without Deathflare | Built 2026-10-16, with Sunflare for Solar Bahamut (xivanalysis doesn't check it): her average. Not seen for Deathflare; Sunflare on pnLBzfbH8NjGAJRg Enuo wipes 4 (2:02, 254k) and 6 (6:40, 154k), and pull 13 6:18 (dead, shown). Top 38: 1 skipped. No xivanalysis page yet. |
-| smn/Summons/enkindle | verified | `smnDemis` | a demi window without Enkindle | Built 2026-10-16: the demi's Akh Morn / Revelation / Exodus hits over her presses. Seen: fGjA9DKLQbRa2q1k 4:03 (191k, Sunflare pressed, no Enkindle), LmwgxA7B4d1NzqWH 9:37 (175k, Sunflare then Teraflare), pnLBzfbH8NjGAJRg Enuo pull 15 3:03 (136k, 8s of uptime before the boss left). Matched xivanalysis's 1 on both fGjA9DKLQbRa2q1k (Raven Nelhah) and LmwgxA7B4d1NzqWH (Moca Blend). |
+| smn/Summons/enkindle | verified | `smnDemis` | a demi window without Enkindle | Built 2026-10-16: the demi's Akh Morn / Revelation / Exodus hits over her presses. Seen: fGjA9DKLQbRa2q1k 4:03 (191k, Sunflare pressed, no Enkindle), LmwgxA7B4d1NzqWH 9:37 (175k, Sunflare then Teraflare), pnLBzfbH8NjGAJRg Enuo pull 15 3:03 (136k, 8s of uptime before the boss left). Matched xivanalysis's 1 on both fGjA9DKLQbRa2q1k (Raven Nelhah) and LmwgxA7B4d1NzqWH (SMN). |
 | smn/Summons/rekindle | no-damage | — | a Phoenix window without Rekindle | Minor. A heal. |
 | smn/Summons/mountain-buster | verified | `smnMountainBuster` | Topaz GCDs without their Mountain Busters | Built 2026-10-16 from cast order (Titan's Favor isn't in the log; 538 Mountain Busters on disk all came within 2.4s of their Topaz GCD): lost when the next Topaz GCD or Summon comes first; her average. 8 counted on disk (LmwgxA7B4d1NzqWH 5:43, 6:50, 7:56; 25k each), 1 lost to a death. Top 38: 6 lost. Matched xivanalysis on LmwgxA7B4d1NzqWH (3) and fGjA9DKLQbRa2q1k (1). On YPhxRTb9Ld7BJaXp (Luna Xx) its 1 is the Topaz Rite at 9:03.4, 1.5s before the 9:04.9 kill, which the app doesn't judge (cut by the kill). |
 | smn/Summons/ruin4-in-demi | verified | `smnRuin4InDemi` | Ruin IV inside a demi | Built 2026-10-16, only when the window got fewer demi GCDs than her fullest: her average demi GCD over her Ruin III. LmwgxA7B4d1NzqWH 8:45 in the 8:32 Solar Bahamut (4 demi GCDs, 33k): xivanalysis's 1. Top 38: 1. |
@@ -71,7 +71,7 @@ in a demi verified on three pages the same day. Still waiting:
    Blue Summoners (2026-10-16) pressed Deathflare in every Bahamut; the
    two missing Sunflares came 2-3s before a death.
 2. **smn/Aetherflow/ruin4-unused**: qjCMx4bRfgNKwX9T Dancing Mad pull 2
-   (Alun Kumiho, 11:35). Matched his page 2026-10-16: "1 cast of Ruin 4
+   (SMN, 11:35). Matched his page 2026-10-16: "1 cast of Ruin 4
    lost" = the app's Further Ruin at 11:35 (26k).
 3. **smn/Aetherflow/lost-stacks**: the kill case matched YPhxRTb9Ld7BJaXp;
    none lost at the cap on disk.

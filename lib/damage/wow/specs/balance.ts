@@ -5,18 +5,18 @@
 // uptime, spenders outside Eclipse). Built in the WoWAnalyzer audit's
 // phase 3 (docs/wowa-audit/druid-balance.md), every rule valued as damage
 // lost. Measured 2026-10-17 on the 50 Balance player-pulls on disk, all
-// Mythic: the top Entombed Sentinels parses Boltxb (PAgdKqkXDTRfLnJy),
-// Delvkin (LckJC7GMhQvD6rdw), Birdlet (GndQ9VFWtLzNjKpk), Lappe
-// (baRCnPv62YQ1dJZN), Arzenal (VWMbYPRyxCAmhZFj), 뽀또에요 (aZ6NnwL8g9PdpGJ1),
-// Skress (ACmXHMFtaPLR9k8w), Painseekerr (6kHtGaQXCMWYxFpZ), Pondzsi
-// (wWx8B1GPZMLghAyz); on Vashnik Faunuis (Kag91qVZ2YJ7MQAb), Kihmarhi
-// (a4kX1DNT27yHGvqJ), Колорадогодх and Новеон (7L3RKpavDA8T4MjY), Adrenalift
-// (r9CX1kpRGLmKJH4M), Acíz (zdyhBj7pxWG6A8QZ), 星尘魅影 (MaWQwnygjkh1czL8),
-// Alcorria (tcdpmV7MBHK1jGYk) and the other Balance players on those kills;
-// the weaker Boomtoast (xN9cWhzbvqTVfrG8), Copingway (dG8D9y6WxrfmtgXp),
-// Lazerbares (wWx8B1GPZMLghAyz), Jugular (Ftj4vwHf9RazPcqV), Nopsu
-// (8kVQMJ4rmpnyRjBH), Tormgan (ZjVtM1vFcrp7w3WC), 杂货店的嗷呜
-// (J3ckBVtrZNfWv1h7), and the static's Sylmigron (qpZx3mWaG7gcDdYB, the case
+// Mythic: the top Entombed Sentinels parses Balance#6 (PAgdKqkXDTRfLnJy),
+// Balance#10 (LckJC7GMhQvD6rdw), Balance#5 (GndQ9VFWtLzNjKpk), Balance#14
+// (baRCnPv62YQ1dJZN), Balance#4 (VWMbYPRyxCAmhZFj), Balance#33 (aZ6NnwL8g9PdpGJ1),
+// Balance#22 (ACmXHMFtaPLR9k8w), Balance#20 (6kHtGaQXCMWYxFpZ), Balance#21
+// (wWx8B1GPZMLghAyz); on Vashnik Balance#11 (Kag91qVZ2YJ7MQAb), Balance#13
+// (a4kX1DNT27yHGvqJ), Balance#25 and Balance#26 (7L3RKpavDA8T4MjY), Balance#2
+// (r9CX1kpRGLmKJH4M), Balance#1 (zdyhBj7pxWG6A8QZ), Balance#30 (MaWQwnygjkh1czL8),
+// Balance#3 (tcdpmV7MBHK1jGYk) and the other Balance players on those kills;
+// the weaker Balance#7 (xN9cWhzbvqTVfrG8), Balance#9 (dG8D9y6WxrfmtgXp),
+// Balance#15 (wWx8B1GPZMLghAyz), Jugular (Ftj4vwHf9RazPcqV), Balance#19
+// (8kVQMJ4rmpnyRjBH), Balance#24 (ZjVtM1vFcrp7w3WC), Balance#31
+// (J3ckBVtrZNfWv1h7), and the static's Balance#23 (qpZx3mWaG7gcDdYB, the case
 // study, and his 16 pulls on seven bosses in gVDPhzp61Zm29HMw). Spell ids
 // are from those logs' masterData.
 //
@@ -24,7 +24,7 @@
 // Elune, Boundless Moonlight; Starfire and Lunar Eclipse) on every
 // Entombed Sentinels player and about half the Vashnik ones; Keeper of the
 // Grove (Force of Nature, Dream Burst; Wrath and Solar Eclipse) on the
-// rest of Vashnik, where Sylmigron switches to it too. Everyone takes
+// rest of Vashnik, where Balance#23 switches to it too. Everyone takes
 // Incarnation: Chosen of Elune with two charges, Starlord, Starweaver and
 // Umbral Embrace. Nobody casts Celestial Alignment, Convoke the Spirits or
 // New Moon, so their rules fire on nothing.
@@ -36,7 +36,7 @@
 // of the 50 ever pressed one before a charge was back at 30s (five did at
 // 32s). Incarnation (102560) grants both Eclipses for its 20s, so nobody
 // presses Eclipse inside it, and the top players press one the moment it
-// ends (Lappe 0:24.3 → 0:25.6, 2:16.6 → 2:17.2).
+// ends (Balance#14 0:24.3 → 0:25.6, 2:16.6 → 2:17.2).
 // An Eclipse raises its school's hits: non-crit hits inside vs outside
 // (outside Incarnation), pooled medians over the 50: in Lunar, Starfire
 // ×1.85, Moonfire ×1.32, Shooting Stars ×1.29, Meteorites ×1.30, Sunfire
@@ -45,7 +45,7 @@
 // Each charge that sits full is a recharge lost: time at two charges ÷ 30s
 // is that share of an Eclipse not pressed. One Eclipse is worth 15s of the
 // player's damage outside Eclipse and Incarnation, each ability × (its own
-// inside ÷ outside non-crit median − 1, at most ECL_RATIO_CAP: Pondzsi's own
+// inside ÷ outside non-crit median − 1, at most ECL_RATIO_CAP: Balance#21's own
 // Starfall read ×2.32), in the Eclipse the player presses (their Lunar /
 // Solar mix). The spenders are in it: what the player spent outside
 // because no Eclipse came is this check's, not spenderOutsideEclipse's
@@ -56,33 +56,33 @@
 // most of the next 15s is forced (an Eclipse pressed into Stasis is
 // wasted); ECL_ALLOW_MS a stretch is press timing.
 // Measured (time at two charges past the allowance, a pull): top players
-// 0–8s (Boltxb 1.1s, Lappe 4.8s, mostly the seconds before the opener
-// Incarnation); Copingway 24.9s (2:41–3:08), Boomtoast 25.5s (2:02–2:56),
-// Lazerbares 20.8s; Sylmigron 84.8s on the case study (0:25–0:43, 4:22–5:22:
+// 0–8s (Balance#6 1.1s, Balance#14 4.8s, mostly the seconds before the opener
+// Incarnation); Balance#9 24.9s (2:41–3:08), Balance#7 25.5s (2:02–2:56),
+// Balance#15 20.8s; Balance#23 84.8s on the case study (0:25–0:43, 4:22–5:22:
 // 2.8 Eclipses), 10–57s on his static's Elune pulls (Entombed Sentinels
 // Pull 1: 0:25–0:59, the whole gap between his first two Incarnations).
-// An Eclipse was worth 0.3–0.6M by the hits (Sylmigron 452k on the case
+// An Eclipse was worth 0.3–0.6M by the hits (Balance#23 452k on the case
 // study); the plain in-vs-out damage rate reads 0.6–1.6M, inflated by what
 // lines up with Eclipse.
 // Lost (a pull): the top players above none on 12 of 25, else 18–123k
-// (Новеон 123k, Skress 107k, Arzenal 84k: 0:22–0:28 after his opener);
-// Copingway 258k, Boomtoast 202k, Lazerbares 184k, Mortychen 172k; Sylmigron
+// (Balance#26 123k, Balance#22 107k, Balance#4 84k: 0:22–0:28 after his opener);
+// Balance#9 258k, Balance#7 202k, Balance#15 184k, Balance#18 172k; Balance#23
 // 1.06M on the case study (4:23–5:23: 36s at two charges, 546k) and 0–931k
 // on each of his static's 16 pulls (Ula'tek 931k; Entombed Sentinels Pull 1
 // 506k: 0:25–1:36).
 //
 // ── Spenders outside Eclipse (spenderOutsideEclipse) ───────────────────
-// Built 2026-10-13 in ranged.ts on the case study (Sylmigron 26 vs Kadss's
+// Built 2026-10-13 in ranged.ts on the case study (Balance#23 26 vs Balance#12's
 // 4 there, WoWAnalyzer 28 vs 4), moved here and reworked in this pass. As
 // built, a paid or free Starsurge / Starfall cast outside Eclipse and
 // Incarnation under 20 Astral Power from the cap was priced at the
 // player's inside − outside average per cast; the top players read
-// 1.2–2.3M (Delvkin 2.32M for 18 spends, Lappe 1.48M) against Sylmigron's
+// 1.2–2.3M (Balance#10 2.32M for 18 spends, Balance#14 1.48M) against Balance#23's
 // 1.69M, for three reasons, each measured:
 // - 40 of 87 such spends on the top players checked were free (Starweaver's
-//   Weft / Warp up: Delvkin 13 of 18), a proc used, not a choice;
+//   Weft / Warp up: Balance#10 13 of 18), a proc used, not a choice;
 // - "inside" took in Incarnation and the enemies a Starfall found
-//   (Kihmarhi's Starfall 510k inside vs 60k outside, Vashnik's adds): read
+//   (Balance#13's Starfall 510k inside vs 60k outside, Vashnik's adds): read
 //   per hit instead, Eclipse adds ×1.43 to a Starsurge and ×1.49 to a
 //   Starfall (pooled; the player's own with SPENDER_MIN_HITS each side);
 // - the top players keep one Eclipse charge back and still spend outside
@@ -96,11 +96,11 @@
 // mostly lands in it). A spend forced by a late Eclipse is excused here:
 // the late Eclipse is eclipseCapped's.
 // Lost (a pull): the top players above none on 9 of 25, else 5–277k
-// (Новеон 277k, Arzenal 263k, Alcorria 251k: 1:42, 2:03 and 3:31, each
-// 1–3s before her Eclipse); weaker Mortychen 149k, Boomtoast 78k; Sylmigron
+// (Balance#26 277k, Balance#4 263k, Balance#3 251k: 1:42, 2:03 and 3:31, each
+// 1–3s before her Eclipse); weaker Balance#18 149k, Balance#7 78k; Balance#23
 // 182k on the case study (0:38, 3:06, 5:19; 20 more excused) and 0–217k on
 // his static's pulls. With eclipseCapped, the pair reads 0–400k on the top
-// players (Lappe, Birdlet, Delvkin, Boltxb, Pondzsi none) and 1.25M on the
+// players (Balance#14, Balance#5, Balance#10, Balance#6, Balance#21 none) and 1.25M on the
 // case study.
 //
 // ── Fury of Elune held (furyHeld) ──────────────────────────────────────
@@ -115,10 +115,10 @@
 // intervals within 1s of that line, none under it; no other per-spell mix
 // came close, and the cooldown isn't hasted: the opener's lust cycles are
 // the shortest in real time, 18.5–21s, not in hasted time). Players
-// without Lunation (shortest interval 45s or 60s: Copingway, Jugular,
-// Новеон, Faunuis, Sylmigron at Coiled Altar) get that flat cooldown.
+// without Lunation (shortest interval 45s or 60s: Balance#9, Jugular,
+// Balance#26, Balance#11, Balance#23 at Coiled Altar) get that flat cooldown.
 // Held = ready → next press, less forced time (and FOE_SETTLE_MS after it:
-// the retarget and DoTs after a Stasis boss swap; Skress and Luontojäbä
+// the retarget and DoTs after a Stasis boss swap; Balance#22 and Balance#16
 // press 7–11s after the 4:22 swap), the context's hold windows, time whose
 // next 8s is mostly forced, the pull's last FOE_TAIL_MS, and FOE_ALLOW_MS a
 // cycle: the top players' ordinary delay (median 1.8s, p90 4.7s over 153
@@ -129,19 +129,19 @@
 // Held for Incarnation: a press lined up with it (inside, or within
 // FOE_BEFORE_INC_MS before) did 1.62× one outside (pooled, 87 / 278
 // presses), so a hold that ends there is excused up to its break-even,
-// never past one recharge. Boltxb held it 18s at 4:17 for Incarnation at
-// 4:42; Skress 16s at 2:32 for 2:55.
-// Lost (a pull): top Entombed Sentinels Boltxb, Delvkin, Birdlet, Lappe,
-// Painseekerr, 뽀또에요 none; Skress 63k, Luontojäbä 35k, Arzenal 35k, Pondzsi
-// 80k; Vashnik Faunuis none, Adrenalift 13k, Acíz 53k, Meekii 67k,
-// Alcorria 108k (2:22, pressed 2:32). Weaker: Tormgan 267k (0:51 → 1:00,
-// 3:38 → 3:47), Boomtoast 71k, Lazerbares 57k; Sylmigron 335k on the case
+// never past one recharge. Balance#6 held it 18s at 4:17 for Incarnation at
+// 4:42; Balance#22 16s at 2:32 for 2:55.
+// Lost (a pull): top Entombed Sentinels Balance#6, Balance#10, Balance#5, Balance#14,
+// Balance#20, Balance#33 none; Balance#22 63k, Balance#16 35k, Balance#4 35k, Balance#21
+// 80k; Vashnik Balance#11 none, Balance#2 13k, Balance#1 53k, Balance#17 67k,
+// Balance#3 108k (2:22, pressed 2:32). Weaker: Balance#24 267k (0:51 → 1:00,
+// 3:38 → 3:47), Balance#7 71k, Balance#15 57k; Balance#23 335k on the case
 // study (1:54 → 2:10, 4:56 → 5:10) and 0–288k on his static's Elune pulls
 // (Ula'tek 288k: 4:21 → 4:43, 6:40 → 6:52).
 //
 // ── Starfall on one enemy (starfallOneTarget) ──────────────────────────
 // Starfall (191034, the cast and an 8s buff that stacks: a second press
-// adds a stack, Sylmigron 1:28.3 / 1:29.4 on the case study; hits 191037,
+// adds a stack, Balance#23 1:28.3 / 1:29.4 on the case study; hits 191037,
 // 1301742) and Starsurge (78674; hits by name, Star Cascade's included)
 // spend the same Astral Power. An isolated Starfall whose hits found one
 // enemy did 0.40× (Eclipse, 9 casts) and 0.46× (outside, 5) the player's
@@ -154,10 +154,10 @@
 // chain's hits (the paid share, free Starweaver's Warp ones left out).
 // Not counted: a chain in forced time or running past the pull's end.
 // Lost (a pull): top Entombed Sentinels players none (three bosses, always
-// a second enemy); on Vashnik Kihmarhi, Adrenalift, Acíz, 一队萨满, 德大叔,
-// 予你 none, 星尘魅影 105k, 秋風怒 107k, Mortychen 63k, Meekii 203k (two at
+// a second enemy); on Vashnik Balance#13, Balance#2, Balance#1, Balance#27, Balance#29,
+// Balance#28 none, Balance#30 105k, Balance#32 107k, Balance#18 63k, Balance#17 203k (two at
 // 5:41). Weaker: Jugular 740k (Ftj4vwHf9RazPcqV: 1:22, 4:11, 5:50, all on
-// Vashnik alone), Nopsu 394k; Sylmigron 386k on the case study (1:28,
+// Vashnik alone), Balance#19 394k; Balance#23 386k on the case study (1:28,
 // 2:07, 3:41) and 0–348k on his static's pulls (Vashnik 3 348k, Vashnik
 // 5 316k).
 

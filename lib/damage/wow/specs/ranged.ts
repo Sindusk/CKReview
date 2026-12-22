@@ -44,12 +44,12 @@
 // Shadow has no case study. The WoWAnalyzer audit's phase 3 (2026-10-17;
 // docs/wowa-audit/priest-shadow.md, 45 player-pulls, every one Archon)
 // found clipped Mind Flays read as idle (game.ts now times both Mind Flays
-// by their ticks: the 99.9th-percentile Kleenonean's GCD delays 2.22M →
+// by their ticks: the 99.9th-percentile Shadow#7's GCD delays 2.22M →
 // 0.91M), and the tracked Halo and Voidform worth 0 a use (Halo hits under
 // another id; Voidform is valued in shadow.ts by the presses its window
 // adds). Re-run on the top players: the Voidform window reads 0–0.44M on
-// them (Флоусенх 6:01, 5 of 40 GCDs short) against up to 1.35M on the
-// weak (Lulousek's opener, 19 of 35); Insanity at the cap 0–53k; the DoT
+// them (Shadow#23 6:01, 5 of 40 GCDs short) against up to 1.35M on the
+// weak (Shadow#10's opener, 19 of 35); Insanity at the cap 0–53k; the DoT
 // checks 0–96k. All kept. No new check: every candidate measured
 // negligible or fired on the top players as much (shadow.ts).
 //
@@ -63,7 +63,7 @@
 // Breath of Eons that never exploded.
 //
 // Balance, checked against WoWAnalyzer on qpZx3mWaG7gcDdYB pull 3
-// (Sylmigron, 6th percentile; reference dBxtMyAc1zYHXQnK fight 18's Kadss,
+// (Balance#23, 6th percentile; reference dBxtMyAc1zYHXQnK fight 18's Balance#12,
 // 100th; checked 2026-10-13):
 // - Matched: spenders outside Eclipse not near the cap, 28 vs 4 there;
 //   spenderOutsideEclipse finds 26 vs 4 (1.69M vs 0.28M; other strong
@@ -76,17 +76,17 @@
 //   vs 63%: the spenders above carry most of it.
 // - The WoWAnalyzer audit's phase 3 (2026-10-17; docs/wowa-audit/
 //   druid-balance.md, 50 player-pulls) moved Balance's own checks to
-//   balance.ts. Eclipse is a press now (two charges, 30s), and Sylmigron's
+//   balance.ts. Eclipse is a press now (two charges, 30s), and Balance#23's
 //   low uptime was Eclipses not pressed: Eclipse charges capped reads 1.06M
 //   here. The spenders check above fired on the top players as much as on
-//   him (Delvkin 2.32M: free procs, Incarnation and Starfall's enemy count
+//   him (Balance#10 2.32M: free procs, Incarnation and Starfall's enemy count
 //   in its price), so it now counts only paid spends that could have waited
 //   for the player's next Eclipse without capping (182k here). Also built:
 //   Fury of Elune held (its cooldown fitted: 45s less 1.5s per arcane
 //   cast) and Starfall on one enemy.
 //
 // Elemental, checked against WoWAnalyzer on qpZx3mWaG7gcDdYB pull 3
-// (Cocroach; reference JZjf9x3mK76NzabP fight 9's Nickshockz, 99th
+// (Elemental#1; reference JZjf9x3mK76NzabP fight 9's Elemental#6, 99th
 // percentile; checked 2026-10-13): no new check. Cooldowns (Ascendance,
 // Stormkeeper, Ancestral Swiftness), Elemental Blast spending, Flame
 // Shock (99.5%) and Maelstrom (2.7% vs 2.2%) match. Time on GCD 75.0% vs
@@ -100,7 +100,7 @@
 // Lava Burst without Flame Shock); docs/wowa-audit/shaman-elemental.md.
 //
 // Beast Mastery, checked against WoWAnalyzer on qpZx3mWaG7gcDdYB pull 3
-// (Deathstriker; reference jmprxRc62fHCZy7g fight 25's Matcheh, 99th
+// (BM#2; reference jmprxRc62fHCZy7g fight 25's BM#8, 99th
 // percentile; checked 2026-10-13). Its page has only Focus waste (19.2% vs
 // 17.9%, both "bad") and potions (2/2 both). Cast rates match (Kill
 // Command 17.0 vs 15.8 a minute, Barbed Shot 9.2 vs 9.9, Cobra Shot 13.7
@@ -118,25 +118,25 @@
 // Ally, and Wild Thrash on one enemy.
 //
 // Demonology, checked against WoWAnalyzer on qpZx3mWaG7gcDdYB pull 3
-// (Fwîî; reference MAkCVqHfwx1vnDW8 fight 9's Killulock, 99th percentile;
+// (Demonology#7; reference MAkCVqHfwx1vnDW8 fight 9's Demonology#10, 99th percentile;
 // checked 2026-10-13): no new check. Casts per unforced minute match
 // (Demonbolt 9.8 vs 9.8, Hand of Gul'dan 13.8 vs 14.6, Infernal Bolt,
 // Ruination); est. loss 2.7k/s vs 1.5k/s. Tyrant 92% (its holds were in
 // Stasis), Dreadstalkers 85% vs 80%, Grimoire 91% vs 95%, potions 2/2.
 // Implosion 48% vs 79%: WoWAnalyzer counts Stasis as ready time; outside
 // it ~42s of holds (1:52–2:13, 5:21–5:42), and Implosion needs Wild Imps,
-// so not judged. The rest of the DPS gap is talents: Killulock's Shadow
+// so not judged. The rest of the DPS gap is talents: Demonology#10's Shadow
 // Nova (2.8M) and bigger demon Mind Sear / Greater Felbolt shares.
 // The WoWAnalyzer audit's phase 3 (2026-10-17) overturned the Implosion
 // call: with To Hell and Back each press brings back ~0.5M of imps, the
-// top players press it every ~16.5s, and the holds cost Fwîî 1.99M on
+// top players press it every ~16.5s, and the holds cost Demonology#7 1.99M on
 // this pull. demonology.ts now judges Implosion and Call Dreadstalkers held
 // time (a Tyrant line-up excused to its break-even);
 // docs/wowa-audit/warlock-demonology.md.
 //
 // Affliction has no case study. The WoWAnalyzer audit's phase 3
 // (2026-10-17; docs/wowa-audit/warlock-affliction.md) measured it on 18
-// player-pulls (five top parses, four weaker, the static's Wyrmtongues)
+// player-pulls (five top parses, four weaker, the static's Warlock#9)
 // and added Haunt dropped in affliction.ts (a Haunt recast late loses a
 // share of a Haunt), the Nightfall expiry (procs.ts) and Drain Soul as a
 // channel (game.ts: its channels had read as idle). The DoT checks here
@@ -144,7 +144,7 @@
 // a pull); its gaps end on a cast with 3–5 Soul Shards banked, so they're
 // delays, not shard starvation. Dark Harvest held measured negligible.
 //
-// Destruction's case study (qpZx3mWaG7gcDdYB pull 3, Wyrmtongues) built
+// Destruction's case study (qpZx3mWaG7gcDdYB pull 3, Warlock#9) built
 // Backdraft and Havoc on the main target; the WoWAnalyzer audit's phase 3
 // (2026-10-17; docs/wowa-audit/warlock-destruction.md, 34 player-pulls,
 // four of them 99.4–99.8th) moved both to destruction.ts and added Havoc
@@ -155,21 +155,21 @@
 // to 1.03M). Soul Shards stay unjudged: logged on spenders only.
 //
 // Arcane, checked against WoWAnalyzer on qpZx3mWaG7gcDdYB pull 3
-// (Neximage; reference 3Vz6Qt2RyTPXwpJn's Màzz, 100th percentile, page
+// (Arcane#17; reference 3Vz6Qt2RyTPXwpJn's Arcane#15, 100th percentile, page
 // saved; checked 2026-10-13):
 // - Matched: active time 82.1% vs 96.2%; small GCD delays 9.5s vs 1.9s
 //   (Arcane Missiles ended 0.31s vs 0.10s late on average). Arcane Surge
 //   100%, potions 2/2.
 // - Overstated: Touch of the Magi 84% (0:49–1:34 "missed"): ready inside
-//   Stasis, then held to line up with Arcane Surge at 1:34; Màzz spent his
+//   Stasis, then held to line up with Arcane Surge at 1:34; Arcane#15 spent his
 //   into Stasis's 99% reduction. No lost use.
 // - Not adopted: Arcane Orb 8 bad of 11 (cast at 4 charges): the charge
 //   waste isn't in the log (Arcane Charges aren't fetched). The "294k an
 //   Orb" first quoted here was all Orb damage over his presses; a pressed
 //   Orb's own hits are ~47k, the rest are Orbs he didn't press (phase 3,
-//   2026-10-17). Prismatic Bolt munched 3 (Màzz 6). Idle during Stasis
-//   (16.2s, 13.8s, 9.1s): Màzz cast through it but hit no harder after
-//   (0.52–0.81× his average in the 15s after vs Neximage's 0.67–0.91×).
+//   2026-10-17). Prismatic Bolt munched 3 (Arcane#15 6). Idle during Stasis
+//   (16.2s, 13.8s, 9.1s): Arcane#15 cast through it but hit no harder after
+//   (0.52–0.81× his average in the 15s after vs Arcane#17's 0.67–0.91×).
 // - The WoWAnalyzer audit's phase 3 (2026-10-17) added the Touch of the
 //   Magi window in arcane.ts (idle inside it priced at the share the burst
 //   banks). It proposed the Salvo ladder for Barrage and Missiles and the
@@ -180,7 +180,7 @@
 // moved the Combustion window to fire.ts and priced it by Combustion's own
 // premium per press (+72–280%; the shared bonus reads non-crit hits, which
 // Combustion hardly has, and capped at 30%): top players none, weak up to
-// 2.25M (Splean). The tracked Combustion was worth 0 a use (no hits of its
+// 2.25M (Fire#6). The tracked Combustion was worth 0 a use (no hits of its
 // own): valued now from fire.ts (1.4–7.8M a use); it fires on none of the
 // 12 (a flat 60s; Vashnik's holds for the Venoms are excused). Built: Fire
 // Blast under Hot Streak (a sure crit spent while Hot Streak is up; top
@@ -203,7 +203,7 @@
 // damage) aren't fetched.
 //
 // Marksmanship, checked against WoWAnalyzer on qpZx3mWaG7gcDdYB pull 3
-// (Shadowmeld; reference: 3Vz6Qt2RyTPXwpJn's Imnotanorc, 100th
+// (MM#21; reference: 3Vz6Qt2RyTPXwpJn's MM#11, 100th
 // percentile, page saved too; checked 2026-10-13):
 // - Matched: uptime 79.6% vs the reference's 94.9%; 6 cancelled Steady /
 //   Aimed Shots at 3:25, 3:48, 3:52, 4:01, 4:14, 6:27, the ~2s gaps it
@@ -223,8 +223,8 @@
 //   Chakram and window bonus, 0.9–2.9M a use). The Moonlight Chakram
 //   Trueshot grants is in procs.ts (17s; a lost one is a whole Chakram).
 // - Focus at the cap was removed for Marksmanship (2026-10-17): it read
-//   0.15–2.0M on the top players (Firaa ACmXHMFtaPLR9k8w 2.04M, Leevilh
-//   baRCnPv62YQ1dJZN 1.58M, Qenjua 6qVxPcBdCgXrkG8a 1.13M, Taewoos 935k),
+//   0.15–2.0M on the top players (MM#8 ACmXHMFtaPLR9k8w 2.04M, MM#14
+//   baRCnPv62YQ1dJZN 1.58M, MM#19 6qVxPcBdCgXrkG8a 1.13M, MM#25 935k),
 //   mostly Rapid Fire pressed at full Focus, priced at ~10k a Focus point
 //   from Aimed Shot. But Focus never limits a Marksmanship player: on 18
 //   player-pulls checked (top and weak), 22–50% of casts are made at the
@@ -233,7 +233,7 @@
 //   Focus lost at the cap costs no spender. For the user's review.
 //
 // Devastation, checked against WoWAnalyzer on qpZx3mWaG7gcDdYB pull 3
-// (Bragontix, Scalecommander; log 2026-10-02, checked 2026-10-13):
+// (Devastation#3, Scalecommander; log 2026-10-02, checked 2026-10-13):
 // - Matched: Dragonrage 3 casts; the 2:03 → 2:46 hold ran into Stasis
 //   (2:29–2:48), and 3 full windows beat 4 with two cut, so no lost use
 //   (WoWAnalyzer's 87% counts the hold). Cancelled casts: 4 Living Flames.
@@ -289,7 +289,7 @@ import { burstGcdFindings, dotUptimeFindings, k, observedWindowBonus, primaryRes
 // buff drops at 0:02–0:05 with no cast. A fixed recast can't track it
 // (tracked-cooldowns.ts).
 // A use is worth the Ancestor it summons (one within 1.5s of every cast on
-// Malegusxd and Cocroach; ~300k each) plus what its ~2 empowered Lightning
+// Elemental#5 and Elemental#1; ~300k each) plus what its ~2 empowered Lightning
 // Bolts / Chain Lightnings add over the player's ordinary ones. The buff is
 // spent at the cast, so its hits don't carry it: each consumer is a cast
 // between Stormkeeper and the buff's removal, its damage its own and its
@@ -343,11 +343,11 @@ const stormkeeper: JobCheck = (ctx) => spentCooldownDrift(ctx, {
 
 // Strafing Run (1266165, Scalecommander): each Deep Breath (433874) grants
 // one recast within 18s; the buff goes when it's used. On qpZx3mWaG7gcDdYB
-// pull 3 Bragontix used 6 of 7 (WoWAnalyzer: 6 good, 1 bad); the one from
+// pull 3 Devastation#3 used 6 of 7 (WoWAnalyzer: 6 good, 1 bad); the one from
 // 1:57 ran out at 2:15. A buff removed with no Deep Breath within 150ms is a
 // Deep Breath lost: the player's own damage per Deep Breath (its hits and
 // ticks, logged as "Deep Breath" under 353759, and the Melt Armor debuff it
-// applies for 12s, 2.56M of Bragontix's 69M) less the flight's lock at
+// applies for 12s, 2.56M of Devastation#3's 69M) less the flight's lock at
 // their average GCD's rate. Melt Armor's damage-taken increase isn't
 // counted. Forced when under 3s of its 18s was unforced.
 const STRAFING_RUN = 1266165;
@@ -387,9 +387,9 @@ const strafingRun: JobCheck = (ctx) => {
 
 // Beast Mastery's Barbed Shot (217200) gives its Focus over the next
 // seconds and runs on charges: pressing it at full Focus isn't waste. The
-// 99th-percentile Matcheh (jmprxRc62fHCZy7g) did it 38 times, Deathstriker
-// (qpZx3mWaG7gcDdYB) 28, and only Deathstriker's read as 888k lost (his
-// Barbed Shot gain happened to measure, Matcheh's didn't).
+// 99th-percentile BM#8 (jmprxRc62fHCZy7g) did it 38 times, BM#2
+// (qpZx3mWaG7gcDdYB) 28, and only BM#2's read as 888k lost (his
+// Barbed Shot gain happened to measure, BM#8's didn't).
 const BARBED_SHOT = 217200;
 
 // Balance's spenders outside Eclipse (built 2026-10-13 on qpZx3mWaG7gcDdYB

@@ -4,17 +4,17 @@
 // and the generic checks come with every spec). Built in the WoWAnalyzer
 // audit's phase 3 (docs/wowa-audit/shaman-enhancement.md), every rule
 // valued as damage lost. Measured 2026-10-17 on 23 Enhancement
-// player-pulls, all Mythic kills: the top parses Jshaman
-// (amZr6A4Pn8fWqcN9, Vashnik 100th), Fjedn (dt9xLXJKMZc62hC3, Vashnik
-// 99.6th), Kurugh (WDNdyzgKArhYM327, Entombed Sentinels 100th) and
-// Zaappers (JQVkMCb8T324yWca, Entombed Sentinels 99.7th), all four fetched
-// for this pass; Zamostakos (6kHtGaQXCMWYxFpZ, 89th), Greythunder
-// (X618LRt7hPqzbVJj, 84th), Glizzylizzy (hjHXmdnJFwTPpMtK, 81st), Ripzug
-// and Lollytotem (~62nd); the weaker Niky (7pFPAqzc2NHLXjwZ, 4.9th),
-// Macroos (LCFp3wbHvQqNP4my, 19.8th), Anfall (Ndh2H6Qw4Pp1qaMk, 21.3rd),
-// Tolu (atJRCq3YM8P4KGpD, 28.5th), Morkkâ (8kVQMJ4rmpnyRjBH, 31.2nd),
-// Vanilla and Toranha (45–49th), the static's Cocroach on four pulls of
-// gVDPhzp61Zm29HMw; Zóhrg, Thaw, Throttnuk unranked here. Percentiles
+// player-pulls, all Mythic kills: the top parses Enhancement#5
+// (amZr6A4Pn8fWqcN9, Vashnik 100th), Enhancement#2 (dt9xLXJKMZc62hC3, Vashnik
+// 99.6th), Enhancement#6 (WDNdyzgKArhYM327, Entombed Sentinels 100th) and
+// Enhancement#17 (JQVkMCb8T324yWca, Entombed Sentinels 99.7th), all four fetched
+// for this pass; Enhancement#18 (6kHtGaQXCMWYxFpZ, 89th), Enhancement#4
+// (X618LRt7hPqzbVJj, 84th), Enhancement#3 (hjHXmdnJFwTPpMtK, 81st), Enhancement#11
+// and Enhancement#7 (~62nd); the weaker Enhancement#10 (7pFPAqzc2NHLXjwZ, 4.9th),
+// Enhancement#8 (LCFp3wbHvQqNP4my, 19.8th), Enhancement#1 (Ndh2H6Qw4Pp1qaMk, 21.3rd),
+// Enhancement#14 (atJRCq3YM8P4KGpD, 28.5th), Enhancement#9 (8kVQMJ4rmpnyRjBH, 31.2nd),
+// Enhancement#16 and Enhancement#15 (45–49th), the static's Elemental#1 on four pulls of
+// gVDPhzp61Zm29HMw; Enhancement#19, Enhancement#12, Enhancement#13 unranked here. Percentiles
 // from WCL's rankings. Spell ids are from those logs' masterData.
 //
 // Talents (from casts and buffs): every player is the same build:
@@ -30,30 +30,30 @@
 // hits, never a press).
 //
 // ── Ascendance drift (tracked-cooldowns.ts; ascendanceValue) ───────────
-// 120s: the shortest interval on every player is 120.0–125.9s (Glizzylizzy
-// 120.00, Fjedn 119.99). Its 15s window does 6.3–10.1M, 2.6–4.0× the
+// 120s: the shortest interval on every player is 120.0–125.9s (Enhancement#3
+// 120.00, Enhancement#2 119.99). Its 15s window does 6.3–10.1M, 2.6–4.0× the
 // player's rate outside Ascendance and Doom Winds, so a use is worth the
 // damage in an average window less that rate over the same time:
 // 3.5–7.5M (median ~5.5M). The top Vashnik players hold it for the Imbibes
-// (Jshaman 0:25, 3:13, 6:01: 168s apart; Lollytotem the same): burstHold.
-// Kurugh (Entombed Sentinels 100th) held one 60s but lost no use before
-// the kill. Measured: every top and mid player none; Macroos 5.96M (2:13,
-// 4:49: 28s held, room for a fourth before the 7:00 kill), Toranha 4.27M
+// (Enhancement#5 0:25, 3:13, 6:01: 168s apart; Enhancement#7 the same): burstHold.
+// Enhancement#6 (Entombed Sentinels 100th) held one 60s but lost no use before
+// the kill. Measured: every top and mid player none; Enhancement#8 5.96M (2:13,
+// 4:49: 28s held, room for a fourth before the 7:00 kill), Enhancement#15 4.27M
 // (31s held).
 //
 // ── Voltaic Blaze drift (tracked-cooldowns.ts; voltaicBlazeValue) ──────
 // A fixed 10s: the shortest interval is 9.98–10.13s on 22 of 23
 // player-pulls; the top players' median 10.9–11.9s, the weaker up to 14.3s
-// (Niky). It replaces Flame Shock and spreads it, so a late one doesn't
+// (Enhancement#10). It replaces Flame Shock and spreads it, so a late one doesn't
 // drop the DoT (Flame Shock uptime stays ~100%: below); what a lost use
 // costs is its own hit (69–120k) less a Stormstrike's (36–50k with the
 // off-hand), the press that fills the GCD instead. Its 3 Maelstrom Weapon
 // stacks aren't counted (a Stormstrike gives stacks too). Held time sits
 // mostly outside Ascendance and Doom Winds. The top Vashnik players hold
-// it for the Imbibe's Venoms (Jshaman 0:01 → 0:23, Imbibe at 0:24):
-// burstHold. Measured (lost a pull): top Kurugh 42k, Fjedn 55k, Zaappers
-// 55k, Jshaman 147k; weak Niky 774k (13 uses: 26 presses in 7:14),
-// Greythunder 259k, Morkkâ 159k, Anfall 151k, Tolu 141k; Zóhrg 315k.
+// it for the Imbibe's Venoms (Enhancement#5 0:01 → 0:23, Imbibe at 0:24):
+// burstHold. Measured (lost a pull): top Enhancement#6 42k, Enhancement#2 55k, Enhancement#17
+// 55k, Enhancement#5 147k; weak Enhancement#10 774k (13 uses: 26 presses in 7:14),
+// Enhancement#4 259k, Enhancement#9 159k, Enhancement#1 151k, Enhancement#14 141k; Enhancement#19 315k.
 //
 // ── Maelstrom Weapon capped (maelstromCapped) ──────────────────────────
 // Maelstrom Weapon (344179) stacks to 10; the log keeps each stack count,
@@ -73,10 +73,10 @@
 // and isn't counted. Stacks wasted with no press at 10 (Doom Winds and
 // Ascendance pulses, refunds right after a spend) are left alone: top
 // players waste 9–18% of what they gain either way.
-// Measured (lost a pull): top Zaappers 118k, Kurugh 173k, Jshaman 265k,
-// Fjedn 291k; weaker Niky 1.01M (Stormstrike at 10 from 0:20), Anfall
-// 824k, Tolu 770k, Morkkâ 424k, Toranha 340k, Macroos 159k; mid Zóhrg
-// 1.74M (54 presses), Lollytotem 549k, Vanilla 413k. WoWAnalyzer grades
+// Measured (lost a pull): top Enhancement#17 118k, Enhancement#6 173k, Enhancement#5 265k,
+// Enhancement#2 291k; weaker Enhancement#10 1.01M (Stormstrike at 10 from 0:20), Enhancement#1
+// 824k, Enhancement#14 770k, Enhancement#9 424k, Enhancement#15 340k, Enhancement#8 159k; mid Enhancement#19
+// 1.74M (54 presses), Enhancement#7 549k, Enhancement#16 413k. WoWAnalyzer grades
 // waste as a share of what was gained (a dead getter); the share doesn't
 // separate the players (top 9–18%, weak 13–24%).
 //
@@ -90,12 +90,12 @@
 // Windstrike press (its hits and its Thorim's spender's, 1.2s) less the
 // player's average GCD the gap check already priced. The gap check sees
 // 0–0.4s of such idle a pull on the top players, up to 2.3s on the weak.
-// Measured: top 0–25k (Fjedn); Niky 404k (2:24, 5:11), Cocroach 127k
-// (Nek'zali), Vanilla 92k, Anfall 62k, Toranha 37k.
+// Measured: top 0–25k (Enhancement#2); Enhancement#10 404k (2:24, 5:11), Elemental#1 127k
+// (Nek'zali), Enhancement#16 92k, Enhancement#1 62k, Enhancement#15 37k.
 //
 // ── Flame Shock uptime (flameShockUptime) ──────────────────────────────
 // The shared DoT check on Flame Shock (188389), applied by Voltaic Blaze.
-// Top players none; Niky 51k (18s off at 5:26), Thaw 22k. Kept: cheap and
+// Top players none; Enhancement#10 51k (18s off at 5:26), Enhancement#12 22k. Kept: cheap and
 // it would show a player who stops pressing Voltaic Blaze.
 
 import type { PlayerEvent, PlayerInfo } from "@/types/PlayerInfo";

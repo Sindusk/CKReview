@@ -419,8 +419,8 @@ const darkArtsOverwrite: JobCheck = (ctx) => {
 // In forced time not counted (MP fills in downtime), nor before the first
 // spend (the pull starts full), nor a stretch under one tick (200). 3000
 // MP is one Edge of Shadow (her average); one finding per stretch at the
-// cap. Also the MP lane (gauges.ts). 2T1HzdPKgbhM43am fight 10 (Toast
-// Takelci): ~1900 MP here (12:16-12:20, Comeuppance and Torcleaver into a
+// cap. Also the MP lane (gauges.ts). 2T1HzdPKgbhM43am fight 10 (DRK):
+// ~1900 MP here (12:16-12:20, Comeuppance and Torcleaver into a
 // full gauge), xivanalysis "one Edge of Shadow" (3000+): its extra is
 // the 7:12 Comeuppance, whose MP the log shows arriving after the 7:12.5
 // Blackest Night spent 3000.

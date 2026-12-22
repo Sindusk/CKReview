@@ -7,16 +7,16 @@
 // every rule valued as damage lost. WoWAnalyzer's Marksmanship is `stale`
 // (11.0.5, partly maintained), so each rule was tested against the log
 // before its source. Measured 2026-10-17 on the 61 Marksmanship
-// player-pulls on disk, all Mythic: the 100th-percentile Qenjua and
-// Storcken beside him (6qVxPcBdCgXrkG8a fights 144 and 151, Entombed
-// Sentinels and Vashnik, fetched for this pass); the 99.9th Traviexx
-// (LckJC7GMhQvD6rdw), 99.8th Leevilh (baRCnPv62YQ1dJZN), 99.7th Taewoos
-// (aZ6NnwL8g9PdpGJ1) and 99.2th Tdyipce (GndQ9VFWtLzNjKpk); Firaa and
-// Pisslizard (ACmXHMFtaPLR9k8w), Skipcawk (Kag91qVZ2YJ7MQAb), Spicyh and
-// Emoseh (mNkHXhaD6Y2tqQTg) and the other mid-table kills; the weaker
-// Teinaras (8AFnLQKdrcgawzDC, 110k/s), Marshmallon, Kebah
-// (v8bmgMAdcnBCj9Ya), Warwonka (hjHXmdnJFwTPpMtK), Válï and Shadhunt
-// (LCFp3wbHvQqNP4my); and the static's Shadowmeld (16 pulls on seven
+// player-pulls on disk, all Mythic: the 100th-percentile MM#19 and
+// MM#24 beside him (6qVxPcBdCgXrkG8a fights 144 and 151, Entombed
+// Sentinels and Vashnik, fetched for this pass); the 99.9th MM#28
+// (LckJC7GMhQvD6rdw), 99.8th MM#14 (baRCnPv62YQ1dJZN), 99.7th MM#25
+// (aZ6NnwL8g9PdpGJ1) and 99.2th MM#26 (GndQ9VFWtLzNjKpk); MM#8 and
+// MM#18 (ACmXHMFtaPLR9k8w), MM#22 (Kag91qVZ2YJ7MQAb), MM#23 and
+// MM#6 (mNkHXhaD6Y2tqQTg) and the other mid-table kills; the weaker
+// MM#27 (8AFnLQKdrcgawzDC, 110k/s), MM#15, MM#13
+// (v8bmgMAdcnBCj9Ya), MM#31 (hjHXmdnJFwTPpMtK), MM#30 and MM#20
+// (LCFp3wbHvQqNP4my); and the static's MM#21 (16 pulls on seven
 // bosses in gVDPhzp61Zm29HMw, and the case study qpZx3mWaG7gcDdYB). Spell
 // ids are from those logs' masterData.
 //
@@ -26,10 +26,10 @@
 // Volley, Explosive Shot and Bulletstorm. Nobody plays Dark Ranger: no
 // Black Arrow or Wailing Arrow in any log. Kill Shot is a talent 33 of
 // the 61 take: one talent-tree entry (135713) is on all 33 who press it
-// and on 8 of the 28 who don't, and the 100th-percentile Qenjua and the
-// 99.9th Traviexx skip it. Two builds treat Precise Shots differently:
-// most spend it with Arcane Shot, Multi-Shot or Kill Shot; Firaa,
-// Pisslizard, Chazh and Shadowmeld on the case study have Rapid Fire take
+// and on 8 of the 28 who don't, and the 100th-percentile MM#19 and the
+// 99.9th MM#28 skip it. Two builds treat Precise Shots differently:
+// most spend it with Arcane Shot, Multi-Shot or Kill Shot; MM#8,
+// MM#18, MM#5 and MM#21 on the case study have Rapid Fire take
 // it at the press and turn its own at the channel's end into a Stargazer
 // stack.
 //
@@ -39,7 +39,7 @@
 // (257044) and goes at the next Arcane Shot (185358), Multi-Shot (257620)
 // or Kill Shot (53351). An Arcane Shot with it does ×1.6 one without
 // (non-crit unmitigated medians on the ~20 player-pulls with an unbuffed
-// non-crit hit: 1.39–1.81, e.g. Ardisus 39k vs 26k, Válï 41k vs 24k; crit rates the
+// non-crit hit: 1.39–1.81, e.g. MM#2 39k vs 26k, MM#30 41k vs 24k; crit rates the
 // same), so a Precise Shots that's never spent loses (1 − 1/1.6) of an
 // Arcane Shot with it: 31–56k (the player's own ratio when they have
 // PS_MIN_HITS unbuffed non-crit hits, which nobody on the samples did).
@@ -47,20 +47,20 @@
 // "refreshed"; the old one is gone), or when it runs out.
 // Timeline: the GCD an Arcane Shot first takes pushes the Aimed Shot one
 // GCD later. Focus doesn't stop it: the overwriting Aimed Shots are
-// pressed at 85–125 Focus (Kebah's at 104–125), and no player on the samples ever pressed
+// pressed at 85–125 Focus (MM#13's at 104–125), and no player on the samples ever pressed
 // a paid Aimed Shot under its 35 or a Steady Shot under 40. Not counted:
 // - an overwrite inside Trueshot, where Aimed Shot recharges fast and the
-//   top players overwrite too (Qenjua 7 of his 8, Skipcawk 6 of 9);
+//   top players overwrite too (MM#19 7 of his 8, MM#22 6 of 9);
 // - Rapid Fire over one: holding a ~20s cooldown a GCD costs about what
-//   the bonus is worth, and top and weak players do it alike (Tdyipce 7,
-//   Aaragondelta 10; Traviexx 1, Kebah 1);
+//   the bonus is worth, and top and weak players do it alike (MM#26 7,
+//   MM#1 10; MM#28 1, MM#13 1);
 // - an Aimed Shot cast under an Arcane Shot's Focus, and forced time.
-// Measured (lost a pull): top Traviexx, Heppishunt, Qenjua (Vashnik) none;
-// Qenjua (Entombed Sentinels) 56k (1:02), Taewoos 43k (3:42), Leevilh 87k,
-// Tdyipce 90k, Skipcawk 95k, Firaa 42k, Spicyh 44k. Weaker: Kebah 720k
+// Measured (lost a pull): top MM#28, MM#9, MM#19 (Vashnik) none;
+// MM#19 (Entombed Sentinels) 56k (1:02), MM#25 43k (3:42), MM#14 87k,
+// MM#26 90k, MM#22 95k, MM#8 42k, MM#23 44k. Weaker: MM#13 720k
 // (23: 0:28, 0:38, 1:11 ..., Aimed Shot after Aimed Shot at 125 Focus with
-// Precise Shots held 2–8s), Warwonka 746k (20), Válï 738k (18), Mírsad
-// 489k, Bechhunt 431k, Jeffshoot 378k, Ikkuzah 371k; Shadowmeld 0–230k on
+// Precise Shots held 2–8s), MM#31 746k (20), MM#30 738k (18), MM#16
+// 489k, MM#3 431k, MM#12 378k, MM#10 371k; MM#21 0–230k on
 // his 16 pulls and 197k on the case study (0:24, 2:01, 3:09, 5:20, 6:25).
 // WoWAnalyzer grades used ÷ (used + overwritten) only; its Aimed Shot
 // timeline flag is the same event.
@@ -73,9 +73,9 @@
 // player's hits ×1.06–1.23 (non-crit medians inside vs outside, per
 // ability, capped ×1.3: potions and lust line up with it too). A use is
 // worth the player's Chakram damage per Trueshot plus that bonus on what
-// they hit inside: 0.89M (Válï) to 2.87M (Qenjua) a use. Valued, the
+// they hit inside: 0.89M (MM#30) to 2.87M (MM#19) a use. Valued, the
 // drift still fires on none of the 61: everyone presses it within a use
-// of on time (intervals 120–171s; Shadowmeld's 193s on The Coiled Altar
+// of on time (intervals 120–171s; MM#21's 193s on The Coiled Altar
 // had no room for another use either way).
 //
 // ── Measured and not built ─────────────────────────────────────────────
@@ -84,16 +84,16 @@
 //   20%: no cast found its target higher). A trial check (ready, an enemy the player's aimed
 //   shots hit under 20%, bosses only, past 1.5s a cycle, priced at Kill
 //   Shot less a Steady Shot) read the top players as high as the weak:
-//   Firaa 1.03M (Breath of Ula'tek under 20% from 4:09, Kill Shot at
-//   4:27), Tdyipce 848k, Pisslizard 697k, Taewoos 129k, Leevilh 66k
-//   against Kebah 163k, Válï 139k, Mírsad 259k, Uldza 301k, Shadowmeld
-//   2k–964k. On adds it was worse (Firaa 2.93M): top players leave
+//   MM#8 1.03M (Breath of Ula'tek under 20% from 4:09, Kill Shot at
+//   4:27), MM#26 848k, MM#18 697k, MM#25 129k, MM#14 66k
+//   against MM#13 163k, MM#30 139k, MM#16 259k, MM#29 301k, MM#21
+//   2k–964k. On adds it was worse (MM#8 2.93M): top players leave
 //   Entombed Sentinels' Venom Coagulations and Vashnik's Venoms in the
 //   execute range to the raid. Kill Shot also takes Precise Shots from an
 //   Arcane Shot, so a press isn't free. Not built.
 // - Focus at the cap: removed for Marksmanship (ranged.ts has why).
-// - Arcane Shot / Multi-Shot without Precise Shots: 0–12 a pull (Ardisus
-//   12, Válï 9; top players 0–3). Unbuffed it does 39–65k against a Steady
+// - Arcane Shot / Multi-Shot without Precise Shots: 0–12 a pull (MM#2
+//   12, MM#30 9; top players 0–3). Unbuffed it does 39–65k against a Steady
 //   Shot's 37–42k, and the Focus it spends costs nothing (above): about
 //   nothing lost.
 

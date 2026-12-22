@@ -67,7 +67,7 @@ export default function AddVodDialog({ open, onCancel, onAdd }: AddVodDialogProp
           className="ck-input"
           value={player}
           onChange={e => { setPlayer(e.target.value); setError(null); }}
-          placeholder="e.g. Koro"
+          placeholder="e.g. Alex"
         />
       </Field>
 

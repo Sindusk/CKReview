@@ -187,7 +187,7 @@ measured for it.
 - **Check the spell survey for the spec's hero-talent presses and
   channels.** Havoc's Reaver's Glaive and Affliction's Drain Soul weren't
   in it, so every press read as an idle GCD and doubled the top players'
-  GCD delays (Fluffalicous: 57% → 74% GCD uptime). If the top players' delays look
+  GCD delays (Affliction#1: 57% → 74% GCD uptime). If the top players' delays look
   high, list the casts that precede the "idle" gaps.
 - **Fit a cooldown to the log before trusting a modelled cut.** Havoc's
   Eye Beam sat at exactly 20.0s whatever the spender count, so the
@@ -258,7 +258,7 @@ measured for it.
 - **A fight's hold window excuses one recharge at most** (2026-10-17):
   read `cooldownHoldWindows` through `holdWindowsFor(windows, recharge)`
   (timeline.ts), never raw. Raw, Ula'tek's ~2 min P2 window excused a 15s
-  Implosion held 50s (Fwîî 4.08M → 0.93M; 2.22M capped).
+  Implosion held 50s (Demonology#7 4.08M → 0.93M; 2.22M capped).
 - **The survey sweep covers every spec on disk** (step 16a, 2026-10-17;
   game.ts `SWEEP_PRESSES`): `node sampledata/wow/_scratch/survey-sweep.js`
   lists, per spec, casts that aren't GCD presses yet sit 0.7s+ from the
@@ -278,7 +278,7 @@ measured for it.
   (filler order, Celestial Conduit targets) and the Unity Within half of
   the Heart of the Jade Serpent window grade, evidence in
   [monk-windwalker.md](monk-windwalker.md). Also an unvalued lead outside
-  any WoWAnalyzer rule: Blkphnx casts 4.9 paid Blackout Kicks a minute
+  any WoWAnalyzer rule: Windwalker#1 casts 4.9 paid Blackout Kicks a minute
   against the top players' 1.0–3.0.
 - Havoc (2026-10-17): `BladeDance/low-target` and the two Inertia window
   rows kept `wrong` (every sample player takes First Blood; nobody takes
@@ -294,7 +294,7 @@ measured for it.
   so the charge-count rules can't be checked; fetching resource events
   would settle them.
 - Demonology (2026-10-17): Implosion held reads 2.24M on the 99.9th
-  Lydd on Vashnik (VbAHWZDdPwJBajmx: 14 presses in 6:35, against 18 and 22
+  Demonology#12 on Vashnik (VbAHWZDdPwJBajmx: 14 presses in 6:35, against 18 and 22
   for two other top Vashnik players; WoWAnalyzer flags him too). Does
   Vashnik need an exception? No Vashnik-specific reason was found.
   Evidence in [warlock-demonology.md](warlock-demonology.md).
@@ -316,13 +316,13 @@ measured for it.
   Rejuvenation be judged by its own healing? (Preservation's Echo, the
   same kind of false loss, was excluded: its value is the copied heal.)
 - Mistweaver (2026-10-17): Touch of Death left unbuilt (worth 287–450k a
-  press; 3 of 5 top players press it, Abuki 1 of 7 kills). Should a
+  press; 3 of 5 top players press it, Mistweaver#1 1 of 7 kills). Should a
   healer be judged on a damage execute? Evidence in
   [monk-mistweaver.md](monk-mistweaver.md).
 - Beast Mastery (2026-10-17): `low-focus-early-cast` kept `wrong`.
-  Worth a look: Bestial Wrath held fires on the 100th-percentile 爹丶爹
+  Worth a look: Bestial Wrath held fires on the 100th-percentile BM#17
   (RbhPKYWd6t1nAC3f, 229k, 2.4s at 3:44) about as much as on weaker
-  players (Koralie 154k); each hold is 2–4s. Kept as a small real loss.
+  players (BM#4 154k); each hold is 2–4s. Kept as a small real loss.
   The phase-2 `wrong` Beast Cleave row was overturned (Beast Cleave now
   comes only from Wild Thrash, so a hit-less window is a wasted press).
 - Balance (2026-10-17): proposed `wrong` Starfire target count; kept
@@ -335,14 +335,14 @@ measured for it.
 - Retribution (2026-10-17): Ula'tek's P2 hold window. The user doesn't
   know the raid's plan there (2026-10-17), so it stays as built: the
   window starts at P2, and the per-cooldown cap (13a) excuses at most one
-  recharge before the Heart. Evidence for that: Jgwentworth used Avenging
+  recharge before the Heart. Evidence for that: Retribution#4 used Avenging
   Wrath on the P2 adds at 3:40 and had it back for the Heart at 4:46, so
-  Polpo's 90s hold of a 60s cooldown did lose a use. Revisit if the
+  Retribution#7's 90s hold of a 60s cooldown did lose a use. Revisit if the
   raid's plan says to save cooldowns through the adds. Art of War moved
   to `unverifiable` (no duration separates its expiries).
 - Frost DK (2026-10-17): **an existing app check removed, for the user
   to approve or reject:** the shared Runic Power cap check for Frost. It
-  read 1.6–2.5M on top players (Vildk 2.01M) by pricing casts that
+  read 1.6–2.5M on top players (FrostDK#8 2.01M) by pricing casts that
   generate no Runic Power; rebuilt, overflow is 10–27% of generation on
   every player, top included. Proposed `wrong`: Runic Power waste; kept
   `wrong`: Breath duration, Empower Rune Weapon efficiency. A lead: Breath
@@ -350,8 +350,8 @@ measured for it.
   [deathknight-frost.md](deathknight-frost.md).
 - Vengeance (2026-10-17): proposed `wrong`: Fury at the cap, Spirit Bomb
   fragments consumed, Felblade efficiency. Worth a look: Sigil of Flame
-  drift fires more on top tanks (Supadh atJRCq3YM8P4KGpD 560k, held 3:42
-  → 6:09; Elruth 407k) than on the static's tank (64–101k on 4 of 16
+  drift fires more on top tanks (Vengeance#6 atJRCq3YM8P4KGpD 560k, held 3:42
+  → 6:09; Vengeance#3 407k) than on the static's tank (64–101k on 4 of 16
   pulls), like Bestial Wrath held; kept as whole lost uses. A lead in a
   `no-damage` row: Metamorphosis is a 1.8–3.2× damage window (Untethered
   Rage), but a trial window check read the top players as weak, so it
@@ -364,7 +364,7 @@ measured for it.
   filler rather than the average press, for every spec? Kept `wrong`:
   Mangle, Thrash, Swipe, Berserk per-use. Evidence in
   [druid-guardian.md](druid-guardian.md).
-- Assassination (2026-10-17): Kingsbane drift reads 777k on Ireath
+- Assassination (2026-10-17): Kingsbane drift reads 777k on Assassination#7
   (z8rQ23NBy4LwM6PZ, 99.8th): he opened his burst at 0:19–0:22 while the
   raid started at 0:01, so a sixth Kingsbane missed the 5:35 kill. Should
   a deliberately delayed opener count? Kept as a real lost use. Proposed
@@ -380,7 +380,7 @@ measured for it.
   Kill Shot can't be flagged (the app has no talent names). Evidence in
   [hunter-marksmanship.md](hunter-marksmanship.md).
 - Feral (2026-10-17): proposed `wrong`: Rip refreshed early (top players
-  clip as much; Vydal 1.25M, unexplained) and Tiger's Fury Energy waste
+  clip as much; Feral#10 1.25M, unexplained) and Tiger's Fury Energy waste
   (Tiger's Fury no longer grants Energy); kept `wrong`: Chomp, Sudden
   Ambush on Rake. Worth a look: the Berserk window and Energy capped fire
   on top players about as much as on weaker ones (top 0.04–0.82M), kept
@@ -393,8 +393,8 @@ measured for it.
   pull), no recharge model fits. Evidence in
   [evoker-augmentation.md](evoker-augmentation.md).
 - Devastation (2026-10-17): proposed `wrong`: Essence at the cap. Worth a
-  look: Disintegrate ticks clipped fires on top players (Tëemo 960k,
-  fcj1YgaCJBT2kXFm) close to weaker ones (Qiyue 1.42M); the clip margins
+  look: Disintegrate ticks clipped fires on top players (Devastation#16 960k,
+  fcj1YgaCJBT2kXFm) close to weaker ones (Devastation#14 1.42M); the clip margins
   spread the same for both (54% vs 49% under 150ms), only the count
   differs (median 6 vs 14 a pull), so it's kept as a real, common loss.
   Kept `wrong`: per-empower count, Mass Disintegrate ticks, channel
@@ -410,7 +410,7 @@ measured for it.
   presses (weak 3.6–4.0 a minute, top 4.7–7.8), no cooldown model fits.
   Evidence in [priest-shadow.md](priest-shadow.md).
 - Subtlety (2026-10-17): worth a look: "big finisher without Ancient
-  Arts" reads 2.58M on Zikli (MLy7nw8kaW1D394Y, 98.4th: Secret Technique
+  Arts" reads 2.58M on Subtlety#17 (MLy7nw8kaW1D394Y, 98.4th: Secret Technique
   pressed the instant he dances; one builder first would still land it in
   the dance), other top players 0–0.87M, weak 0.27–4.37M. Proposed
   `wrong`: Secret Technique cast efficiency, dance-entry Energy, early
@@ -422,7 +422,7 @@ measured for it.
   Tempest below 10 stacks, Chain Lightning on one target, Flame Shock
   early refresh. Two floors on top players kept (weak players read 2–5×
   higher): Maelstrom Weapon capped 118–291k, Voltaic Blaze drift up to
-  147k (Jshaman amZr6A4Pn8fWqcN9). Evidence in
+  147k (Enhancement#5 amZr6A4Pn8fWqcN9). Evidence in
   [shaman-enhancement.md](shaman-enhancement.md).
 - Destruction (2026-10-17): proposed `wrong`: Shadowburn efficiency and
   Shadowburn kill reset (Shadowburn has no cooldown in these logs). Kept
@@ -482,7 +482,7 @@ measured for it.
     Holy Power heal near the paladin's own Shield of the Righteous. It
     had read 0.25–2.27M on the top three.
   - Should a healer's Power Infusion be judged at all? (Its loss is
-    another player's damage; Busiekk Yz4PLrZ2CcAdMVxG 1.58M.)
+    another player's damage; Discipline#1 Yz4PLrZ2CcAdMVxG 1.58M.)
   Proposed `no-damage`: Holy Paladin's Holy Power waste, Holy Shock
   efficiency, Imbued Infusions, Avenging Wrath / Divine Toll drift;
   Discipline's Ultimate Penitence; Holy Priest's Shadow Word: Pain.
@@ -501,7 +501,7 @@ measured for it.
 - Protection Paladin (2026-10-17): proposed `wrong`: Holy Power waste,
   the Hammer of Wrath window; proposed `no-damage`: cast-hit ratio. Two
   small judgement calls: Sentinel's window bonus capped at 20% (the
-  median melee bonus), and Thatapaddlin's kill-based lost Sentinel use
+  median melee bonus), and ProtPal#15's kill-based lost Sentinel use
   (16s held, one more use would have landed before the 6:36 kill; 597k).
   Evidence in [paladin-protection.md](paladin-protection.md).
 

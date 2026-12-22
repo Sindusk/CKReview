@@ -177,9 +177,9 @@
 // VOD review 2026-10-12 round 2 (user): report A pulls 1, 7, 15, 29, 41;
 // rulings in expectations/rulings.json. It set Bow Shock's pointing helper,
 // the behind bait in tethers 3/4, mitigation deaths in a clean Fall of Faith
-// and the Fated Burn Mark holder who died (A13: Laura, not Yoro).
+// and the Fated Burn Mark holder who died (A13: RDM, not AST).
 // - Lightning Fall of Faith: each helper's cone points from the carrier
-//   through them. A7 +1:47: Jamie 1.2y from the carrier, 43 degrees off the
+//   through them. A7 +1:47: SGE 1.2y from the carrier, 43 degrees off the
 //   line to the other group, whose four took Bow Shock. In every other
 //   3+-extras lightning resolution (A, B, C) no own-group helper was within
 //   60 degrees; clean ones go down to 44 (so the angle alone isn't an error).
@@ -191,8 +191,8 @@
 // 55, 58, 59, 60. It set the Sinsmite outer/inner bands, Burn Mark on a
 // non-tank naming only them, the four-player other-side group read, and
 // no mitigation-death flags.
-// - Sinsmite: each bearing holds an outer and an inner spread (A: Yoro/
-//   Galileo, Apollo/Sayacissa, Sin/Laura, Sarelie/Jamie). Clean outer
+// - Sinsmite: each bearing holds an outer and an inner spread (A: AST/
+//   SAM, RDM#2/DRK, SGE#2/RDM, one player/SGE). Clean outer
 //   11.5y+ from the center (B, C 12.1+), inner 10.6y- (B, C 8.7-).
 // VOD review 2026-10-12 round 4 (user): report T wdH8Az193bYxJTRf (group
 // A's static on 2025-01-11, 34 pulls, cited as T12 +0:50), pulls 12, 14,
@@ -786,7 +786,7 @@ function detectPersonalOverlaps(players: PlayerInfo[], life: Life, end: number):
       }
       // Two Sinsmite players on one bearing: each bearing holds an outer and
       // an inner spread. The one outside their band moved (user, 2026-10-12,
-      // A44 +0:17: Sarelie, outer at 10.6y; A1 +0:17 both in band, both
+      // A44 +0:17: one player, outer at 10.6y; A1 +0:17 both in band, both
       // named). Clean outer 11.5y+ (A; B/C 12.1+), inner 10.6y- (B/C 8.7-).
       if (fam.ids.includes(SINSMITE_SPREAD) && everyone && doubled.length === 2) {
         const [a, b] = doubled.map(([p, es]) => ({ p, e: es[0], r: radiusOf(es[0]) }));
@@ -965,7 +965,7 @@ function detectPowderMark(players: PlayerInfo[], life: Life, casts: EnemyEvent[]
     if (nonTanks.length && other && allAlive(players, life, expiry.timestamp - 500)) {
       const killed = nonTanks.filter((p) => hits.some((h) => h.p === p && life.diedFrom(p, h.e.timestamp)));
       // The non-tank came closer than the other tank: theirs alone (user,
-      // 2026-10-12, A58 +0:41: Sarelie should have been further from the
+      // 2026-10-12, A58 +0:41: one player should have been further from the
       // holder; the other tank, ~13y away, was fine; clean 12-17y).
       for (const p of nonTanks) {
         errors.push(playerError(p, {
@@ -1003,7 +1003,7 @@ function detectFatedBurnMark(players: PlayerInfo[], life: Life, deaths: DeathEve
   for (const res of clusterByGap(hitsOf(players, life, FATED_EXPLOSION, end), (h) => h.e.timestamp, 1000)) {
     const t = res[0].e.timestamp;
     // Both holders' marks end at the stacks; the one that exploded is the
-    // holder who died (A13 +1:20: Laura's ended at her death, Yoro survived).
+    // holder who died (A13 +1:20: RDM's ended at her death, AST survived).
     const holders = players.filter((p) => p.debuffs.some((e) => e.abilityId === FATED_BURN_MARK && e.debuffStatus === "removed" && e.timestamp <= t + 200 && e.timestamp >= t - 1500));
     const holder = holders.find((p) => deaths.some((x) => x.player === p.name && x.timestamp - DEATH_EVENT_LAG_MS <= t && t - (x.timestamp - DEATH_EVENT_LAG_MS) <= 2500)) ?? holders[0];
     const hit = uniq(res.map((h) => h.p)).filter((p) => p !== holder);
@@ -1124,8 +1124,8 @@ function detectFallOfFaith(players: PlayerInfo[], life: Life, end: number): Pull
     const partner = [res[k - 2], res[k + 2]].find((x) => x && clean(x)) ??
       [res[k - 2], res[k + 2]].find((x) => x && byPlayer(x).size === 4 && !!own && byPlayer(x).has(own));
     // Any resolution of the other side; failing a clean one, one that hit
-    // exactly four players (user, 2026-10-12: A60 +1:47 Laura, read from a
-    // clean tether 4; A43 +1:47 Sayacissa, from tether 4's four, doubled).
+    // exactly four players (user, 2026-10-12: A60 +1:47 RDM, read from a
+    // clean tether 4; A43 +1:47 DRK, from tether 4's four, doubled).
     // The four must share nobody with this resolution: a late tether after
     // deaths can sweep up both sides (A40 tether 4).
     const otherSide = [res[k - 1], res[k + 1], res[k - 3], res[k + 3]];
@@ -1152,7 +1152,7 @@ function detectFallOfFaith(players: PlayerInfo[], life: Life, end: number): Pull
     // were in their spot; the others weren't (user, 2026-10-12, A46 +1:47:
     // the H1, tether 3's carrier, correct).
     // In tethers 3 and 4 it is the previous carrier of this side (user, A29
-    // +1:55: Apollo, tether 2's carrier, correctly behind; Laura moved behind
+    // +1:55: RDM, tether 2's carrier, correctly behind; RDM#2 moved behind
     // instead of to the side).
     const sideCarrier = preyOrder[k + 2] ?? preyOrder[k - 2];
     const doubledHere = [...per].filter(([, es]) => es.length > 1).map(([p]) => p);
@@ -1281,7 +1281,7 @@ function congaWrongSide(players: PlayerInfo[], life: Life, res: Hit[][], preyOrd
  * The lightning helper whose Bow Shock cone (120 degrees, from the carrier
  * through the helper) points at the other group: within BOW_HALF_CONE of
  * the direction from the carrier to the hit players of the other group.
- * A7 +1:47 (user: Jamie): 43 degrees; every other 3+-extras lightning
+ * A7 +1:47 (user: SGE): 43 degrees; every other 3+-extras lightning
  * resolution in A, B and C had no own-group helper within 60.
  */
 function boltPointer(c: PlayerEvent, per: Map<PlayerInfo, PlayerEvent[]>, group: Set<PlayerInfo>, extras: PlayerInfo[]) {

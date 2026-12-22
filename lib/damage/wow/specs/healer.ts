@@ -41,11 +41,11 @@
 // VWMbYPRyxCAmhZFj's masterData) isn't judged either: its own small heal
 // isn't its value, the copy of the next heal is, and that logs under the
 // copied spell's name. Judged by its own heal it read 0.8–2.0M a kill on
-// three top Preservations (Drizzy VWMbYPRyxCAmhZFj, Tsonge and
-// Pelinmerkkii baRCnPv62YQ1dJZN; WoWAnalyzer audit, 2026-10-17).
+// three top Preservations (Preservation#5 VWMbYPRyxCAmhZFj, Preservation#8 and
+// Preservation#6 baRCnPv62YQ1dJZN; WoWAnalyzer audit, 2026-10-17).
 //
 // Mistweaver's GCD (settled 2026-10-17, WoWAnalyzer audit phase 3, seven
-// Mistweavers on six reports and the static's Abuki on gVDPhzp61Zm29HMw):
+// Mistweavers on six reports and the static's Mistweaver#1 on gVDPhzp61Zm29HMw):
 // the survey's observed 740ms (spell-data.ts observedGcdMs) is Rushing Wind
 // Kick's and Soothing Mist's own short GCD (the next press p25 0.74–0.76s),
 // not the base: after a Renewing Mist or Vivify it's 0.84–0.97s, the
@@ -53,17 +53,17 @@
 // short-GCD threshold and dragged some bases to 0.77s (haste.ts
 // SHORT_GCD_IDS now lists both). The survey also missed Sheilun's Gift,
 // Detox, Revival and Mana Tea's channel (game.ts), which read as idle: GCD
-// uptime moved 48–82% → 65–89% (Karambicaak 6kHtGaQXCMWYxFpZ 48 → 83%,
-// Chiyune ZjVtM1vFcrp7w3WC 73 → 89%, Abuki's 16 pulls +0–9 points), and
-// gap + delay loss fell by up to 93% a pull (Karambicaak 3.73M → 0.28M;
-// Abuki Vashnik Pull 4 1.61M → 0.99M). Tiger Palm and Blackout Kick take
+// uptime moved 48–82% → 65–89% (Mistweaver#5 6kHtGaQXCMWYxFpZ 48 → 83%,
+// Mistweaver#2 ZjVtM1vFcrp7w3WC 73 → 89%, Mistweaver#1's 16 pulls +0–9 points), and
+// gap + delay loss fell by up to 93% a pull (Mistweaver#5 3.73M → 0.28M;
+// Mistweaver#1 Vashnik Pull 4 1.61M → 0.99M). Tiger Palm and Blackout Kick take
 // Windwalker's fixed 1.0s lock (the action table is per id, not per spec):
 // a Mistweaver's is ~0.87s, so idle after them is undercounted (lenient).
 //
 // Mistweaver's filler: Rushing Wind Kick (cast 467307) hits as 468179, so
 // by id it's never a damage GCD; the filler is Tiger Palm or Blackout Kick
 // (5–13k) when pressed, else none, and heal GCDs price at 0 on 14 of
-// Abuki's 16 pulls. That is about right: a Mistweaver's spare GCD is a
+// Mistweaver#1's 16 pulls. That is about right: a Mistweaver's spare GCD is a
 // Tiger Palm, since the kick is already pressed on cooldown. Matching hits
 // by name instead was measured and not adopted: it makes the kick the
 // filler (47–70k), and for other healers it picks cooldowns (Lava Burst
@@ -79,20 +79,20 @@
 //   player-pulls, so a heal GCD buys nothing. Top paladins don't even keep
 //   Judgment rolling (median interval 9–17s, against 5–8s for weaker
 //   ones). Priced at a Judgment, the check read 0.25–2.27M on the top three
-//   (Neuropala 1Rx3cDy2fF6jpPVk 2.26M against 1.86M of damage in all) and
-//   up to 2.0M on weaker ones (荼茶荼茶 wPmFHVKRQb31X97z), a third of some
+//   (HolyPal#4 1Rx3cDy2fF6jpPVk 2.26M against 1.86M of damage in all) and
+//   up to 2.0M on weaker ones (Player#28 wPmFHVKRQb31X97z), a third of some
 //   players' damage. The one damage alternative left: an overhealed Holy
 //   Power heal (Eternal Flame, Word of Glory, Light of Dawn) could have
 //   been a Shield of the Righteous (20–44k), counted only within
 //   SOTR_MELEE_MS of one of the paladin's own Shields (in melee then). Now
-//   0–133k a pull (Drpippen zdyhBj7pxWG6A8QZ 133k: 5 Shields' worth); the
+//   0–133k a pull (HolyPal#2 zdyhBj7pxWG6A8QZ 133k: 5 Shields' worth); the
 //   top three 0–20k.
 // - Discipline: Smite outside Entropic Rift, Void Blast inside it (93–98%
 //   of Void Blasts land in the Rift, up 62–72% of a pull; Smite 18–25k,
 //   Void Blast 40–53k). Power Word: Radiance and Flash Heal aren't judged:
 //   both are Atonement applicators. Radiance read 80–301k on every
 //   Discipline player (its 0%-effective casts are the pre-damage ramps at
-//   0:00–0:13); Flash Heal read most on the 100th-percentile Jennerpriest
+//   0:00–0:13); Flash Heal read most on the 100th-percentile Discipline#5
 //   (jPcLX7zyn8m42rGg, 601k: 12 of 24 under 20%, all 13 wasted ones free
 //   Surge of Light casts, with 855k of Atonement healing on their targets
 //   in the next 15s), 78–245k on the others. The fetch keeps too few
@@ -100,9 +100,9 @@
 // - Holy Priest: Smite only (Holy Nova at 204k, Holy Fire at 106k and
 //   Shadow Word: Pain had been picked as fillers). Even at Smite the check
 //   fired on the top players as much as on the weak, so it's off for the
-//   spec, pending the user's review: 4.24M on Jakbcastin
-//   (HfLB17FvWJbCA4yM, 100th) and 4.31M on Chai (1ZtTkMm4qfF9KBPw, 100th),
-//   about 9× their own damage (0.46–0.53M; Smite 0.5 a minute), Tobii
+//   spec, pending the user's review: 4.24M on HolyPriest#3
+//   (HfLB17FvWJbCA4yM, 100th) and 4.31M on HolyPriest#1 (1ZtTkMm4qfF9KBPw, 100th),
+//   about 9× their own damage (0.46–0.53M; Smite 0.5 a minute), HolyPriest#5
 //   (Z7gYXjnQzR6JkpD8) 1.31M; weaker players 0–3.6M. Benediction (pressed
 //   11–14 a minute by every Holy Priest) was the largest part, and Echo of
 //   Light, their top heal source, logs under its own name, so each heal's
@@ -123,7 +123,7 @@ const NOT_JUDGED = new Set([364343]);   // Echo: its value is the copied heal
 const NOT_JUDGED_FOR: Record<string, Set<number>> = {
   "Discipline Priest": new Set([194509, 2061]),
 };
-// Never a filler: Touch of Death (322109, a 90–180s execute). Abuki's one
+// Never a filler: Touch of Death (322109, a 90–180s execute). Mistweaver#1's one
 // press (282k) priced 40 Vivifies and 4 Enveloping Mists at 12.4M on
 // gVDPhzp61Zm29HMw Coiled Altar Pull 1; at his Blackout Kick (9k) it's
 // 0.38M (WoWAnalyzer audit, 2026-10-17).

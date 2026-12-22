@@ -22,11 +22,11 @@
   (`potion.ts` returns early for the Healer role). Preservation has 9
   survey players and no case study.
 - **Phase 3:** done 2026-10-17, a short healer pass; nothing built. Run on
-  Drizzy (VWMbYPRyxCAmhZFj), Ysaeryn (LckJC7GMhQvD6rdw), Drcornman
-  (GndQ9VFWtLzNjKpk), Acrojr (Kag91qVZ2YJ7MQAb), Althai and Treshpleyer
-  (xN9cWhzbvqTVfrG8), Tsonge and Pelinmerkkii (baRCnPv62YQ1dJZN) and
-  Cococaines (gVDPhzp61Zm29HMw Ula'tek). `checkGcdGaps` fires on every
-  one (GCD uptime 57–92%; Drizzy 84%, 30s unforced idle). Spell survey:
+  Preservation#5 (VWMbYPRyxCAmhZFj), Preservation#9 (LckJC7GMhQvD6rdw), Preservation#4
+  (GndQ9VFWtLzNjKpk), Preservation#1 (Kag91qVZ2YJ7MQAb), Preservation#2 and Preservation#7
+  (xN9cWhzbvqTVfrG8), Preservation#8 and Preservation#6 (baRCnPv62YQ1dJZN) and
+  Preservation#3 (gVDPhzp61Zm29HMw Ula'tek). `checkGcdGaps` fires on every
+  one (GCD uptime 57–92%; Preservation#5 84%, 30s unforced idle). Spell survey:
   the casts before the idle gaps are ordinary presses (Echo, Emerald
   Blossom, Temporal Anomaly, Fire Breath, Living Flame); Fire and Dream
   Breath take their charge time from the begin-cast, Disintegrate is a
@@ -36,8 +36,8 @@
   (below), and it doesn't run out. Not a WoWAnalyzer rule, but for the
   user: `healGcds` judges Echo by Echo's own direct heal, while its value
   is the copy of the next heal (logged under that spell's name: Reversion
-  367364, Dream Breath 376788 on Drizzy). It flags 7 of 37 Echoes on
-  Drizzy (816k), 14 of 52 on Tsonge (2.04M), 10 of 49 on Pelinmerkkii
+  367364, Dream Breath 376788 on Preservation#5). It flags 7 of 37 Echoes on
+  Preservation#5 (816k), 14 of 52 on Preservation#8 (2.04M), 10 of 49 on Preservation#6
   (1.26M).
 - **Core rules** (active time, cast efficiency, cancelled casts) are in
   [core.md](core.md); rows below cover only what Preservation sets or adds.
@@ -63,7 +63,7 @@
 | evoker-preservation/DreamFlight/overhealing | no-damage | — | Dream Flight | over 40% overheal on a cast | Raid damage decides it, not the player. The app's `healGcds` is the nearest check, but it grades heal GCDs, not this ability's casts, and values them as the damage filler. |
 | evoker-preservation/DreamFlight/average-group-hit | no-damage | — | Dream Flight | average under 70% | A getter nothing displays. |
 | evoker-preservation/EmeraldBlossom/per-cast | no-damage | — | Essence Burst, Fluttering Seedlings | a Blossom cast without an Essence Burst, or hitting under 5 targets | Healing. Fails a Blossom the raid damage may have needed. |
-| evoker-preservation/EssenceBurst/consumption | no-damage | — | Essence Burst, Twin Echoes, Energy Loop, Essence Attunement | a proc expiring unspent or refreshed | A wasted proc is a lost free heal. The one damage reading, a proc spent on Disintegrate, is graded Fail by this rule unless Energy Loop is taken, so the rule counts damage as the wrong spend. Pre-pull procs are not seeded. Phase 3, the one damage reading checked: of 538 Essence Burst removals on seven sample players, every one but one sat beside a spender (Emerald Blossom, Echo, Disintegrate); Althai's one unspent removal was 12.5s after the gain. No proc runs out, so no damage is lost. |
+| evoker-preservation/EssenceBurst/consumption | no-damage | — | Essence Burst, Twin Echoes, Energy Loop, Essence Attunement | a proc expiring unspent or refreshed | A wasted proc is a lost free heal. The one damage reading, a proc spent on Disintegrate, is graded Fail by this rule unless Energy Loop is taken, so the rule counts damage as the wrong spend. Pre-pull procs are not seeded. Phase 3, the one damage reading checked: of 538 Essence Burst removals on seven sample players, every one but one sat beside a spender (Emerald Blossom, Echo, Disintegrate); Preservation#2's one unspent removal was 12.5s after the gain. No proc runs out, so no damage is lost. |
 | evoker-preservation/EssenceBurst/expired-count | no-damage | — | Essence Burst | any expired proc, or fewer than 3 procs | Getters nothing displays; a short pull would trip the fewer-than-3 limit. |
 | evoker-preservation/Stasis/stored-spells | no-damage | — | Stasis | Stasis holding anything but Temporal Anomaly, Emerald Blossom, Merithra's Blessing or Dream Breath | Healing setup. Pre-pull Stasis is inferred from the buff, but its spells show as unknown and fail. |
 | evoker-preservation/InnerFlame/window | no-damage | — | Inner Flame | — | Always Good with an empty checklist; nothing is checked. |

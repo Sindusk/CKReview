@@ -2,7 +2,7 @@
 
 AAC Heavyweight, Vamp Fatale kill (fight 26, the app's Pull 1), report
 started 2026-01-10. Started 2026-10-13; one question from the user about
-the Dancer, Chauzey Solstice.
+the Dancer.
 
 ## Data on disk
 

@@ -13,10 +13,10 @@
 // as the 1253031 "Glimmering" debuff (applydebuff = pickup, removedebuff
 // = drop or death-strip):
 //
-//   wave 1 crystals: picked up ~+15-25   — Religiouspp / Neptune / Cococaines
-//   wave 2 crystals: picked up ~+84-91   — Sindusk / Cocoroach / Polpo
+//   wave 1 crystals: picked up ~+15-25   — Player#12 / RestoSham#8 / Preservation#3
+//   wave 2 crystals: picked up ~+84-91   — Sindusk / Player#2 / Retribution#7
 //   ~+177-189 (heading into the Total Eclipse intermission) two carriers
-//   hand off to the tanks:  Polpo → Legionshifts, Cocoroach → Veinglas
+//   hand off to the tanks:  Retribution#7 → Player#8, Player#2 → DeathKnight#9
 //
 // Assigned carriers hold their crystal continuously until the intermission
 // (~+190); after Total Eclipse the crystals get juggled deliberately
@@ -68,11 +68,11 @@ const CRYSTALS_PER_WAVE    = 3;
 // Each slot lists every player who's held it across different raid nights
 // (roster subs) — any ONE of them satisfies the slot; same pattern as
 // KNOWN_KICK_CHAINS in terminate-kicks.ts. Confirmed 2026-07-24
-// (NaKRwHtjFqJAyCPd, 32 pulls): set2's 2nd slot is Hervous on this capture
-// (Cocoroach absent from the roster entirely) — set1, set2's other two
+// (NaKRwHtjFqJAyCPd, 32 pulls): set2's 2nd slot is Arms#11 on this capture
+// (Player#2 absent from the roster entirely) — set1, set2's other two
 // slots, and both intermission swaps all matched exactly otherwise, so
-// this is a straight sub, not a strategy change. Hervous inherits
-// Cocoroach's intermission swap-to-Veinglas too (same slot, same handoff).
+// this is a straight sub, not a strategy change. Arms#11 inherits
+// Player#2's intermission swap to DeathKnight#9 too (same slot, same handoff).
 export const KNOWN_CRYSTAL_ASSIGNMENTS = {
   set1: [["Religiouspp"], ["Neptune"], ["Cococaines"]],
   set2: [["Sindusk"], ["Cocoroach", "Hervous"], ["Polpo"]],

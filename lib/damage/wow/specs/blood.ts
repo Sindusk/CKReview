@@ -11,21 +11,21 @@
 //
 // Measured on the 97 Blood DK player-pulls on disk (71 reports, all Mythic
 // kills of Vashnik, Entombed Sentinels and one Nek'zali, fetched for other
-// specs' passes; no fetch was needed). Top parses: Lyrîa (kZnVcJYpKFRChTzb,
-// Vashnik 157k/s), 蕾米蕾米蕾 (J3ckBVtrZNfWv1h7, Vashnik 99.5th), Vipsxo
-// (tcdpmV7MBHK1jGYk), Zerdk (X618LRt7hPqzbVJj), Radel (th1Ap4QrBPJyma23),
-// Darkdworf (hjHXmdnJFwTPpMtK), Bloodydexter (z8rQ23NBy4LwM6PZ), all
-// 142–157k/s against a 99th-percentile Vashnik line of 175k; Yodadkt
-// (LckJC7GMhQvD6rdw, Entombed Sentinels 100th). Weaker: Flashdecomp
-// (8AFnLQKdrcgawzDC), Sosoevery (wPmFHVKRQb31X97z), Vixyana
-// (fcj1YgaCJBT2kXFm), Metalgear (fh6bLKy12gzWvGCH), Gorlad
-// (dt9xLXJKMZc62hC3), Cocoá (LCFp3wbHvQqNP4my) and the static's Veinglas
+// specs' passes; no fetch was needed). Top parses: Blood#11 (kZnVcJYpKFRChTzb,
+// Vashnik 157k/s), Blood#22 (J3ckBVtrZNfWv1h7, Vashnik 99.5th), Blood#18
+// (tcdpmV7MBHK1jGYk), Blood#19 (X618LRt7hPqzbVJj), DeathKnight#7 (th1Ap4QrBPJyma23),
+// DeathKnight#2 (hjHXmdnJFwTPpMtK), Blood#1 (z8rQ23NBy4LwM6PZ), all
+// 142–157k/s against a 99th-percentile Vashnik line of 175k; DeathKnight#11
+// (LckJC7GMhQvD6rdw, Entombed Sentinels 100th). Weaker: Blood#5
+// (8AFnLQKdrcgawzDC), Blood#16 (wPmFHVKRQb31X97z), DeathKnight#10
+// (fcj1YgaCJBT2kXFm), Blood#13 (fh6bLKy12gzWvGCH), DeathKnight#5
+// (dt9xLXJKMZc62hC3), Blood#4 (LCFp3wbHvQqNP4my) and the static's DeathKnight#9
 // (qpZx3mWaG7gcDdYB). Spell ids are from those logs' masterData.
 //
 // Talents (casts, buffs, hit ids): 82 player-pulls play San'layn (Vampiric
 // Strike 433895, Essence of the Blood Queen, Blood Beast), 15 Deathbringer
 // (Reaper's Mark 439843, Exterminate 441416 / hits 441424 and 441426); every
-// top player is San'layn (the best Deathbringer is Brucebones,
+// top player is San'layn (the best Deathbringer is Blood#3,
 // zBb3HQpZCkxAfvqn, 127k/s on Entombed Sentinels). Everyone takes Crimson
 // Scourge (81141), Sanguine Ground (391459) and Dancing Rune Weapon. Nobody
 // casts Consumption, Bonestorm or Soul Reaper. Bone Shield (195181) stacks
@@ -36,20 +36,20 @@
 // value: the cast (49028) deals nothing itself and the copies log under the
 // "Rune Weapon" pet, so a lost use read 0 and never showed. A use is now
 // the Rune Weapon's hits a use less the average GCD the press takes:
-// 0.6–2.5M a use (Lyrîa 2.30M, 蕾米蕾米蕾 1.79M; Vixyana 612k). 90s holds:
+// 0.6–2.5M a use (Blood#11 2.30M, Blood#22 1.79M; DeathKnight#10 612k). 90s holds:
 // shortest interval 90.0s, medians 91–95s on the top players, who never
 // lose a use (held 1–30s over a pull). Measured (lost a pull): every top
-// player none; Metalgear 3.42M (Vashnik Pull 6: intervals 134s and 151s,
-// two uses lost, from 3:45), Flashdecomp 1.61M (182s from 0:01), Ducklord,
-// Smellshairy, Mözo, Decoil and Phageborn one use each (1.3–1.5M; Phageborn
+// player none; Blood#13 3.42M (Vashnik Pull 6: intervals 134s and 151s,
+// two uses lost, from 3:45), Blood#5 1.61M (182s from 0:01), DeathKnight#4,
+// DeathKnight#8, DeathKnight#6, DeathKnight#3 and Blood#15 one use each (1.3–1.5M; Blood#15
 // pressed at 6:11 with the kill at 6:26), 15 of 97 player-pulls in all.
 //
 // ── Reaper's Mark (tracked-cooldowns.ts) ───────────────────────────────
-// Deathbringer only. Shortest interval 45s (Hemojoshi ZvrLTQfk1zbAXMwB
-// 45–53s every press), two of 32s on Venomdeath (a reset); tracked at 45s
+// Deathbringer only. Shortest interval 45s (Blood#7 ZvrLTQfk1zbAXMwB
+// 45–53s every press), two of 32s on Blood#17 (a reset); tracked at 45s
 // with its hits (439843, 436304, 439594): 300–510k a use. Fires on
-// Flashdecomp 1.10M (3 uses, 147s held), Lablood 348k, Maxd 385k, Lamagram
-// 386k; not on Brucebones or Хардбакска. The survey reads it off the GCD
+// Blood#5 1.10M (3 uses, 147s held), Blood#9 348k, Maxd 385k, Blood#10
+// 386k; not on Blood#3 or Blood#20. The survey reads it off the GCD
 // (game data), though its next press comes 0.78s+ after it: if it's on the
 // GCD, a use is priced a GCD high (~4% of a use).
 //
@@ -64,36 +64,36 @@
 // player's own hits (SG_BONUS: melee non-crit inside ÷ outside, median 1.04
 // over 97 player-pulls, quartiles 1.01–1.08), less the press it costs (the
 // average GCD per 10s of ground). For players whose average GCD is worth
-// more than that, it's 0 (Cocoá, Hemojoshi on Vashnik). Paid Death and
+// more than that, it's 0 (Blood#4, Blood#7 on Vashnik). Paid Death and
 // Decays come 1–3s apart at times (charges), so its own cooldown isn't
 // modelled; the proc is the time the player certainly had one.
 // Held with none down (s, before forced time): top 21–48s on Vashnik
-// (Zerdk 21, Radel 24, 蕾米蕾米蕾 38, Lyrîa 48), Yodadkt 78s on Entombed
-// Sentinels; weak 130–292s (Flashdecomp 292, Cocoá 276, Gorlad 225,
-// Smellshairy 181, Hemojoshi 173). Lost a pull: top 1–36k (Lyrîa 36k);
-// weak Flashdecomp 346k (Vashnik Pull 6: held 3:32–4:14, 40s with none
-// down), Vixyana 276k, Gorlad 208k, 李李巫妖王 200k, 三团鸭鸭呀 152k.
+// (Blood#19 21, DeathKnight#7 24, Blood#22 38, Blood#11 48), DeathKnight#11 78s on Entombed
+// Sentinels; weak 130–292s (Blood#5 292, Blood#4 276, DeathKnight#5 225,
+// DeathKnight#8 181, Blood#7 173). Lost a pull: top 1–36k (Blood#11 36k);
+// weak Blood#5 346k (Vashnik Pull 6: held 3:32–4:14, 40s with none
+// down), DeathKnight#10 276k, DeathKnight#5 208k, Player#17 200k, Player#15 152k.
 // Expiries alone (what WoWAnalyzer counts) separate less: 0 on the top
 // players, 0–4 elsewhere, most of them in Entombed Sentinels' forced time.
 //
 // ── Measured and not built (numbers in the ledger) ─────────────────────
 // - Runic Power at the cap (tank.ts's shared check, removed for Blood):
-//   it read 0.34–1.56M on the top players (Zerdk 1.56M) by pricing casts
+//   it read 0.34–1.56M on the top players (Blood#19 1.56M) by pricing casts
 //   that generate no Runic Power (Blood Boil, Death Grip, Dark Command,
 //   Abomination Limb: Blood Boil's Runic Power to the next cast within
 //   1.2s is 0 on 1,055 of 1,990 pairs, 2–3 (passive regen) on most of the
 //   rest); the generators log runes, not Runic Power (Heart Strike 936 of
 //   7,683 casts, Marrowrend 0 of 1,557). Rebuilt from Heart Strike and
-//   Vampiric Strike (+15 each) it reads top 0–639k (Zerdk 8.4% of their
-//   gain, Lyrîa 5.0%) against weak 0–1.05M: no separation, and a tank pools
+//   Vampiric Strike (+15 each) it reads top 0–639k (Blood#19 8.4% of their
+//   gain, Blood#11 5.0%) against weak 0–1.05M: no separation, and a tank pools
 //   Runic Power for Death Strike's heal.
 // - Marrowrend at high Bone Shield: Bone Shield stacks to 12 now and the
-//   top players cast Marrowrend at 9–12 stacks (Lyrîa 16 of 16 at 7+);
+//   top players cast Marrowrend at 9–12 stacks (Blood#11 16 of 16 at 7+);
 //   2 Heart Strikes over a Marrowrend is ~25–45k.
-// - Exterminate stacks wasted: 1 expiry (Flashdecomp, 30.0s) and 0–2
+// - Exterminate stacks wasted: 1 expiry (Blood#5, 30.0s) and 0–2
 //   refreshes a pull on 15 Deathbringer player-pulls; ~270k a stack.
 // - Blood Boil presses: top 10–14 a minute on Vashnik, weak down to 2.0
-//   (Sosoevery, 113k a press); Boiling Point resets its charges, and no
+//   (Blood#16, 113k a press); Boiling Point resets its charges, and no
 //   recharge fits (three presses in 5.3–7.7s on the top players).
 
 import type { PlayerInfo } from "@/types/PlayerInfo";

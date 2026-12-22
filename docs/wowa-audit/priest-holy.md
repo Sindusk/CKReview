@@ -69,28 +69,28 @@ stat-weight files, an empty Ultimate Serenity file.
 
 Samples: 20 Holy Priest player-pulls on disk measured (of 128 on 102
 reports), plus three top Vashnik kills fetched from the HPS rankings:
-Jakbcastin HfLB17FvWJbCA4yM fight 30 (100th; Mirÿn in the same kill),
-Chai 1ZtTkMm4qfF9KBPw fight 33 (100th), Tobii Z7gYXjnQzR6JkpD8 fight 26
+HolyPriest#3 HfLB17FvWJbCA4yM fight 30 (100th; HolyPriest#4 in the same kill),
+HolyPriest#1 1ZtTkMm4qfF9KBPw fight 33 (100th), HolyPriest#5 Z7gYXjnQzR6JkpD8 fight 26
 (99.9th).
 
-- **Damage:** top Holy Priests barely deal any: Jakbcastin 0.46M and Chai
-  0.53M in ~6 minutes, Smite 0.5 a minute; Tobii 3.1M (Smite 7.6 a
+- **Damage:** top Holy Priests barely deal any: HolyPriest#3 0.46M and HolyPriest#1
+  0.53M in ~6 minutes, Smite 0.5 a minute; HolyPriest#5 3.1M (Smite 7.6 a
   minute). Every Holy Priest presses Benediction 11–14 a minute.
 - **The app's heal-GCD check, removed for the spec (pending the user):**
   its filler was the most-cast damage GCD, which for Holy Priests was
-  Holy Nova (204k: Vermouth yrFd7CYZvt6XAz3T read 14.1M against 0.65M of
+  Holy Nova (204k: HolyPriest#6 yrFd7CYZvt6XAz3T read 14.1M against 0.65M of
   damage), Holy Fire (106k) or Shadow Word: Pain. At Smite, the right
   filler, it still fired on the top players as much as on the weak:
-  Jakbcastin 4.24M and Chai 4.31M (about 9× their own damage), Tobii
-  1.31M, Mirÿn 1.62M; weaker players 0–3.6M. Benediction was the largest
-  part (38 of 83 casts under 20% on Jakbcastin), and Echo of Light, a
+  HolyPriest#3 4.24M and HolyPriest#1 4.31M (about 9× their own damage), HolyPriest#5
+  1.31M, HolyPriest#4 1.62M; weaker players 0–3.6M. Benediction was the largest
+  part (38 of 83 casts under 20% on HolyPriest#3), and Echo of Light, a
   Holy Priest's top heal source, logs under its own name, so each heal's
   own effective share reads low. healer.ts keeps the Smite filler for
   when the check comes back.
 - **Power Infusion (no WoWAnalyzer row for Holy):** added as tracked
   drift with Discipline's (same talent, 120s; priest-discipline.md). The
   top Holy Priests pressed it within 0–35s of ready; it fires on two
-  weaker ones on VbAHWZDdPwJBajmx (安西香三号 2 uses lost, 1.14M; Irusanm
+  weaker ones on VbAHWZDdPwJBajmx (HolyPriest#7 2 uses lost, 1.14M; HolyPriest#2
   1 lost, 604k).
 - **Shadow Word: Pain uptime → `no-damage` (proposed):** Holy doesn't load
   the module, and `dotUptimeFindings` doesn't run for healers, so

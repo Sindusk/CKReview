@@ -14,10 +14,10 @@
 // interrupt-school spell cast targeting the matrix. Kicks land in strict
 // ROUNDS of three — one player per matrix per round:
 //
-//   round 1: Mythnarra / Religiouspp / Laedria      (positions 1-3)
-//   round 2: Shadowmeld / Nearly / Sindusk          (positions 4-6)
-//   round 3: Neptune / Hervous / Neximage           (positions 7-9)
-//   round 4: Polpo / Cocoroach / Pnkphnx            (positions 10-12)
+//   round 1: Havoc#10 / Player#12 / Player#7      (positions 1-3)
+//   round 2: MM#21 / Player#10 / Sindusk          (positions 4-6)
+//   round 3: RestoSham#8 / Arms#11 / Arcane#17           (positions 7-9)
+//   round 4: Retribution#7 / Player#2 / Player#11            (positions 10-12)
 //
 // Across 94 wave-sequences the trios NEVER mix between rounds, but order
 // WITHIN a trio shuffles freely pull-to-pull — it's just which matrix's
@@ -51,8 +51,8 @@
 // player by average position across all wave-sequences, and chunk the
 // ranked core roster into rounds of 3. Players appearing in under half
 // the waves are listed as fill-ins rather than forced into a round slot
-// (seen live: Veinglas subbing Mind Freeze in ~20 of 94 waves,
-// Legionshifts adding late Skull Bashes in 8).
+// (seen live: DeathKnight#9 subbing Mind Freeze in ~20 of 94 waves,
+// Player#8 adding late Skull Bashes in 8).
 
 import type { PlayerInfo } from "@/types/PlayerInfo";
 
@@ -100,8 +100,8 @@ const MATRICES_PER_WAVE = 3;
 // Each slot lists every player who has held that frame position across
 // reports (roster subs between raid nights) — any ONE of them satisfies
 // the slot for validation/attribution. Confirmed 2026-07-22 (Dn87j4ARzNwYqLvV,
-// 21 pulls): Boss Frame 2's 4th slot was Cocoroach on the original capture
-// night but Cococaines on this one (Cocoroach absent from the roster
+// 21 pulls): Boss Frame 2's 4th slot was Player#2 on the original capture
+// night but Preservation#3 on this one (Player#2 absent from the roster
 // entirely) — rounds otherwise matched exactly, so this is a straight sub,
 // not a strategy change.
 export const KNOWN_KICK_CHAINS: Array<{ label: string; members: string[][] }> = [

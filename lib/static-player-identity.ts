@@ -4,8 +4,8 @@
 // StaticPlayerIdentity within one static, auto-creating a fresh
 // identity+alias the first time a name is ever seen. See
 // StaticPlayerIdentity's schema comment for why this exists — a player's
-// log name isn't a stable join key across reports (observed: "Salty Dango"
-// -> "Kup'o Noodles" across sessions of the same static). Merging two
+// log name isn't a stable join key across reports (observed: one
+// player under two names across sessions of the same static). Merging two
 // identities together afterward is a manual step — see
 // POST /api/statics/[staticId]/players/merge.
 

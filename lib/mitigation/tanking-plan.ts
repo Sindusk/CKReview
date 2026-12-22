@@ -37,7 +37,7 @@
 // on cooldown and never placed. Party mitigation and healer single-target
 // mitigation are counted where logged but never moved. A self cooldown
 // goes only to anchors where its tank is hit (Alice's Rampart did nothing
-// on Kade's autos). Invulns: only added (a removed invuln can't be rebuilt
+// on SAM's autos). Invulns: only added (a removed invuln can't be rebuilt
 // from the log: Hallowed Ground logs 0), only onto a buster that is
 // failing or tight in the baseline and not shared (plan: shared busters
 // aren't re-planned around invulns yet), and only by a tank who is under
@@ -83,9 +83,9 @@
 // TANK_MECHANIC_MARGIN -50%; the invuln rules above, including a
 // Superbolide on a ~50% Plummet tower being allowed; busters reached in 1-2
 // window pulls protected, not planned; busters judged from full HP even
-// right after another heavy hit (Vamp A4 +333.9: Kade enters Plummet #3 at
+// right after another heavy hit (Vamp A4 +333.9: SAM enters Plummet #3 at
 // 74%); the window keeping only pulls with the latest pull's tank jobs, so
-// Vamp's Kade/Alice (Paladin only in A7-A8) get no plan yet; Bulwark never
+// Vamp's SAM/Alice (Paladin only in A7-A8) get no plan yet; Bulwark never
 // moved. (The Superbolide, protect and full-HP calls: user deferred,
 // 2026-10-11.)
 // Not built: "one tank takes both hits" for dual busters (no labelled dual
@@ -197,7 +197,7 @@ export type TankingPlan = {
 /**
  * The window (plan.ts planWindow) over the group's pulls whose tanks played
  * the jobs they play in the latest one: advice is for the current jobs
- * (Vamp Fatale A4-A6 had Kade on Gunbreaker, A7-A8 on Paladin). Empty
+ * (Vamp Fatale A4-A6 had SAM on Gunbreaker, A7-A8 on Paladin). Empty
  * when fewer than TANK_MIN_PULLS match; never shorter than that.
  */
 export function tankWindow<T extends { pull: Pull }>(perPull: T[], size?: number): T[] {

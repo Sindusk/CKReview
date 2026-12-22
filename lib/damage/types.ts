@@ -249,7 +249,7 @@ export type TrackedCooldown = {
   // The opener should use it: a first cast later than firstUseOffsetMs +
   // OPENER_LATE_MS is one use lost whenever the pull had room for one more
   // than were cast, even if the wait was under a full cooldown (the later
-  // casts could slide). Nearby's Vanish (qpZx3mWaG7gcDdYB): first at 2:04,
+  // casts could slide). Assassination#15's Vanish (qpZx3mWaG7gcDdYB): first at 2:04,
   // the next fitting after Stasis anyway.
   openerUse?: boolean;
   // Patches (DamageGame.patchOf) where it isn't judged: using it on
@@ -325,12 +325,12 @@ export type DamageContext = {
   // sample pull: only short cooldowns moved (Implosion 27.6M → 35.3M over
   // 23 Vashnik rows, Eye Beam 8.3M → 10.1M, Call Dreadstalkers 1.7M →
   // 2.1M); Retribution's 60s cooldowns and Stormkeeper kept their Imbibe
-  // excuse (Pçpaladin, Pipala unchanged; Lydd's Implosion 2.24M → 2.50M).
+  // excuse (Retribution#8, Retribution#6 unchanged; Demonology#12's Implosion 2.24M → 2.50M).
   // On Ula'tek every change is in P2, before the Heart: the P2-start
   // extension now reaches only a cooldown as long as P2's ~2 min before
-  // the Heart. Hervous's Avatar and Colossus Smash stay excused (held
-  // within one recharge); Polpo's 60s Avenging Wrath, held 3:16 → 4:45,
-  // reads 3.12M again (Jgwentworth spent his on the adds at 3:39).
+  // the Heart. Arms#11's Avatar and Colossus Smash stay excused (held
+  // within one recharge); Retribution#7's 60s Avenging Wrath, held 3:16 → 4:45,
+  // reads 3.12M again (Retribution#4 spent his on the adds at 3:39).
   cooldownHoldWindows?(pull: Pull): ForcedWindow[];
   // A name for a mechanic occurrence key, used to say what was happening
   // during a gap ("during Towers (P5)"). Labels only; never excuses a gap.

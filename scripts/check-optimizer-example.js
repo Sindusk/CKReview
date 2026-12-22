@@ -24,8 +24,8 @@ const dr = requireTsFromRoot('lib/mitigation/debuff-reach.ts');
 const { FFXIV_MITIGATION: G } = requireTsFromRoot('lib/mitigation/ffxiv-catalog.ts');
 
 const CODE = 'd3vRbwfpNBLzJ2Xh';
-const FEINT = { status: 1001195, action: 7549, player: 'Sayacissa Morsaelth' };
-const KERACHOLE = { status: 1002618, action: 24298, player: 'Sin Dusk' };
+const FEINT = { status: 1001195, action: 7549, job: 'Dragoon', player: '' };   // player: filled in from the pull
+const KERACHOLE = { status: 1002618, action: 24298, job: 'Sage', player: '' };
 const RAW = 88_000;      // per target, before mitigation
 const MAX_HP = 100_000;
 const HITS = [300_000, 320_000, 340_000];
@@ -63,6 +63,7 @@ function makeHit(n, atMs, statusId, caster, key, name, factor) {
   const real = lt.transformFFReportToPulls(payload.fightDataList, abilityMap, CODE).filter((p) => p.name === 'Red Hot and Deep Blue');
   const reach = dr.buildDebuffReach(real, G);
   const src = real[real.length - 1];
+  for (const c of [FEINT, KERACHOLE]) c.player = src.players.find((p) => p.className === c.job).name;
 
   const players = src.players.map((p) => {
     const casts = p.casts.filter((c) => c.abilityId !== FEINT.action && c.abilityId !== KERACHOLE.action);

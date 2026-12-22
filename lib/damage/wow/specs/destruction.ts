@@ -4,34 +4,34 @@
 // it (the Malevolence window; Wither uptime; the tracked Summon Infernal,
 // Malevolence and Soul Fire cooldowns in tracked-cooldowns.ts, whose worth a
 // use for the first two is priced here). Backdraft and Havoc on the main
-// target were built in the Wyrmtongues case study (qpZx3mWaG7gcDdYB pull 3,
+// target were built in the Warlock#9 case study (qpZx3mWaG7gcDdYB pull 3,
 // 2026-10-13) and moved here from ranged.ts in the WoWAnalyzer audit's
 // phase 3 (docs/wowa-audit/warlock-destruction.md), with their output
 // unchanged apart from the Havoc fix below. Spell ids are from the logs'
 // masterData.
 //
 // Measured 2026-10-17 on 34 Destruction player-pulls, all Mythic: the top
-// Entombed Sentinels parses 극세사이불 (aZ6NnwL8g9PdpGJ1, 99.8th), Kellslocks
-// (PAgdKqkXDTRfLnJy, 99.6th), Babybrain (dG8D9y6WxrfmtgXp, 99.5th) and Xyron
+// Entombed Sentinels parses Destruction#21 (aZ6NnwL8g9PdpGJ1, 99.8th), Destruction#10
+// (PAgdKqkXDTRfLnJy, 99.6th), Destruction#1 (dG8D9y6WxrfmtgXp, 99.5th) and Destruction#17
 // (GndQ9VFWtLzNjKpk, 99.4th); 20 other Entombed Sentinels kills of 217–324k
-// DPS (Fisor baRCnPv62YQ1dJZN, Pêntex ZC7YNpr2HVQLtjv1, Lumilol
-// L8yGzCABtm6Zx1YR, Phycookie ACmXHMFtaPLR9k8w, Dahlmaestro
-// JQVkMCb8T324yWca, Hannumon MLy7nw8kaW1D394Y, Junibacken xN9cWhzbvqTVfrG8,
-// Naruke 6kHtGaQXCMWYxFpZ, 淺若晨曦 and 龍蛋蛋 A49h3gvBnRYHZQNX, Dajos, Deadmoon
-// and Borny QFTXqD8VNKCvx9jf, Trinketprocs 6Bpq1FmA9aH4WQxc, Dwnx
-// vRPGT4MN6VALQWFh, Lowercaseg VWMbYPRyxCAmhZFj, Crittybity
-// VBPkNJnWMdZx8wQ1, Demosucc WDNdyzgKArhYM327, Henzillxlock
-// ZvrLTQfk1zbAXMwB, Neerthus LCFp3wbHvQqNP4my); the weaker Threefatez
-// (dG8D9y6WxrfmtgXp, ~20th, died) and Musclewizärd (nhbCYHXRf1T2qAv9);
-// Zyndrøs and Girthgate on Vashnik (kZnVcJYpKFRChTzb, mNkHXhaD6Y2tqQTg);
-// and the static's Wyrmtongues (qpZx3mWaG7gcDdYB pull 3 and five
+// DPS (Destruction#5 baRCnPv62YQ1dJZN, Warlock#7 ZC7YNpr2HVQLtjv1, Destruction#12
+// L8yGzCABtm6Zx1YR, Destruction#15 ACmXHMFtaPLR9k8w, Warlock#1
+// JQVkMCb8T324yWca, Warlock#5 MLy7nw8kaW1D394Y, Destruction#9 xN9cWhzbvqTVfrG8,
+// Warlock#6 6kHtGaQXCMWYxFpZ, Player#20 and Destruction#20 A49h3gvBnRYHZQNX, Warlock#2, Warlock#3
+// and Destruction#2 QFTXqD8VNKCvx9jf, Warlock#8 6Bpq1FmA9aH4WQxc, Warlock#4
+// vRPGT4MN6VALQWFh, Destruction#11 VWMbYPRyxCAmhZFj, Destruction#3
+// VBPkNJnWMdZx8wQ1, Destruction#4 WDNdyzgKArhYM327, Destruction#8
+// ZvrLTQfk1zbAXMwB, Destruction#14 LCFp3wbHvQqNP4my); the weaker Destruction#16
+// (dG8D9y6WxrfmtgXp, ~20th, died) and Destruction#13 (nhbCYHXRf1T2qAv9);
+// Destruction#18 and Destruction#6 on Vashnik (kZnVcJYpKFRChTzb, mNkHXhaD6Y2tqQTg);
+// and the static's Warlock#9 (qpZx3mWaG7gcDdYB pull 3 and five
 // gVDPhzp61Zm29HMw Entombed Sentinels wipes).
 //
 // Talents (from casts, buffs and hits; every one of the 34, and three
 // probed 20th–59th percentile players): Hellcaller (Wither, Malevolence,
 // Blackened Soul), Shadowburn with Fiendish Cruelty (a free Shadowburn
 // proc), Soul Fire, Summon Infernal with Crashing Chaos (33 of 34) and the
-// Overfiend, Havoc (Zyndrøs has Mayhem instead: 16 Havoc debuffs, no cast).
+// Overfiend, Havoc (Destruction#18 has Mayhem instead: 16 Havoc debuffs, no cast).
 // Nobody casts Immolate, Channel Demonfire, Ruination or Grimoire of
 // Sacrifice, so those rules had no sample (the ledger).
 //
@@ -49,20 +49,20 @@
 //   Infernal). Chaos Bolt rose ×1.09–1.51, Incinerate ×0.86–1.11; the
 //   bonus came out +5–49% (median ~29%), capped at CC_BONUS_CAP. A use:
 //   pet 331–859k, Awakening 2–12k, Crashing Chaos 0.21–1.05M; 0.82–1.64M
-//   in all (top 0.82–1.51M), 0.56M for Demosucc, who doesn't take
+//   in all (top 0.82–1.51M), 0.56M for Destruction#4, who doesn't take
 //   Crashing Chaos. Overfiend's damage isn't counted: it also
 //   comes on a proc, not only at Infernal.
 // - Malevolence (442726): its hit at the cast (446285, 77–316k, all of it
 //   within 3s of a cast) plus its Chaos Bolt bonus inside the cast's own
 //   20s window, by the same ratio test outside Crashing Chaos (+11–49%),
 //   priced over the share of the Malevolence buff time that cast windows
-//   make up (the buff also comes on an 8s proc: Kellslocks 0:28.4, 3:41.3,
+//   make up (the buff also comes on an 8s proc: Destruction#10 0:28.4, 3:41.3,
 //   3:57.2 with no cast). 0.16–0.56M a use (top 0.41–0.51M). Its haste
 //   isn't counted.
 // Both are GCD presses: a lost use freed a GCD, so the player's average
 // GCD comes off: 0.56–1.41M an Infernal, 3–294k a Malevolence. Neither
 // drift fires on the 34 player-pulls (nobody lost a whole use: the longest
-// holds were Crittybity's Infernals, 94.7 / 105.7 / 122.4s apart in 6:06,
+// holds were Destruction#3's Infernals, 94.7 / 105.7 / 122.4s apart in 6:06,
 // four casts where five fit only by the kill's last seconds); the values
 // are there for the pull that does.
 //
@@ -70,10 +70,10 @@
 // Unchanged from the case study but for one thing: a cast aimed at the
 // Havoc target counts only while another enemy was alive, read as a hit
 // from anyone in the raid on another enemy within ALT_ALIVE_MS of it. It
-// fired on Phycookie (ACmXHMFtaPLR9k8w, 1.36M at 4:52): Havoc on Blood of
+// fired on Destruction#15 (ACmXHMFtaPLR9k8w, 1.36M at 4:52): Havoc on Blood of
 // Ula'tek at 4:52.7, then Breath of Ula'tek and the Venom died by 4:56,
-// and his last six casts went at the only enemy left. Fisor
-// (baRCnPv62YQ1dJZN, 3:11.8 on Breath) and Junibacken (xN9cWhzbvqTVfrG8,
+// and his last six casts went at the only enemy left. Destruction#5
+// (baRCnPv62YQ1dJZN, 3:11.8 on Breath) and Destruction#9 (xN9cWhzbvqTVfrG8,
 // 0:27.7 on the Venom) stay flagged: both bosses were taking raid damage
 // while they attacked the Havoc target.
 //
@@ -90,36 +90,36 @@
 // Held = ready → next press, counted only while two enemies took raid hits
 // within ±2s (a second target to copy to), outside forced time and the
 // fight's hold windows, not in the last 10s, past HAVOC_ALLOW_MS a cycle:
-// the top players' own holds before a press reach 5.5–5.8s (극세사이불 1:27,
+// the top players' own holds before a press reach 5.5–5.8s (Destruction#21 1:27,
 // 3:37), the shards they bank for the window. A Havoc pressed before the
-// pull counts from the debuff at the start (Wyrmtongues's 0:00).
-// Measured (lost a pull): top Kellslocks and Babybrain none, 극세사이불 172k
-// (two holds of 1.4–1.5s), Xyron 245k (ready 4:13, pressed 4:35, 4.4s of it
-// with two enemies). Others: Neerthus 1.09M (LCFp3wbHvQqNP4my, ready 3:57,
-// pressed 4:34), 龍蛋蛋 573k (A49h3gvBnRYHZQNX, 3:44 → 4:02), Henzillxlock
-// 307k, Lumilol 299k, Junibacken 169k, Demosucc 154k, Dwnx 107k,
-// Lowercaseg 102k, 淺若晨曦 67k, 15 players none; the static's Wyrmtongues
+// pull counts from the debuff at the start (Warlock#9's 0:00).
+// Measured (lost a pull): top Destruction#10 and Destruction#1 none, Destruction#21 172k
+// (two holds of 1.4–1.5s), Destruction#17 245k (ready 4:13, pressed 4:35, 4.4s of it
+// with two enemies). Others: Destruction#14 1.09M (LCFp3wbHvQqNP4my, ready 3:57,
+// pressed 4:34), Destruction#20 573k (A49h3gvBnRYHZQNX, 3:44 → 4:02), Destruction#8
+// 307k, Destruction#12 299k, Destruction#9 169k, Destruction#4 154k, Warlock#4 107k,
+// Destruction#11 102k, Player#20 67k, 15 players none; the static's Warlock#9
 // 89–449k on four of six pulls (gVDPhzp61Zm29HMw Pull 5: ready 0:30,
 // pressed 1:01, 8.8s held with both bosses up), none on the case study.
-// Girthgate 254k on Vashnik. Mayhem players (no Havoc presses) are skipped.
+// Destruction#6 254k on Vashnik. Mayhem players (no Havoc presses) are skipped.
 //
 // ── Measured and not built ─────────────────────────────────────────────
 // - Conflagrate capped (17962, 2 charges): WoWAnalyzer's 13s ÷ haste
 //   recharge doesn't fit the log. The fastest presses need ~9–11s of
 //   hasted recharge (the largest recharge under which every press had a
-//   charge, with the app's own haste fit: Xyron 9.2s, Kellslocks 9.9s,
-//   극세사이불 10.8s; 13s leaves 5–10 presses a pull with no charge), and no
+//   charge, with the app's own haste fit: Destruction#17 9.2s, Destruction#10 9.9s,
+//   Destruction#21 10.8s; 13s leaves 5–10 presses a pull with no charge), and no
 //   logged cut explains it. Under each player's own fitted recharge (the
 //   lenient end), time at two charges outside forced time and 1.25s a
 //   stretch: top 9.6–23.0s (1.3–3.5 Conflagrates), the others 0.9–41.6s
-//   (0.1–7.0) but Demosucc 88s (14.1, 3:39–4:04 on Withers and a
-//   defensive) and Henzillxlock 56s (7.4). A Conflagrate is worth 147–204k
+//   (0.1–7.0) but Destruction#4 88s (14.1, 3:39–4:04 on Withers and a
+//   defensive) and Destruction#8 56s (7.4). A Conflagrate is worth 147–204k
 //   against an Incinerate's ~80–118k in the same GCD, so most players lose
 //   0.1–0.4M, about the top players' floor. Some holds are deliberate:
-//   Kellslocks held both charges 3:06.7–3:18.2 with 5 Soul Shards, where
+//   Destruction#10 held both charges 3:06.7–3:18.2 with 5 Soul Shards, where
 //   a Conflagrate's shards would have been wasted. Not built.
 // - Shadowburn (17877) has no cooldown here: shortest intervals 0.73–0.96s
-//   (one GCD), and in execute 극세사이불 chains four to seven in a row
+//   (one GCD), and in execute Destruction#21 chains four to seven in a row
 //   (3:59–4:05). It is a one-shard spender; Fiendish Cruelty (1245664)
 //   makes one free and is always spent (0–1 removed without a Shadowburn
 //   a pull). No cooldown to hold, so no efficiency
@@ -238,9 +238,9 @@ export function malevolenceValue(player: PlayerInfo, endMs: number, gcdValue: nu
 // (116858), Incinerate (29722) and Soul Fire (6353) each take one. Ids and
 // the max from qpZx3mWaG7gcDdYB pull 3 (applybuffstack 2, then
 // refreshbuff on a Conflagrate at 2). Phase 3: top players 0–328k a pull
-// (극세사이불's three overcaps at 4:22–4:56 came from Conflagrates in his
+// (Destruction#21's three overcaps at 4:22–4:56 came from Conflagrates in his
 // execute Shadowburn chain, which Backdraft doesn't speed), the others
-// 0–594k (Crittybity, three overcaps and two expiries).
+// 0–594k (Destruction#3, three overcaps and two expiries).
 const backdraft: JobCheck = (ctx) => castTimeProcFindings(ctx, {
   statusId: 117828, name: "Backdraft", maxStacks: 2,
   generatorIds: [CONFLAGRATE], consumerIds: [CHAOS_BOLT, INCINERATE, SOUL_FIRE],
@@ -249,7 +249,7 @@ const backdraft: JobCheck = (ctx) => castTimeProcFindings(ctx, {
 // ── Havoc on the main target ───────────────────────────────────────────
 // Havoc (80240, a debuff on an enemy, 20s here) copies the player's
 // single-target spells onto that enemy, so it belongs on an enemy they're
-// NOT attacking. On qpZx3mWaG7gcDdYB pull 3 Wyrmtongues put it on Breath at
+// NOT attacking. On qpZx3mWaG7gcDdYB pull 3 Warlock#9 put it on Breath at
 // 2:46, then the post-Stasis swap made Breath their main target: 12 of 13
 // spells in the window went at the Havoc target and almost nothing was
 // copied. The two top Destruction Warlocks on NK1hBtW9rckdjq36 put it on

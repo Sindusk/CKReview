@@ -46,7 +46,7 @@ export const WOW_ENEMY_DEBUFF_IDS: number[] = [...new Set(
 
 // Plus every buff a player puts on themselves (user, 2026-10-13: keep useful
 // streams rather than discard them). The id list came from a 2026-10-06
-// survey and missed later talents: Windwalker Blkphnx (qpZx3mWaG7gcDdYB
+// survey and missed later talents: Windwalker Windwalker#1 (qpZx3mWaG7gcDdYB
 // pull 3) kept 24 of his 80 buff ids, losing Hit Combo, the per-ability
 // Combo Strikes mastery buffs, Tigereye Brew and the Rushing Wind Kick
 // proc. Self-applied roughly doubles the stream (his 1,320 events → 3,362;

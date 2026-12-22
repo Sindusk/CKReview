@@ -37,7 +37,7 @@ in this folder holds the detail; this file is the running summary.
     Ascendance spenders (low value). Windwalker is next.
   - [monk-windwalker.md](monk-windwalker.md): Windwalker,
     phase 3 done 2026-10-17 against nine top parses and the user's
-    Blkphnx (14 pulls). Built and verified: Fists of Fury held (cooldown
+    Windwalker#1 (14 pulls). Built and verified: Fists of Fury held (cooldown
     rebuilt from the log; holds into Zenith / Xuen excused to their
     break-even) and Zenith Stomp unused
     (lib/damage/wow/specs/windwalker.ts). Left unbuilt with numbers: Rising
@@ -46,7 +46,7 @@ in this folder holds the detail; this file is the running summary.
     for the user's review: the filler order, Conduit targets.
   - [demonhunter-havoc.md](demonhunter-havoc.md): phase 3
     done 2026-10-17 against five top parses (plus nine more Havoc players
-    on disk) and Mythnarra's 16 pulls. Built: Eye Beam held (cooldown
+    on disk) and Havoc#10's 16 pulls. Built: Eye Beam held (cooldown
     rebuilt from Cycle of Hatred stacks, not WoWAnalyzer's per-spender
     cut) and Death Sweep reset unused (lib/damage/wow/specs/havoc.ts);
     engine fix: Reaver's Glaive is an on-GCD press (game.ts). Left
@@ -57,7 +57,7 @@ in this folder holds the detail; this file is the running summary.
     two Inertia window rows.
   - [mage-arcane.md](mage-arcane.md): phase 3 done
     2026-10-17 on 31 Arcane Mages already on disk (all Sunfury; 17 top
-    parses, Acegoblain's 14 pulls). Built: Touch of the Magi window
+    parses, Arcane#1's 14 pulls). Built: Touch of the Magi window
     (lib/damage/wow/specs/arcane.ts; small, 0 on every top Entombed
     Sentinels player). Proposed `wrong` for the user's review: the Barrage
     / Missiles Salvo ladder (Barrage damage is proportional to its stacks,
@@ -70,15 +70,15 @@ in this folder holds the detail; this file is the running summary.
     look in every WoW ledger.
   - [warlock-demonology.md](warlock-demonology.md): phase 3
     done 2026-10-17 on 35 Demonology player-pulls (all Diabolist, To Hell
-    and Back; four 99.7–100th parses, Embed at the 20th, Fwîî's 16 pulls).
+    and Back; four 99.7–100th parses, Demonology#4 at the 20th, Demonology#7's 16 pulls).
     Built: Implosion held (the phase-2 `wrong` overturned: each press
-    brings back ~0.5M of imps; the largest Demonology loss, Fwîî 15M over
+    brings back ~0.5M of imps; the largest Demonology loss, Demonology#7 15M over
     16 pulls) and Call Dreadstalkers held (small; it costs no Soul Shards)
     in lib/damage/wow/specs/demonology.ts. Left unbuilt with numbers: the
     Tyrant-window rows (Dreadstalkers timing, shards at the cast and the
     end, Grimoire, cores: negligible or the top players do the same).
     `unverifiable`: Vilefiend, Power Siphon, Doomguard, Demonic Calling
-    (nobody takes them). Open: on Vashnik the 99.9th Lydd also holds
+    (nobody takes them). Open: on Vashnik the 99.9th Demonology#12 also holds
     Implosion (2.24M).
   - [warlock-affliction.md](warlock-affliction.md): phase 3
     done 2026-10-17. Built Haunt dropped (lib/damage/wow/specs/
@@ -127,13 +127,13 @@ in this folder holds the detail; this file is the running summary.
     `healGcds` (Chain Heal) fire; the survey covers every press (the
     vessel lock above adds about a point of uptime).
   - [hunter-beastmastery.md](hunter-beastmastery.md): phase 3
-    done 2026-10-17 on 40 BM player-pulls (all Pack Leader; Luumu, Yaji
-    and the 100th-percentile 爹丶爹 on top, Koralie at the 20th,
-    Deathstriker's 16 static pulls). Built in lib/damage/wow/specs/
+    done 2026-10-17 on 40 BM player-pulls (all Pack Leader; BM#7, BM#12
+    and the 100th-percentile BM#17 on top, BM#4 at the 20th,
+    BM#2's 16 static pulls). Built in lib/damage/wow/specs/
     beastmastery.ts: Bestial Wrath held (valued by the pet: the tracked
     drift was worth 0 a use and never fired), Kill Command without
     Nature's Ally, and Wild Thrash on one enemy (the phase-2 `wrong` Beast
-    Cleave row overturned; Deathstriker 0.64–0.78M a pull on single-target
+    Cleave row overturned; BM#2 0.64–0.78M a pull on single-target
     bosses). Engine (game.ts): a BM GCD now counts the press's pet hits
     (it read half its worth), and Font of Venomous Rage is a 2s channel
     (every spec). `unverifiable`: Kill Command and Barbed Shot efficiency
@@ -142,7 +142,7 @@ in this folder holds the detail; this file is the running summary.
   - [druid-balance.md](druid-balance.md): phase 3 done
     2026-10-17 on the 50 Balance player-pulls on disk (Elune's Chosen and
     Keeper of the Grove; top Entombed Sentinels and Vashnik parses,
-    Sylmigron's 17 pulls), nothing fetched. Built in
+    Balance#23's 17 pulls), nothing fetched. Built in
     lib/damage/wow/specs/balance.ts: Eclipse charges capped (Eclipse is a
     press now: two charges, 30s; the case study's 1.06M), Fury of Elune
     held (cooldown fitted: 45s less 1.5s per Starfire / Starsurge /
@@ -157,21 +157,21 @@ in this folder holds the detail; this file is the running summary.
     New Moon, Convoke (nobody takes them).
   - [paladin-retribution.md](paladin-retribution.md): phase 3
     done 2026-10-17 on the 58 Retribution player-pulls on disk (two top
-    Vashnik kills fetched: Pipala 7pFPAqzc2NHLXjwZ, Pçpaladin
+    Vashnik kills fetched: Retribution#6 7pFPAqzc2NHLXjwZ, Retribution#8
     1NL29tyvbzGhZgPK). Built in lib/damage/wow/specs/retribution.ts: the
     tracked cooldowns valued (Avenging Wrath and Execution Sentence were
     worth 0 a use, so their drift never showed), Divine Toll tracked (a
     clean 60s on Retribution), all four honoring the fight's hold windows
     (new `burstHold` in checks.ts; Ula'tek's context got Heart windows),
     and Divine Arbiter expired unused. Hammer of Light (Templar) is now a
-    GCD press (game.ts; Yenvenger's gaps 942k → 0). Left unbuilt with
+    GCD press (game.ts; Retribution#13's gaps 942k → 0). Left unbuilt with
     numbers: Expurgation uptime, Hammer of Light after Wake (never
     missed), Execution Sentence before Wake (≤0.18M), melee swings missed
-    (1.12M on the 100th-percentile Pipala). `unverifiable`: Art of War
+    (1.12M on the 100th-percentile Retribution#6). `unverifiable`: Art of War
     (its removals don't sit at a duration). No `wrong` rows.
   - [deathknight-frost.md](deathknight-frost.md): phase 3
     done 2026-10-17 on the 31 Frost DK player-pulls on disk (one top
-    Vashnik kill fetched: 眼口补偿器 78hvzrVRXKn6NYMa). Built in
+    Vashnik kill fetched: FrostDK#14 78hvzrVRXKn6NYMa). Built in
     lib/damage/wow/specs/frostdk.ts: Killing Machine lost (expiries and
     Empower Rune Weapon at two stacks, valued as an Obliterate with it
     less one without; moved from procs.ts), Rime overwritten, Frostscythe
@@ -211,7 +211,7 @@ in this folder holds the detail; this file is the running summary.
     much). Kept `wrong`: Crimson Tempest spread, Mutilate after Vanish,
     the two Deathmark / Kingsbane alignment rows. Not built: Improved
     Garrote overwritten (priced by Deathmark), Fan of Knives on one enemy.
-    For the user: Kingsbane drift reads 777k on the 99.8th Ireath, who
+    For the user: Kingsbane drift reads 777k on the 99.8th Assassination#7, who
     opened his whole burst at 0:19.
   - [hunter-marksmanship.md](hunter-marksmanship.md): stale
     (declares 11.0.5, active 2026). Phase 3 done 2026-10-17: Precise
@@ -267,7 +267,7 @@ in this folder holds the detail; this file is the running summary.
     2026-10-17 on the 45 Shadow player-pulls on disk (none fetched; all
     Archon, so the Voidweaver rows can't be measured). Engine fix:
     clipped Mind Flay / Mind Flay: Insanity read as idle (game.ts tick
-    counts; Kleenonean's delays 2.22M → 0.91M). Halo and Voidform were
+    counts; Shadow#7's delays 2.22M → 0.91M). Halo and Voidform were
     worth 0 a use: Halo now has its hit id, Voidform a value from the
     presses its window adds (specs/shadow.ts); both `burstHold`. No spec
     check built: Insidious Ire coverage and Madness uptime fire on the
@@ -279,7 +279,7 @@ in this folder holds the detail; this file is the running summary.
     (specs/subtlety.ts): "Big finisher without Ancient Arts" (Secret
     Technique, Coup de Grace or a Darkest Night Eviscerate without the
     buff that echoes it, net of a builder first and a GCD's delay: top
-    0–0.87M but Zikli 2.58M, weak 0.27–4.37M), "Secret Technique just before Shadow Dance", the
+    0–0.87M but Subtlety#17 2.58M, weak 0.27–4.37M), "Secret Technique just before Shadow Dance", the
     Shadow Dance window; Shadow Dance tracked (two charges, 20s);
     Shadow Blades and Goremaw's Bite valued by their hits (were 0); the
     Energy cap without the clones' Secret Technique casts (top players
@@ -292,7 +292,7 @@ in this folder holds the detail; this file is the running summary.
     player the same Stormbringer / Ascendance build, nobody presses Doom
     Winds or takes Hot Hand, Surging Totem or Primordial Storm). Built
     (specs/enhancement.ts): Ascendance tracked (120s, valued by its window:
-    top none, Macroos 5.96M), Voltaic Blaze tracked (10s: top 42–147k, weak
+    top none, Enhancement#8 5.96M), Voltaic Blaze tracked (10s: top 42–147k, weak
     up to 774k), "Maelstrom Weapon capped" (a non-spending press at 10
     stacks: top 118–291k, weak up to 1.01M), "Idle in Ascendance", Flame
     Shock uptime; Stormsurge expiry (procs.ts). Engine: a Stormstrike's
@@ -304,14 +304,14 @@ in this folder holds the detail; this file is the running summary.
     Primordial Storm rows, for want of a log of those builds.
   - [warlock-destruction.md](warlock-destruction.md): phase 3
     done 2026-10-17 on 34 player-pulls already on disk (four 99.4–99.8th
-    Entombed Sentinels kills, 20 others, the static's Wyrmtongues; every
+    Entombed Sentinels kills, 20 others, the static's Warlock#9; every
     player Hellcaller with Shadowburn, Soul Fire and Crashing Chaos; nobody
     casts Immolate, Channel Demonfire or takes Grimoire of Sacrifice).
-    Built (specs/destruction.ts): Havoc held (top 0–245k, Neerthus 1.09M,
-    Wyrmtongues 89–449k on four of six pulls); Summon Infernal and
+    Built (specs/destruction.ts): Havoc held (top 0–245k, Destruction#14 1.09M,
+    Warlock#9 89–449k on four of six pulls); Summon Infernal and
     Malevolence valued per use (were worth 0, so their drift never
     reported); Havoc on the main target no longer counts casts after the
-    other enemies died (Phycookie 1.36M → 0). Backdraft and Havoc on the
+    other enemies died (Destruction#15 1.36M → 0). Backdraft and Havoc on the
     main target moved there from ranged.ts. Not built: Conflagrate capped
     (recharge not pinnable, near the top players' floor). Proposed
     `wrong`: Shadowburn efficiency and kill reset (no cooldown). Kept
@@ -361,13 +361,13 @@ in this folder holds the detail; this file is the running summary.
     game.ts), and The Hunt, Hungering Slash and Voidblade's 0.5s GCD were
     survey misses: top players 82% → 91–94% GCD uptime. Built
     (specs/devourer.ts): Void Metamorphosis window (top 0–374k, weak up to
-    1.70M), Eradicate overwritten (Xaêro 1.01M). Not built: Void Ray cut
+    1.70M), Eradicate overwritten (Devourer#22 1.01M). Not built: Void Ray cut
     short, Voidstep (negligible), Reap / Cull counts (no model), The Hunt's
     value (fires on every top player). Proposed `wrong`: smuggled Reaper's
     Toll, Fury at the cap.
   - [hunter-survival.md](hunter-survival.md): phase 3 done
-    2026-10-17 on 13 Survival player-pulls (top Joeexotíc, Дэсака,
-    Calemba, Glemon; 20th-percentile Fugginmoo, Imjustpika, Huntâbow).
+    2026-10-17 on 13 Survival player-pulls (top Survival#8, Survival#12,
+    Survival#3, Survival#5; 20th-percentile Survival#4, Survival#7, Survival#6).
     Built in lib/damage/wow/specs/survival.ts: Tip of the Spear wasted,
     spender without Tip, Takedown held (60/75/90s by talent, replacing the
     tracked Takedown worth 0 a use), Moonlight Chakram expired (15s on
@@ -378,9 +378,9 @@ in this folder holds the detail; this file is the running summary.
     (no clip found), Swipe misses, Takedown stacks at cast; unverifiable:
     Sentinel's Mark (not fetched), bomb recharge.
   - [mage-fire.md](mage-fire.md): phase 3 done 2026-10-17 on
-    12 Fire player-pulls (top Émptinêss, Tinghao, 小鸟游小埋 ×2, Broadum,
-    Экседо, Reinyy; weak Katbelle, Splean, Wardaalsahra, Sikeyzlol,
-    Portalscroll), 11 Sunfury, 1 Frostfire. Built in
+    12 Fire player-pulls (top Fire#9, Fire#7, Fire#11 ×2, Fire#1,
+    Fire#10, Fire#4; weak Fire#2, Fire#6, Fire#8, Fire#5,
+    Fire#3), 11 Sunfury, 1 Frostfire. Built in
     lib/damage/wow/specs/fire.ts: Fire Blast under Hot Streak (top 0–304k,
     weak up to 1.60M), Combustion window repriced by its own premium per
     press (top none, weak up to 2.25M), a value for the tracked Combustion
@@ -390,8 +390,8 @@ in this folder holds the detail; this file is the running summary.
     Shimmer, precast delay, Meteor held. Kept `wrong` (four rows) for the
     user's review.
   - [mage-frost.md](mage-frost.md): phase 3 done 2026-10-17 on
-    21 Frost player-pulls (top Zhenglanxin, Choechoi ×2, 악용유저,
-    夏夜椿湫, Serasín; weak Purer, Mabho, Raisedxfist), Spellslinger on
+    21 Frost player-pulls (top FrostMage#18, FrostMage#3 ×2, FrostMage#20,
+    FrostMage#19, FrostMage#14; weak FrostMage#11, FrostMage#8, FrostMage#12), Spellslinger on
     Entombed Sentinels, Frostfire on three Vashnik players, no Icy Veins.
     Built: Fingers of Frost wasted (frostmage.ts; top 0–199k, others up to
     2.94M), Fingers of Frost expiry (procs.ts, 15s), the tracked Frozen Orb
@@ -404,7 +404,7 @@ in this folder holds the detail; this file is the running summary.
     damage). Kept `wrong` (Ray of Frost ticks, Comet Storm targets) for
     the user's review.
   - [paladin-holy.md](paladin-holy.md): phase 3 done
-    2026-10-17 (18 player-pulls, top 三系精通骑, Stillw, Clarius). No
+    2026-10-17 (18 player-pulls, top HolyPal#6, HolyPal#5, HolyPal#1). No
     check built: every damage press has a cooldown, so the heal-GCD
     check's Judgment filler is gone (heal GCDs price at 0, or at a Shield
     of the Righteous near the paladin's own; top 0.25–2.27M → 0–20k).
@@ -412,20 +412,20 @@ in this folder holds the detail; this file is the running summary.
     Avenging Wrath / Divine Toll drift, Imbued Infusions; `wrong`:
     Crusader's Might.
   - [priest-discipline.md](priest-discipline.md): phase 3 done
-    2026-10-17 (10 player-pulls, top Jennerpriest, Busiekk, Pigie). Built:
+    2026-10-17 (10 player-pulls, top Discipline#5, Discipline#1, Discipline#7). Built:
     Power Infusion drift (tracked-cooldowns.ts, Twins pairs merged; fires
-    on Busiekk 1.58M). Radiance and Flash Heal no longer judged by their
+    on Discipline#1 1.58M). Radiance and Flash Heal no longer judged by their
     own heal (Atonement applicators). Proposed `no-damage`: Ultimate
     Penitence; Penance bolts `unverifiable`; Shadow Word: Pain uptime is
     full on everyone.
   - [priest-holy.md](priest-holy.md): phase 3 done 2026-10-17
-    (20 player-pulls, top Jakbcastin, Chai, Tobii). **The heal-GCD check
+    (20 player-pulls, top HolyPriest#3, HolyPriest#1, HolyPriest#5). **The heal-GCD check
     is off for Holy Priest, for the user to approve or reject** (top
     players 1.3–4.3M at Smite, ~9× their damage). Power Infusion drift
     added.
   - [rogue-outlaw.md](rogue-outlaw.md): phase 3 done
-    2026-10-17 (17 player-pulls, top Nøwyouseemee, Scoreboard, Âv,
-    Decapre, 저는싸이코입니다, 云梦默). Built: finisher below 6 combo points
+    2026-10-17 (17 player-pulls, top Outlaw#8, Outlaw#10, Outlaw#13,
+    Outlaw#3, Outlaw#16, Outlaw#14). Built: finisher below 6 combo points
     (outlaw.ts), Opportunity expiry (procs.ts), Preparation a GCD press
     (game.ts). **The Energy cap check is off for Outlaw, for the user to
     approve or reject** (Energy never limits it; top players read
@@ -433,7 +433,7 @@ in this folder holds the detail; this file is the running summary.
     Strike with Opportunity up. Adrenaline Rush recharge left unbuilt: no
     Restless Blades rule fits the log.
   - [warrior-protection.md](warrior-protection.md): phase 3
-    done 2026-10-17 (23 player-pulls, top Boost, Graf, Enàver, Sense).
+    done 2026-10-17 (23 player-pulls, top ProtWar#1, ProtWar#6, ProtWar#5, ProtWar#9).
     Built (protwarrior.ts): Avatar held (90s less 1s per 20 Rage, fires
     on none), Shield Slam held (the "Shield Slam!" ready buff run out;
     top none, weak 23–97k), Rage at the cap (the shared check, wired:

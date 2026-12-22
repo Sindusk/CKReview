@@ -14,7 +14,7 @@
 //                      target. Names filter by substring.
 //
 // Example (the DNC checks in lib/damage/ffxiv/jobs/ranged.ts):
-//   node scripts/dump-player-events.js jN3XDrf2z8PmLgRJ "Vamp Fatale" 8 "Chauzey Solstice" --from 8:10 --to 8:45
+//   node scripts/dump-player-events.js jN3XDrf2z8PmLgRJ "Vamp Fatale" 8 "DNC" --from 8:10 --to 8:45
 //
 // Reads sampledata/ff/<code>/ or sampledata/wow/<code>/ (fetch it first,
 // docs/dev-tooling.md; scripts/lib/load-sample-pull.js picks the game).

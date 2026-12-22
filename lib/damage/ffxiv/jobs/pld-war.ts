@@ -117,7 +117,7 @@
 // bosses jumped for Insane Air, movement; 8:33's at the kill); Sepulchre
 // 19/20 (the kill); 6:50-6:57 (1.7s gap, Shield Lobs at 6:52 and 6:55,
 // 140k) counted as his, raised with the user: the other melee hit Deep
-// Blue then, but Kade's CABrk9zXLfJG8h6R kill has a 3.5s gap at 6:50.7
+// Blue then, but PLD's CABrk9zXLfJG8h6R kill has a 3.5s gap at 6:50.7
 // too, before the arena divides at 6:56.
 // Rechecked on the same report's The Tyrant kill (Pull 2, 2026-10-15).
 // Matched: its Fight or Flight misses one for one (6:13 and 9:17 at 7/8;
@@ -325,7 +325,7 @@ const atonementChainDropped: JobCheck = (ctx) => {
       if ((ctx.player.buffs ?? []).some((x) => x.abilityId === sid && x.buffStatus !== "removed" && Math.abs(x.timestamp - e.timestamp) <= PROC_CONSUME_MS)) continue;
       // Run out (2026-10-16): counted here too, not left to checkProcs,
       // which skips these statuses (its consumer inference failed when the
-      // chain was mostly dropped: 7jtwv9aVpJmDbCXk Ryoko Yui, Atonement
+      // chain was mostly dropped: 7jtwv9aVpJmDbCXk PLD, Atonement
       // Ready used 3 of 15, 8 run out, none reported; xivanalysis 3 / 15).
       // A removal with neither a cast nor its expiry is a death's strip.
       const applied = [...(ctx.player.buffs ?? [])].reverse().find((x) => x.abilityId === sid && x.buffStatus !== "removed" && x.timestamp < e.timestamp);
@@ -355,7 +355,7 @@ const atonementChainDropped: JobCheck = (ctx) => {
 // Fight or Flight as above (the window finding counts the 25%, and read
 // those steps as "used outside the window"). xivanalysis's Confiteor
 // timeout watches only Confiteor Ready, always used on the samples.
-// 7HVZra4GNRxfpKzT (Koneko Ashi): Requiescat 4:24.9, Confiteor 4:26.6,
+// 7HVZra4GNRxfpKzT (PLD): Requiescat 4:24.9, Confiteor 4:26.6,
 // Blade of Faith 4:41.0, a Holy Spirit took a stack at 4:48.2, ran out
 // 4:56.2 with Blade of Truth and Valor never pressed.
 const REQUIESCAT_STEPS = ["CONFITEOR", "BLADE_OF_FAITH", "BLADE_OF_TRUTH", "BLADE_OF_VALOR"].filter((x) => A[x]);
@@ -424,8 +424,8 @@ export const PLD_CHECKS: JobCheck[] = [fightOrFlight, pldAoeCombo, atonementChai
 // charges. 43 of the 164 Warrior pulls on disk sat at two charges for
 // 15s+ before forced time was taken out (2026-10-16). A spender pressed
 // at two charges wasted its refund, which counts as 5s more held.
-// Against xivanalysis on L9BzKkD2nxcVgHTC Necron pull 18 (Widow
-// Shadowimage): its checklist says 4 / 7, the app 1 lost (111.5s held:
+// Against xivanalysis on L9BzKkD2nxcVgHTC Necron pull 18 (WAR):
+// its checklist says 4 / 7, the app 1 lost (111.5s held:
 // Infuriate at 0:05 and 0:14, then not until 3:12). Its 7 assumes refunds
 // the player never earned (200 Beast gauge lost at the cap, few Fell
 // Cleaves) and runs to the wipe's end; not adopted.

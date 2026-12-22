@@ -5,13 +5,13 @@
 // (docs/wowa-audit/rogue-outlaw.md; WoWAnalyzer's Outlaw is `lagging`,
 // 12.0.7, partly maintained), every rule valued as damage lost. Measured
 // 2026-10-17 on 17 Outlaw player-pulls, all Mythic kills: the top parses
-// Nøwyouseemee and Âv (9XD63Z1tFWKmvCAG, Vashnik 98.8th / 91.9th),
-// Scoreboard (LnNK1CxVJZQ9kfX3, 100th), Decapre (VJgMTWKFBA7n1j3p, 97.7th),
-// 저는싸이코입니다 (M4vNdFBK8Yacb9mC, Entombed Sentinels 100th), 云梦默
-// (6y7k1CLj3ABbmVJK, 99th); the weaker Nicsterkins (cpdvJRj9g3WAThzx,
-// Vashnik and Sentinels, 1–5th), Lobotomi (RFh1Cp4xdL6aY9qt), 步玎
-// (tdPcqXCya18rzVZK), Soulsick (PzG3QDc4g7AKdJw8); and Buffoutlaw,
-// Loktark, Buckaneering, Ilikesneakin, Rosey, Stabbybuddy (on disk
+// Outlaw#8 and Outlaw#13 (9XD63Z1tFWKmvCAG, Vashnik 98.8th / 91.9th),
+// Outlaw#10 (LnNK1CxVJZQ9kfX3, 100th), Outlaw#3 (VJgMTWKFBA7n1j3p, 97.7th),
+// Outlaw#16 (M4vNdFBK8Yacb9mC, Entombed Sentinels 100th), Outlaw#14
+// (6y7k1CLj3ABbmVJK, 99th); the weaker Outlaw#7 (cpdvJRj9g3WAThzx,
+// Vashnik and Sentinels, 1–5th), Outlaw#5 (RFh1Cp4xdL6aY9qt), Outlaw#15
+// (tdPcqXCya18rzVZK), Outlaw#11 (PzG3QDc4g7AKdJw8); and Outlaw#2,
+// Outlaw#6, Outlaw#1, Outlaw#4, Outlaw#9, Outlaw#12 (on disk
 // before). Spell ids are from those logs' masterData.
 //
 // Talents (casts and buffs): every player Trickster (Coup de Grace,
@@ -26,10 +26,10 @@
 // ── No Energy cap check ────────────────────────────────────────────────
 // Energy never limits Outlaw. Presses below 45 Energy (a Sinister Strike):
 // 0–1 on 11 of 17 player-pulls; GCDs late with the Energy barely there: 0
-// on 12 of 17, at most 14s (Nicsterkins, at the cap on 3% of presses).
-// The players most often at the cap (Buckaneering 21%, Soulsick 20%,
-// Nøwyouseemee 12% of presses) never waited on Energy. The shared
-// primaryResourceCapFindings read top 0–1.32M (Âv 1.32M, Nøwyouseemee
+// on 12 of 17, at most 14s (Outlaw#7, at the cap on 3% of presses).
+// The players most often at the cap (Outlaw#1 21%, Outlaw#11 20%,
+// Outlaw#8 12% of presses) never waited on Energy. The shared
+// primaryResourceCapFindings read top 0–1.32M (Outlaw#13 1.32M, Outlaw#8
 // 1.11M) and weak 64k–1.13M, from Blade Rush pressed at the cap and
 // Adrenaline Rush pressed at 200 (it raises the cap to 250: nothing lost).
 // So melee.ts gives Outlaw this file's checks in its place (pending the
@@ -48,12 +48,12 @@
 // that finisher: its own hits at 7 points ÷ 7 (Dispatch 11–18k, Between
 // the Eyes 17–35k, Coup de Grace 11–17k). Lenient: short of 7 would be
 // more, and the top players spend at 6 on 20–30% of finishers.
-// Measured (lost a pull): top Scoreboard, Nøwyouseemee, Âv, 저는싸이코입니다
-// none; Decapre 27k (2); 云梦默 159k (7, a 3-point Dispatch at 0:02 and
-// Coups de Grace at 5 points: 0:38, 1:34, 1:43, 2:30). Weaker: Nicsterkins
+// Measured (lost a pull): top Outlaw#10, Outlaw#8, Outlaw#13, Outlaw#16
+// none; Outlaw#3 27k (2); Outlaw#14 159k (7, a 3-point Dispatch at 0:02 and
+// Coups de Grace at 5 points: 0:38, 1:34, 1:43, 2:30). Weaker: Outlaw#7
 // 342k on Vashnik (24: Between the Eyes at 5 points 0:30, 0:36, 0:47),
-// 266k on Sentinels (14), Soulsick 152k, Buckaneering 149k, Lobotomi 93k,
-// Stabbybuddy 42k, Buffoutlaw 28k, Rosey 24k. Small but one-sided.
+// 266k on Sentinels (14), Outlaw#11 152k, Outlaw#1 149k, Outlaw#5 93k,
+// Outlaw#12 42k, Outlaw#2 28k, Outlaw#9 24k. Small but one-sided.
 //
 // ── Measured and not built ─────────────────────────────────────────────
 // - Adrenaline Rush held (Restless Blades): a use is worth a lot (the
@@ -67,11 +67,11 @@
 //   use. Killing Spree and Blade Rush share the reduction.
 // - Roll the Bones down: top 91–100% up, weak to 60%, but mostly dead
 //   time or an opener rolled with Adrenaline Rush's Loaded Dice (top
-//   players too: Decapre 0:24), and a roll's worth doesn't show: Sinister
-//   Strike does the same with one up as without (Loktark 45k vs 44k,
-//   Stabbybuddy 34k vs 41k).
+//   players too: Outlaw#3 0:24), and a roll's worth doesn't show: Sinister
+//   Strike does the same with one up as without (Outlaw#6 45k vs 44k,
+//   Outlaw#12 34k vs 41k).
 // - Sinister Strike with Opportunity up: the top players do it as much
-//   (Âv 27 of 100), and Opportunity never re-procs while held.
+//   (Outlaw#13 27 of 100), and Opportunity never re-procs while held.
 // - Opportunity running out: procs.ts (12s).
 
 import type { JobCheck, Moment } from "../../types";

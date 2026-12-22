@@ -217,7 +217,7 @@ by median or worst pull.
 "do together" card naming both: an Intervention that replaces the
 receiving tank's Rampart, or one tank invulning a dual buster so the
 other keeps their cooldowns. The card says who casts on whom, for
-example "Kade → Alice: Heart of Corundum".
+example "Bob → Alice: Heart of Corundum".
 
 ## UI
 
@@ -231,7 +231,7 @@ window controls. It's visual-first, like the reworked Analysis view.
    Rampart   ━━━━━          ━━━━━
    Guardian       ━━━━━━
    Hallowed                          ▓▓▓
- OT Kade (GNB)  ▁▁▁▁▁▃▁▁▁▁▂▂▂▁▁█▇▁▁▁▁▁▁▂▁▁
+ OT Bob (GNB)   ▁▁▁▁▁▃▁▁▁▁▂▂▂▁▁█▇▁▁▁▁▁▁▂▁▁
    HoC→Alice  ┃     ┃     ┃     ┃
  Busters  [Hardcore #1 · 24% · good] [Plummet #1 · 8% · under] [Ultrasonic #2 · invuln]
  Unused   Holy Sheltron ≈ 4 (≈ 30% HP)

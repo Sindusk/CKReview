@@ -4,15 +4,15 @@
 // potions, the tracked The Hunt). Built in the WoWAnalyzer audit's phase 3
 // (docs/wowa-audit/demonhunter-devourer.md), every rule valued as damage
 // lost. Measured 2026-10-17 on 47 Devourer player-pulls, all Mythic kills
-// of Entombed Sentinels and Vashnik: the top parses Limofans
-// (VbAHWZDdPwJBajmx, Vashnik 100th), Caukyy (JdNq6WVXbvmxDgH9, Vashnik
-// 99.9th, with Watchmedh), Vathiondh (9Nfcjg6rnRkYpd2Q, Entombed Sentinels
-// 100th, with Velfurian and Vålkwing), Influka (PYaN4FW3VXKDThmL, 99.9th),
-// Felstalker (JQVkMCb8T324yWca, 99.0th), Pve (96.2nd), Freakerino (96.1st),
-// Likdh (92.6th), Ercege (z8rQ23NBy4LwM6PZ, Vashnik 92.2nd); the weaker
-// Vargona (X618LRt7hPqzbVJj, Vashnik 3.6th), Daimian (VBPkNJnWMdZx8wQ1,
-// Entombed Sentinels 4.3rd), Hoodh (7pFPAqzc2NHLXjwZ, 7.7th), 月满夜丶
-// (wPmFHVKRQb31X97z, 8.7th), Jexro (a4kX1DNT27yHGvqJ, 9.9th), 氺蘭斯氺
+// of Entombed Sentinels and Vashnik: the top parses Devourer#14
+// (VbAHWZDdPwJBajmx, Vashnik 100th), Devourer#2 (JdNq6WVXbvmxDgH9, Vashnik
+// 99.9th, with Devourer#21), Devourer#18 (9Nfcjg6rnRkYpd2Q, Entombed Sentinels
+// 100th, with Devourer#19 and Devourer#20), Devourer#9 (PYaN4FW3VXKDThmL, 99.9th),
+// Devourer#6 (JQVkMCb8T324yWca, 99.0th), Devourer#16 (96.2nd), Devourer#7 (96.1st),
+// Devourer#13 (92.6th), Devourer#5 (z8rQ23NBy4LwM6PZ, Vashnik 92.2nd); the weaker
+// Devourer#17 (X618LRt7hPqzbVJj, Vashnik 3.6th), Devourer#4 (VBPkNJnWMdZx8wQ1,
+// Entombed Sentinels 4.3rd), Devourer#8 (7pFPAqzc2NHLXjwZ, 7.7th), Devourer#24
+// (wPmFHVKRQb31X97z, 8.7th), Devourer#10 (a4kX1DNT27yHGvqJ, 9.9th), Devourer#25
 // (A49h3gvBnRYHZQNX, 10.9th) and 30 more between. Percentiles are WCL's
 // Devourer ranking. Spell ids are from those logs' masterData.
 //
@@ -31,13 +31,13 @@
 // faster until it empties and the window ends (~43s, median). Neither the
 // transformation nor Eradicate is ever logged as a cast: game.ts adds both
 // as presses (devourerUnlogged), which closed the ~1s after each Void Ray
-// that had read as idle (Konudh 82% → 92% GCD uptime).
+// that had read as idle (Devourer#11 82% → 92% GCD uptime).
 //
 // ── Void Metamorphosis window (metaWindow) ─────────────────────────────
 // A GCD inside the window is worth more: the player's GCD damage there ÷
 // their GCD uses there (Eradicate's hits included) ran 1.12–2.36× one
-// outside (Limofans 323k vs 165k, Caukyy 297k vs 136k, Vathiondh 195k vs
-// 157k; Vargona 270k vs 124k); the raw damage rate 1.8–5.6× (Meteors and
+// outside (Devourer#14 323k vs 165k, Devourer#2 297k vs 136k, Devourer#18 195k vs
+// 157k; Devourer#17 270k vs 124k); the raw damage rate 1.8–5.6× (Meteors and
 // procs lined up with it). observedWindowBonus can't read it: the window
 // swaps the presses (Devour, Cull, Collapsing Star, its own Void Ray id
 // 1214595), so few hits compare. burstGcdFindings counts the GCDs that
@@ -46,14 +46,14 @@
 // the window's GCD value over the player's average GCD at that moment (the
 // gap check prices the rest). Lenient: idle there also costs Fury, which
 // can end the window sooner; not counted.
-// Measured (lost a pull): top Vathiondh, Influka none, Likdh 25k,
-// Freakerino 38k, Ercege 60k, Pve 80k, Felstalker 109k (2:44, 28 of 33;
-// his other windows mostly Vitriolic Stasis, forced), Konudh 215k, Caukyy
-// 217k (2:59, 42 of 44 GCDs), Limofans 374k (1–2 GCDs short a window at
+// Measured (lost a pull): top Devourer#18, Devourer#9 none, Devourer#13 25k,
+// Devourer#7 38k, Devourer#5 60k, Devourer#16 80k, Devourer#6 109k (2:44, 28 of 33;
+// his other windows mostly Vitriolic Stasis, forced), Devourer#11 215k, Devourer#2
+// 217k (2:59, 42 of 44 GCDs), Devourer#14 374k (1–2 GCDs short a window at
 // 432k a GCD inside, 330k average: Reaper's Toll's hits count);
-// weaker 稳重不失奔放 1.70M, Nyxh 1.38M (4:35, 27 of 36), Hoodh 1.34M,
-// Burningpain 1.22M, 月满夜丶 1.20M, Vargona 1.19M (4:05, 8 of 15), Jexro
-// 552k, Daimian 492k; 氺蘭斯氺 none (forced).
+// weaker Devourer#26 1.70M, Devourer#15 1.38M (4:35, 27 of 36), Devourer#8 1.34M,
+// Devourer#1 1.22M, Devourer#24 1.20M, Devourer#17 1.19M (4:05, 8 of 15), Devourer#10
+// 552k, Devourer#4 492k; Devourer#25 none (forced).
 // WoWAnalyzer grades the same idle as a share of each window (98% for
 // perfect); the app prices only the window's surplus.
 //
@@ -63,40 +63,40 @@
 // out in the samples (1,287 removals: every one without a hit is a 0.02s
 // flicker, the kill, or the buff carried across a transformation's start
 // or end), but a Void Ray that ends while one is still unspent refreshes it,
-// and the old one is gone: Xaêro (KB1a9CWc6pT4VGqA, 70th) entered the
+// and the old one is gone: Devourer#22 (KB1a9CWc6pT4VGqA, 70th) entered the
 // transformation holding one (0:13.26) and pressed Void Ray first; the new
 // one replaced it at 0:16.12. Each is a lost Eradicate press for the GCD it
 // would have taken: the player's Eradicate (its hits ÷ its presses,
 // 341–623k) less their average GCD there.
-// An overwrite whose held span was mostly forced isn't counted (Promidh
+// An overwrite whose held span was mostly forced isn't counted (DemonHunter#5
 // JvQpZk3CXj78Dx2f 0:57, a Void Ray through Vitriolic Stasis).
-// Measured: Xaêro 5 a pull, 1.01M; Goodlookin (6Bpq1FmA9aH4WQxc) 2, 336k;
-// one each for Caukyy (99.9th, 6:19) 207k, 紫色小猪 269k, Ribblez 229k,
-// Purekenny 160k; the other 29 Eradicate players none.
+// Measured: Devourer#22 5 a pull, 1.01M; DemonHunter#3 (6Bpq1FmA9aH4WQxc) 2, 336k;
+// one each for Devourer#2 (99.9th, 6:19) 207k, Player#25 269k, DemonHunter#7 229k,
+// DemonHunter#6 160k; the other 29 Eradicate players none.
 //
 // ── Measured and not built (numbers in the ledger) ─────────────────────
 // - Void Ray cut short: 1,502 of ~1,650 channels land 20 tick instants on
 //   their target, and 95 of the 113 with a press at the buff's removal do
 //   too; under 18 ticks ~35 times in 47 pulls. Negligible.
 // - Fury at the cap outside the transformation: top players cast at 120 as
-//   often as the weak (Caukyy 7.3 a minute, Ercege 7.3, Limofans 6.2;
-//   Vargona 1.1, Daimian 8.8). Void Ray waits on its cooldown (4.3s+
+//   often as the weak (Devourer#2 7.3 a minute, Devourer#5 7.3, Devourer#14 6.2;
+//   Devourer#17 1.1, Devourer#4 8.8). Void Ray waits on its cooldown (4.3s+
 //   apart, p05), not on Fury; inside the window Fury sits at the cap by
 //   design.
 // - Reaper's Toll smuggled into the transformation (Voidblade or The Hunt
-//   pressed just before it): no extra Toll in the window (Vathiondh 5 and 6
-//   without, 4–7 with; Influka 5–6 either way), and both 99.9–100th players
+//   pressed just before it): no extra Toll in the window (Devourer#18 5 and 6
+//   without, 4–7 with; Devourer#9 5–6 either way), and both 99.9–100th players
 //   skip it in 2–3 of 5 windows.
 // - Reap / Cull counts: no recharge model (Moment of Craving resets it
 //   after every Void Ray); rates don't separate within a build.
-// - Voidstep (6.0s; Vengeful Retreat spends it): ~14k a use; Limofans
+// - Voidstep (6.0s; Vengeful Retreat spends it): ~14k a use; Devourer#14
 //   spends none of 22.
 // - The Hunt (tracked, 91s): worth 0 a use (its hits log under 1246169
 //   and 1246168), so it never reports, and left so: every one of the 9
 //   players who take it presses it only 1–3 times a pull, the top ones too
-//   (Felstalker 3 in 5:17, a 146s hold; Limofans 3 in 6:21, 181s), 9 of
+//   (Devourer#6 3 in 5:17, a 146s hold; Devourer#14 3 in 6:21, 181s), 9 of
 //   the 23 presses just before a transformation (which resets it), so
-//   valued it would fire on them as on the weak (Kraa 2 in 7:00).
+//   valued it would fire on them as on the weak (Devourer#12 2 in 7:00).
 
 import type { JobCheck, Moment } from "../../types";
 import { finding, type PlayerCheckContext } from "../../checks";

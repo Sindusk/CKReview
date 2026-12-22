@@ -45,7 +45,7 @@
 //   The overwrite names the cast nearest the refresh that isn't the proc's
 //   own consumer (GKnDWAxdbmhNaV7c 10:15, user VOD review 2026-11-06:
 //   Tillana, 0.54s before the Fan Dance that re-rolled Threefold, was named).
-//   Same study, Chauzey: the two GCDs before Technical Step (1:52, 7:51)
+//   Same study, RDM: the two GCDs before Technical Step (1:52, 7:51)
 //   were judged on Cascade vs Saber Dance vs an early Technical. Early
 //   Technical lands its Finish ~5s before the party's buffs (~50-95k);
 //   Saber Dance there is worth it only with Esprit to spare (1:52, an
@@ -437,28 +437,28 @@ export const PROC_REPLACES = new Map(([
   // A lost Tendo leaves the plain Midare (its Kaeshi's upgrade not counted).
   ["TENDO_SETSUGEKKA", "MIDARE_SETSUGEKKA"],
   // A lost Sacred Sight stack leaves a Glare III in its slot
-  // (3HrGydmRZApkCtXz Chizu Wu: 3 stacks out at 7:14.1 read 191k whole).
+  // (3HrGydmRZApkCtXz WHM: 3 stacks out at 7:14.1 read 191k whole).
   ["GLARE_IV", "GLARE_III"],
 ] as const).filter(([a, b]) => A[a] && A[b]).map(([a, b]) => [A[a].id, A[b].id]));
 
 // Declared consumers (DamageGame.procConsumers), from xivanalysis's
-// war/Procs.tsx. L9BzKkD2nxcVgHTC Necron pull 18 (Widow Shadowimage): two
+// war/Procs.tsx. L9BzKkD2nxcVgHTC Necron pull 18 (WAR): two
 // of three Primal Rend Ready ran out (1:38.8, 3:17.2), so the one consumed
 // fell under the inference's 60% and neither drop was reported
 // (xivanalysis: "You missed 2 uses of Primal Rend"). A lost Primal Rend
 // also loses the Primal Ruination it unlocks; that isn't valued here.
 export const PROC_CONSUMERS = new Map(([
   ["PRIMAL_REND_READY", "PRIMAL_REND"], ["PRIMAL_RUINATION_READY", "PRIMAL_RUINATION"], ["WRATHFUL", "PRIMAL_WRATH"],
-  // x7z6cyRZBQYD3nrL (Setzuna Meio): stacks split 11 Fell Cleave / 7
+  // x7z6cyRZBQYD3nrL (WAR): stacks split 11 Fell Cleave / 7
   // Decimate on two bosses, under the 60% the inference needs, so the 4:45
   // and 6:38 expiries went unjudged (xivanalysis: 6 stacks expired).
   // Decimate stays an accepted alternative (PROC_CONSUMER_ALT_SHARE).
   ["INNER_RELEASE", "FELL_CLEAVE"],
-  // 9zdH43vCn8Dr2Nqm (Iloya Maeve): Hammer Time ran out with its stacks
+  // 9zdH43vCn8Dr2Nqm (PCT): Hammer Time ran out with its stacks
   // at 0:33.3, 2:14.9, 4:22.6, unjudged (the three Hammers split its
   // removals). Valued against Fire in Red (PROC_REPLACES).
   ["HAMMER_TIME", "HAMMER_STAMP"],
-  // Mg4p7XG9dtrLVwBf (Momo First): Sonic Break once, Ready to Break ran
+  // Mg4p7XG9dtrLVwBf (GNB): Sonic Break once, Ready to Break ran
   // out 6 times, unjudged (1 of 7 removals; xivanalysis 1 / 10).
   ["READY_TO_BREAK", "SONIC_BREAK"],
   // Refulgent Arrow can't be pressed without Hawk's Eye (checks.ts reads a
@@ -471,7 +471,7 @@ export const PROC_CONSUMERS = new Map(([
   // VhyrDATFKNGt8f6M's Samurai let 4 run out and never pressed Ogi
   // Namikiri, so nothing inferred a consumer.
   ["OGI_NAMIKIRI_READY", "OGI_NAMIKIRI"],
-  // VhyrDATFKNGt8f6M (Heddy Donc): Tendo split 5 Tendo Setsugekka / 5
+  // VhyrDATFKNGt8f6M (VPR): Tendo split 5 Tendo Setsugekka / 5
   // Tendo Goken, under the 60%, so the one from Meikyo at 4:42.4 that ran
   // out at 5:13.1 went unjudged (xivanalysis: Tendos 20 / 22). Tendo Goken
   // stays an accepted alternative.
@@ -493,7 +493,7 @@ export const PROC_CONSUMER_FALLBACK = new Map(([
 ] as const).filter(([a, b]) => A[a] && A[b]).map(([a, b, ratio]) => [A[a].id, { refId: A[b].id, ratio }]));
 
 // DamageGame.procsClearedByGcd. Mg4p7XG9dtrLVwBf Red Hot and Deep Blue
-// (Momo First): Ready to Raze cleared by Demon Slice 9 times, Ready to Rip
+// (GNB): Ready to Raze cleared by Demon Slice 9 times, Ready to Rip
 // by Fated Circle / Keen Edge / Reign of Beasts, Ready to Blast by Demon
 // Slice / Lightning Shot; none reached its expiry, so none was reported.
 export const PROCS_CLEARED_BY_GCD = new Set((["READY_TO_RIP", "READY_TO_TEAR", "READY_TO_GOUGE", "READY_TO_BLAST", "READY_TO_RAZE"] as const)
@@ -856,7 +856,7 @@ const devilmentMisaligned: JobCheck = (ctx): DamageFinding[] => {
 // uptime): the partner's Standard Finish and Devilment are lost while the
 // Dancer has theirs up and no party member carries the partner copy from
 // them. Read from the partner side: FFLogs doesn't always log Closed
-// Position's removal on the Dancer (9d6QnCr7gzhyHfta The Tyrant, Co Coa
+// Position's removal on the Dancer (9d6QnCr7gzhyHfta The Tyrant, DNC
 // died 4:40.9; her Closed Position refreshes just stop), while the
 // partner's Dance Partner and Standard Finish are removed. This also
 // counts the wait after re-partnering: the new partner gets Standard
@@ -876,7 +876,7 @@ const devilmentMisaligned: JobCheck = (ctx): DamageFinding[] => {
 // Dancer's buffs than the best other living player would have is its own
 // finding (`partnerChoice`). Found 2026-10-18 in the 50
 // lowest Lindwurm II and The Tyrant Dancers: J2xNa9WqfQKgrMFw fight 9
-// (Ari Zubz pressed Ending at 3:50.0 and never re-partnered: three
+// (DNC#2 pressed Ending at 3:50.0 and never re-partnered: three
 // Devilments and every Standard Finish after it alone), 9d6QnCr7gzhyHfta
 // fight 3 (no partner from her 4:40.9 death to 7:28.3), RPj21aAXFkTf7hZt
 // fight 4 (Ending 1:55.2, Closed Position 2:04.9).
@@ -957,7 +957,7 @@ const dancePartnerLost: JobCheck = (ctx): DamageFinding[] => {
     const diedPartner = others.find((p) => (deadOf.get(p) ?? []).some((d) => Math.abs(d.startMs - st.startMs) <= PARTNER_DEATH_LAG_MS) &&
       sourceWindows(p, S.DANCE_PARTNER.id).some((w) => w.startMs < st.startMs && w.endMs >= st.startMs));
     // The Dancer's own death: dead windows end at the first cast back, which
-    // can come after the partner's Dance Partner drops (Co Coa: 4:40.9
+    // can come after the partner's Dance Partner drops (DNC: 4:40.9
     // death, Dance Partner off at 4:50.3).
     const ownDeath = ctx.dead.find((d) => d.startMs <= st.startMs + PARTNER_DEATH_LAG_MS && d.endMs >= st.startMs - 15_000);
     const raised = ownDeath !== undefined;

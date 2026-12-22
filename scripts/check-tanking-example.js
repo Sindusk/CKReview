@@ -23,7 +23,6 @@ const tp = requireTsFromRoot('lib/mitigation/tanking-plan.ts');
 const { FFXIV_MITIGATION: G } = requireTsFromRoot('lib/mitigation/ffxiv-catalog.ts');
 
 const CODE = 'jN3XDrf2z8PmLgRJ';
-const PLD = 'Kade Kansado';
 const GUARDIAN = { action: 36920, status: 1003829, r: 0.4, duration: 15_000 };
 const RAMPART = { action: 7531, status: 1001191, r: 0.2, duration: 20_000 };
 const BUSTER_MS = 100_000;
@@ -47,6 +46,7 @@ function damage(max, t, name, rawPct, type) {
   const payload = await store.loadSampleReport('ffl', CODE);
   const abilityMap = lt.buildFFLAbilityMap(payload.report.masterData.abilities);
   const src = lt.transformFFReportToPulls(payload.fightDataList, abilityMap, CODE).find((p) => p.name === 'Vamp Fatale' && p.result === 'Kill');
+  const PLD = src.players.find((p) => p.className === 'Paladin').name;
   const max = src.players.find((p) => p.name === PLD).damageTaken.find((e) => e.maxHealth).maxHealth;
   const taken = [
     damage(max, BUSTER_MS, 'Example Buster', 1.0, 1024),

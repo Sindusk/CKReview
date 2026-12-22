@@ -115,7 +115,7 @@
 //   Shared means one hit split between the tanks (user, 2026-10-11): each
 //   takes ~135% of max HP raw. A tank taking either Hot Impact alone takes
 //   the whole hit, ~250% raw, and the other tank nothing (opening: A6-A8
-//   +15 Kade alone, 211-252%; snaking: A28 +270 Kade alone without an
+//   +15 SAM alone, 211-252%; snaking: A28 +270 SAM alone without an
 //   invuln, 248%, survived; A29 +270 both, 131%/130%). The snaking one was
 //   soloed under an invuln in 50 of 52 pulls (OT Living Dead 26, MT
 //   Hallowed Ground 24).

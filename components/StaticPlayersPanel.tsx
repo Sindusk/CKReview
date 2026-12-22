@@ -4,7 +4,7 @@
 //
 // Manages canonical player identities for a static (StaticPlayerIdentity) —
 // merging two names together when someone's in-game name changes across
-// reports (e.g. "Salty Dango" -> "Kup'o Noodles"), and renaming the
+// reports (e.g. "Old Name" -> "New Name"), and renaming the
 // canonical display name afterward. See lib/static-player-identity.ts for
 // how names get auto-resolved to an identity at import time; this panel is
 // the only place that identity graph gets edited by hand.

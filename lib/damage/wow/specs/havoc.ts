@@ -5,16 +5,16 @@
 // Break, The Hunt and Metamorphosis cooldowns). Built in the WoWAnalyzer
 // audit's phase 3 (docs/wowa-audit/demonhunter-havoc.md), every rule valued
 // as damage lost. Measured 2026-10-17 on Entombed Sentinels Mythic kills:
-// the top parses Poetry (LckJC7GMhQvD6rdw, 99.9th), Maryjanedh
-// (Vr8dLPtFYWA4G1yg, 99.5th), Nereo (GndQ9VFWtLzNjKpk, 98.9th), Ldh
-// (baRCnPv62YQ1dJZN, 98.6th) and Vairuh (ACmXHMFtaPLR9k8w), with the other
-// Havoc players on those kills; the weaker Mythnarra (qpZx3mWaG7gcDdYB, 47th,
-// the case study, and his static's 16 pulls in gVDPhzp61Zm29HMw) and Hertydh
+// the top parses Havoc#13 (LckJC7GMhQvD6rdw, 99.9th), Havoc#9
+// (Vr8dLPtFYWA4G1yg, 99.5th), Havoc#11 (GndQ9VFWtLzNjKpk, 98.9th), Havoc#8
+// (baRCnPv62YQ1dJZN, 98.6th) and Havoc#14 (ACmXHMFtaPLR9k8w), with the other
+// Havoc players on those kills; the weaker Havoc#10 (qpZx3mWaG7gcDdYB, 47th,
+// the case study, and his static's 16 pulls in gVDPhzp61Zm29HMw) and Havoc#7
 // (v8bmgMAdcnBCj9Ya). Spell ids are from those logs' masterData.
 //
 // Talents: every one of the 16 sample players runs Aldrachi Reaver with
 // Demonic, Cycle of Hatred, Furious Gaze, Essence Break, Initiative, Exergy
-// and Eternal Hunt; Hertydh alone is Fel-scarred. None takes Inertia or
+// and Eternal Hunt; Havoc#7 alone is Fel-scarred. None takes Inertia or
 // Unbound Chaos.
 //
 // ── Eye Beam held (eyeBeamHeld) ────────────────────────────────────────
@@ -29,7 +29,7 @@
 // second Eye Beam (three stacks) came 25.1–29.4s after the first. A
 // Metamorphosis cast (200166) resets it (a talent, Chaotic Transformation
 // by its effect; the log can't name it):
-// the Aldrachi players pressed Eye Beam 0.3–3.7s after one, but Hertydh
+// the Aldrachi players pressed Eye Beam 0.3–3.7s after one, but Havoc#7
 // never did (cast at 0:09.8, next beam 0:39.6), so the reset applies only
 // for a player whose log shows an early beam after a Metamorphosis cast.
 // Rebuilt this way, no cast on any of the 16 players came before the ready
@@ -51,17 +51,17 @@
 // a ready Eye Beam held for a Hunt pays up to a point. A hold that ends in
 // an empowered beam, with The Hunt pressed after the beam was ready, is
 // excused up to its break-even: (the player's empowered − ordinary beam) ÷
-// a held second's worth, and never past one cooldown. Poetry held 7.7s at
+// a held second's worth, and never past one cooldown. Havoc#13 held 7.7s at
 // 0:57 for The Hunt at 1:03.8; every top player does this.
 //
-// Measured (lost a pull): top Entombed Sentinels kills Poetry, Maryjanedh,
-// Ldh none; Vairuh 20k; Nereo 87k and Bentwo 88k (both 4:31 on
+// Measured (lost a pull): top Entombed Sentinels kills Havoc#13, Havoc#9,
+// Havoc#8 none; Havoc#14 20k; Havoc#11 87k and Havoc#2 88k (both 4:31 on
 // GndQ9VFWtLzNjKpk: a beam pressed 5–8s after the Metamorphosis reset);
-// Ollidan 12k, Bobybigplays 25k, Аййамэ 47k. Weaker: Mythnarra 59k on the
+// Havoc#12 12k, Havoc#3 25k, Havoc#15 47k. Weaker: Havoc#10 59k on the
 // case study (6:07: ready, pressed at 6:17, 1.9s past forced time and the
 // allowance) and 0–432k on each of his static's 16 pulls, 1.39M in all (432k
 // at Entombed Sentinels Pull 1, 1:44 and 4:27; 316k at Coiled Altar 2:51 and
-// 3:00); Célestiia (Vashnik) 232k; Hertydh 123k. A use was worth 0.17–1.42M
+// 3:00); Havoc#4 (Vashnik) 232k; Havoc#7 123k. A use was worth 0.17–1.42M
 // (median ~0.8M). Eye Beam is well kept by everyone (case study 99%): this
 // is a small loss, not a habit.
 //
@@ -70,8 +70,8 @@
 // beam on all 16 players), applied as the beam ends. The next Blade Dance
 // (188499) or Death Sweep (210152) takes it (removed ~0.5s after the press)
 // and its cooldown comes back at once: the top five pressed the second
-// Death Sweep 0.2–2.5s after the removal for 73 of 76 resets (Maryjanedh
-// 3.1s, and 12.4s and one run out, both in forced time; Vairuh 7.7s, in
+// Death Sweep 0.2–2.5s after the removal for 73 of 76 resets (Havoc#9
+// 3.1s, and 12.4s and one run out, both in forced time; Havoc#14 7.7s, in
 // forced time), against a shortest
 // unreset interval of 4.3–5.9s in Metamorphosis. That's WoWAnalyzer's
 // "two Death Sweeps per Eye Beam" rule, whose own count is broken (it
@@ -82,11 +82,11 @@
 // the player's Death Sweep − their Annihilation (201427) per press, or
 // Blade Dance − Chaos Strike (162794) outside Metamorphosis. Mostly it's a
 // first Death Sweep pressed late in the ~8s window, so the reset lands
-// after it closes (Mythnarra 4:05 on the case study: first sweep 7.4s in,
+// after it closes (Havoc#10 4:05 on the case study: first sweep 7.4s in,
 // window over 1.1s later). Not counted: a reset whose next RESET_USE_MS is
 // mostly forced time, or the pull's last seconds.
-// Measured: top five none; Bentwo 154k, Безкайфа 240k (2:45 at 5.3s, 3:58),
-// Hertydh 146k. Mythnarra 317k on the case study (0:36, 5:50; his 2:31 and
+// Measured: top five none; Havoc#2 154k, Havoc#16 240k (2:45 at 5.3s, 3:58),
+// Havoc#7 146k. Havoc#10 317k on the case study (0:36, 5:50; his 2:31 and
 // 4:12 ran into forced time) and 2.94M over his static's 16 pulls (754k at
 // Coiled Altar: 2:37, 3:02 expired, 4:15, 4:38; 454k at Kith'ix Pull 2).
 

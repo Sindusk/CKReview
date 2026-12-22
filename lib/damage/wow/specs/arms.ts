@@ -5,15 +5,15 @@
 // procs.ts'). Built in the WoWAnalyzer audit's phase 3
 // (docs/wowa-audit/warrior-arms.md), every rule valued as damage lost.
 // Measured 2026-10-17 on the 44 Arms player-pulls on disk, all Mythic:
-// the top Entombed Sentinels parses Peraa (baRCnPv62YQ1dJZN, 100th),
-// Белегард (Vr8dLPtFYWA4G1yg, 99.7th) and Quessa beside him, Eroka
-// (VWMbYPRyxCAmhZFj, ~99th), Nagafenw (ACmXHMFtaPLR9k8w, ~99th), Crimw
-// (dG8D9y6WxrfmtgXp), Gromnakspot (LckJC7GMhQvD6rdw), Chudstrike
-// (GndQ9VFWtLzNjKpk); on Vashnik Hanitus (hjHXmdnJFwTPpMtK) and Gillick
-// (Kag91qVZ2YJ7MQAb); the weaker Loundy (94.8th) and Gnomerouge (93.7th),
-// Jisoozuha (JvQpZk3CXj78Dx2f), Tiapanki (LCFp3wbHvQqNP4my), Captñkrunch
-// (r9CX1kpRGLmKJH4M), and the static's Hervous (16 pulls on seven bosses,
-// gVDPhzp61Zm29HMw, and the case study qpZx3mWaG7gcDdYB) and Cocomber
+// the top Entombed Sentinels parses Arms#16 (baRCnPv62YQ1dJZN, 100th),
+// Arms#20 (Vr8dLPtFYWA4G1yg, 99.7th) and Arms#18 beside him, Arms#6
+// (VWMbYPRyxCAmhZFj, ~99th), Arms#15 (ACmXHMFtaPLR9k8w, ~99th), Arms#4
+// (dG8D9y6WxrfmtgXp), Arms#9 (LckJC7GMhQvD6rdw), Arms#2
+// (GndQ9VFWtLzNjKpk); on Vashnik Arms#10 (hjHXmdnJFwTPpMtK) and Arms#7
+// (Kag91qVZ2YJ7MQAb); the weaker Arms#13 (94.8th) and Arms#8 (93.7th),
+// Arms#12 (JvQpZk3CXj78Dx2f), Arms#19 (LCFp3wbHvQqNP4my), Arms#1
+// (r9CX1kpRGLmKJH4M), and the static's Arms#11 (16 pulls on seven bosses,
+// gVDPhzp61Zm29HMw, and the case study qpZx3mWaG7gcDdYB) and Arms#3
 // (qpZx3mWaG7gcDdYB). Spell ids are from those logs' masterData.
 //
 // Talents (from casts, buffs and hits): all 44 play the same build:
@@ -29,13 +29,13 @@
 // Colossus Smash (167105) puts a 10.0s buff on the Warrior (208086; every
 // window 10.0s) that raises physical hits after armor, not before it:
 // non-crit hits inside vs outside (outside Avatar) were ×1.4–1.6 on their
-// `amount` (Eroka: melee 1.54, Mortal Strike 1.63; Cocomber: Bladestorm
-// 1.45, Execute 1.48; secondary targets too: 蒼武影's Bladestorm ticks on a
+// `amount` (Arms#6: melee 1.54, Mortal Strike 1.63; Arms#3: Bladestorm
+// 1.45, Execute 1.48; secondary targets too: Arms#21's Bladestorm ticks on a
 // Burning Venom 35k vs 24k) but ×0.98–1.08 on `unmitigatedAmount`, and
 // magic hits (Rune of Lingering, Rune of Unleashed Fire) ×1.00.
 // observedWindowBonus reads `unmitigatedAmount`, so the shared drift check
 // had priced a Colossus Smash at its window's 10–24% "bonus", mostly
-// Deep Wounds (Hervous qpZx3mWaG7gcDdYB: 11%, 196k for a lost use).
+// Deep Wounds (Arms#11 qpZx3mWaG7gcDdYB: 11%, 196k for a lost use).
 // armorRatios() reads the after-armor ratio per physical hit name instead
 // (pooled ×1.32–1.56 a player).
 //
@@ -44,14 +44,14 @@
 // has the fit), moved here from melee.ts with its value per use replaced:
 // what each of the player's windows added to the hits inside it (each
 // hit × (1 − 1/ratio)), averaged. 0.56–1.08M a use. Measured (lost a
-// pull): every top player none; Hervous 0.58M on the case study (was
+// pull): every top player none; Arms#11 0.58M on the case study (was
 // 196k), 1.65M at Entombed Sentinels Pull 1 (two uses), 0.56–1.08M on
-// three more of his pulls; Tiapanki 1.47M (two uses), Lukethewar 0.72M.
+// three more of his pulls; Arms#19 1.47M (two uses), Arms#14 0.72M.
 //
 // ── Bladestorm outside Colossus Smash (bladestormOffSmash) ─────────────
 // Every top player presses Bladestorm (446035, a ~4.5s channel: its ticks
 // 50622 and the Mortal Strikes it casts) 1–2.5s after each Colossus Smash,
-// so it comes every ~30s, the Smash's cadence (Eroka 0:03, 0:30, 1:06,
+// so it comes every ~30s, the Smash's cadence (Arms#6 0:03, 0:30, 1:06,
 // 1:37 …). Its own cooldown can't be rebuilt from the log (see the
 // ledger's Bladestorm efficiency row), but pressing it between Smashes
 // buys no extra uses: weaker players who do it press no more Bladestorms a
@@ -65,15 +65,15 @@
 // Bladestorm too (an extra use), no Smash left before the pull's last 3s,
 // a press or next Smash in forced time, and a channel that spent 20%+ of
 // its damage on enemies gone before the next Smash (adds that die can't
-// wait: Eroka's 4:58 on a Venom Coagulation, Apook's 3:29 on two Burning
+// wait: Arms#6's 4:58 on a Venom Coagulation, Warrior#1's 3:29 on two Burning
 // Venoms). 0–0.5M a press. WoWAnalyzer flags only a Bladestorm with
 // Colossus Smash or Avatar ready within a few seconds; the top players
 // hold it for the whole wait (up to 30s+).
-// Measured (lost a pull): top Peraa, Eroka, Crimw, Gromnakspot, Quessa,
-// Chudstrike, Gillick, Hanitus none; Белегард 184k (3:01, Smash 10.3s
-// later), Nagafenw 261k (1:19, 4:40). Weaker: Jisoozuha 1.33M (four, 1:22
-// the largest at 506k), Cocomber 656k (3:14, 3:37, 5:41), Tiapanki 549k,
-// Captñkrunch 409k, Gnomerouge 253k, Loundy none; Hervous 75k on the case
+// Measured (lost a pull): top Arms#16, Arms#6, Arms#4, Arms#9, Arms#18,
+// Arms#2, Arms#7, Arms#10 none; Arms#20 184k (3:01, Smash 10.3s
+// later), Arms#15 261k (1:19, 4:40). Weaker: Arms#12 1.33M (four, 1:22
+// the largest at 506k), Arms#3 656k (3:14, 3:37, 5:41), Arms#19 549k,
+// Arms#1 409k, Arms#8 253k, Arms#13 none; Arms#11 75k on the case
 // study (5:15) and 1.65M over his static's 16 pulls (356k at Entombed
 // Sentinels Pull 4: 1:22 and 1:56).
 

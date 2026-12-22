@@ -5,18 +5,18 @@
 // and Shadow Dance (tracked-cooldowns.ts). Built in the WoWAnalyzer
 // audit's phase 3 (docs/wowa-audit/rogue-subtlety.md), every rule valued
 // as damage lost. Measured 2026-10-17 on 41 Subtlety player-pulls, all
-// Mythic kills: the top parses 绯弹的亚莉亚 (Jk8Rhf6rwqWP1jg7, Vashnik
-// 99.9th), 小胖啵 (wPmFHVKRQb31X97z, 99.8th), Amirmur (Ax8BRZa16VYwmLN7,
-// 99.7th) and 志命韓吉 (A49h3gvBnRYHZQNX, Entombed Sentinels 100th), all
-// four fetched for this pass, Messerknecht (LckJC7GMhQvD6rdw, 99.3rd),
-// Charrend (dG8D9y6WxrfmtgXp, 98.8th), Zikli (MLy7nw8kaW1D394Y, 98.4th),
-// 唐宋不吃糖 (J3ckBVtrZNfWv1h7, 96.6th), 水知我 (78hvzrVRXKn6NYMa, 90.9th);
-// the best Deathstalker Nickledon (baRCnPv62YQ1dJZN, Entombed Sentinels
-// 95.9th, Vashnik 63rd); the weaker 棉花糖丨 (MaWQwnygjkh1czL8, 4.6th),
-// Djamyth (C4Kxpn3FtrvjWMAP, 5.6th), Nami (RwxWC6PF2pJ7Zd9H, 6.9th), Nýn
-// (zdyhBj7pxWG6A8QZ, 8.2nd), Mystôgân (kZnVcJYpKFRChTzb, 8.7th), Västolord
-// (z8rQ23NBy4LwM6PZ, 10.7th), Shade (hjHXmdnJFwTPpMtK), Кагэбист
-// (7L3RKpavDA8T4MjY), Rogued (1NL29tyvbzGhZgPK), Milkiz (atJRCq3YM8P4KGpD,
+// Mythic kills: the top parses Subtlety#25 (Jk8Rhf6rwqWP1jg7, Vashnik
+// 99.9th), Subtlety#21 (wPmFHVKRQb31X97z, 99.8th), Subtlety#1 (Ax8BRZa16VYwmLN7,
+// 99.7th) and Subtlety#22 (A49h3gvBnRYHZQNX, Entombed Sentinels 100th), all
+// four fetched for this pass, Subtlety#7 (LckJC7GMhQvD6rdw, 99.3rd),
+// Subtlety#3 (dG8D9y6WxrfmtgXp, 98.8th), Subtlety#17 (MLy7nw8kaW1D394Y, 98.4th),
+// Subtlety#20 (J3ckBVtrZNfWv1h7, 96.6th), Subtlety#24 (78hvzrVRXKn6NYMa, 90.9th);
+// the best Deathstalker Subtlety#11 (baRCnPv62YQ1dJZN, Entombed Sentinels
+// 95.9th, Vashnik 63rd); the weaker Subtlety#23 (MaWQwnygjkh1czL8, 4.6th),
+// Subtlety#5 (C4Kxpn3FtrvjWMAP, 5.6th), Subtlety#10 (RwxWC6PF2pJ7Zd9H, 6.9th), Subtlety#12
+// (zdyhBj7pxWG6A8QZ, 8.2nd), Subtlety#9 (kZnVcJYpKFRChTzb, 8.7th), Subtlety#16
+// (z8rQ23NBy4LwM6PZ, 10.7th), Shade (hjHXmdnJFwTPpMtK), Subtlety#18
+// (7L3RKpavDA8T4MjY), Subtlety#13 (1NL29tyvbzGhZgPK), Subtlety#8 (atJRCq3YM8P4KGpD,
 // 17–24th); and 20 mid-table players. Spell ids are from those logs'
 // masterData.
 //
@@ -26,16 +26,16 @@
 // 97th percentile and up is Trickster. Every player: combo points to 7,
 // Ancient Arts (1269163), Goremaw's Bite, Shadow Blades, Secret Technique.
 // Nobody presses Rupture, Symbols of Death or Shuriken Tornado; one pull
-// (Nickledon, Entombed Sentinels) Gloomblade.
+// (Subtlety#11, Entombed Sentinels) Gloomblade.
 //
 // ── Energy at the cap (energyCapped) ───────────────────────────────────
 // The shared check (shared.ts resourceCapFindings) less the clones'
 // Secret Technique casts (282449): two a press, 0.4–0.8s after it, logged
 // with the player's Energy and no cost, so each read as a cast at the cap
 // with its regen as the gain. They made 21–30 of the "casts at full
-// Energy" on the top players (绯弹的亚莉亚 1.08M, 小胖啵 1.12M, Zikli
-// 1.08M). Without them: top 0–251k (小胖啵: Shadow Dance, Vanish and the
-// Heart pressed at 100), weak 5–712k (Nýn 712k, Milkiz 516k).
+// Energy" on the top players (Subtlety#25 1.08M, Subtlety#21 1.12M, Subtlety#17
+// 1.08M). Without them: top 0–251k (Subtlety#21: Shadow Dance, Vanish and the
+// Heart pressed at 100), weak 5–712k (Subtlety#12 712k, Subtlety#8 516k).
 //
 // ── Big finisher without Ancient Arts (ancientArtsMissed) ──────────────
 // Ancient Arts is gained when a builder fills the combo points (93% of
@@ -62,21 +62,21 @@
 // average. Together 100–170k a press. A press whose echo doesn't beat
 // that is a trade and isn't counted. The finisher's own extra crit when
 // Cold Blood rode with the buff isn't counted (lenient).
-// Zikli's dance-entry Secret Techniques stay losses under this: the dance
+// Subtlety#17's dance-entry Secret Techniques stay losses under this: the dance
 // lasts ~8s, so one builder first still lands them in it.
 // Premise: top players pair them (Secret Technique with the buff 13 of 14,
 // 18/18, 16/16, 16/17, 17/18), Deathstalkers their Darkest Night
-// Eviscerates (Nickledon 3 of 32 without, Esra 1 of 35, Кагэбист 0 of 44).
+// Eviscerates (Subtlety#11 3 of 32 without, Rogue#2 1 of 35, Subtlety#18 0 of 44).
 // Measured (lost a pull, netted; before the netting in brackets): top
-// 绯弹的亚莉亚, Charrend, Amirmur none, Messerknecht 31k (464k), 唐宋不吃糖
-// 90k (282k), 志命韓吉 355k (529k), 小胖啵 621k (2.10M), 水知我 873k
-// (1.05M), Zikli 2.58M (4.57M: 9 Secret Techniques, pressed the instant he
+// Subtlety#25, Subtlety#3, Subtlety#1 none, Subtlety#7 31k (464k), Subtlety#20
+// 90k (282k), Subtlety#22 355k (529k), Subtlety#21 621k (2.10M), Subtlety#24 873k
+// (1.05M), Subtlety#17 2.58M (4.57M: 9 Secret Techniques, pressed the instant he
 // dances at 7 points Shadow Techniques filled, 0:31, 1:16, 2:19);
-// Nickledon 0.45M / 1.16M. Weaker: Rogued 4.37M (6.36M; 13 Secret
-// Techniques), Feyxd (6kHtGaQXCMWYxFpZ) 2.99M (6.20M; Darkest Night
-// Eviscerates from 0:12), Derrieretoi (7pFPAqzc2NHLXjwZ, 85th) 3.39M, Shade
-// 2.07M, Mystôgân 1.72M, 棉花糖丨 1.20M, Västolord 1.10M, Nami 1.10M,
-// Кагэбист 930k, Nýn 595k, Milkiz 333k, Djamyth 265k. Zikli is the one top
+// Subtlety#11 0.45M / 1.16M. Weaker: Subtlety#13 4.37M (6.36M; 13 Secret
+// Techniques), Subtlety#6 (6kHtGaQXCMWYxFpZ) 2.99M (6.20M; Darkest Night
+// Eviscerates from 0:12), Rogue#1 (7pFPAqzc2NHLXjwZ, 85th) 3.39M, Shade
+// 2.07M, Subtlety#9 1.72M, Subtlety#23 1.20M, Subtlety#16 1.10M, Subtlety#10 1.10M,
+// Subtlety#18 930k, Subtlety#12 595k, Subtlety#8 333k, Subtlety#5 265k. Subtlety#17 is the one top
 // player who reads high: a real loss, not a trade.
 //
 // ── Secret Technique just before Shadow Dance (secretTechniqueBeforeDance)
@@ -88,13 +88,13 @@
 // in a dance (every later one comes that much later), when positive.
 // The top players' outside ones come 13–26s before the next dance
 // (holding them would lose a cast) and aren't counted.
-// Measured: top none but Zikli 142k; Nickledon 80k; weaker Mystôgân 646k
-// (0:05, 0:21, 0:52, 2:58: 0.4–4.7s before the dance), Djamyth 643k
-// (4:21, 4:38, 5:00, 5:18), Vespionr (vRPGT4MN6VALQWFh) 364k.
+// Measured: top none but Subtlety#17 142k; Subtlety#11 80k; weaker Subtlety#9 646k
+// (0:05, 0:21, 0:52, 2:58: 0.4–4.7s before the dance), Subtlety#5 643k
+// (4:21, 4:38, 5:00, 5:18), Subtlety#15 (vRPGT4MN6VALQWFh) 364k.
 //
 // ── Shadow Dance window (danceWindow) ──────────────────────────────────
 // burstGcdFindings on the dance's buff (185422): GCDs short in it × the
-// average GCD × the window's hit bonus. Top 0–39k, weak 0–222k (Mystôgân,
+// average GCD × the window's hit bonus. Top 0–39k, weak 0–222k (Subtlety#9,
 // 5:52 and 6:38 two short each). Small; idle there costs more than a
 // normal GCD, which the gap check prices.
 //
@@ -113,27 +113,27 @@
 // ×1.5–5.4 the player's rate outside it, but most of that is pooled Energy
 // and points spent there, not damage it adds, so that isn't its value.
 // Measured (lost a pull): every top player none for all three. Weaker:
-// Shadow Blades drift Rogued 1.21M (21.9s held), Dac (ZvrLTQfk1zbAXMwB,
-// Entombed Sentinels) 1.15M, Caedseax (fcj1YgaCJBT2kXFm) 1.36M; Goremaw's
-// Bite drift Кагэбист 3.37M (6 uses, room for 9: 141.7s held), 利维坦夜刃
-// (K4x8cMZYVpGCDbJH) 1.08M, Caedseax 900k, Västolord 876k, Rogued 744k,
-// Sylandri 667k, Nami 431k; Shadow Dance drift Nami 1.86M (54.4s capped,
-// 3 uses), Mystôgân 1.52M, Västolord 825k, Milkiz 607k, Shade 445k.
+// Shadow Blades drift Subtlety#13 1.21M (21.9s held), Subtlety#4 (ZvrLTQfk1zbAXMwB,
+// Entombed Sentinels) 1.15M, Subtlety#2 (fcj1YgaCJBT2kXFm) 1.36M; Goremaw's
+// Bite drift Subtlety#18 3.37M (6 uses, room for 9: 141.7s held), Subtlety#19
+// (K4x8cMZYVpGCDbJH) 1.08M, Subtlety#2 900k, Subtlety#16 876k, Subtlety#13 744k,
+// Rogue#6 667k, Subtlety#10 431k; Shadow Dance drift Subtlety#10 1.86M (54.4s capped,
+// 3 uses), Subtlety#9 1.52M, Subtlety#16 825k, Subtlety#8 607k, Shade 445k.
 //
 // ── Measured and not built ─────────────────────────────────────────────
 // - Finishers below 7 points: top 0–7 a pull (~0–111k at the press's
-//   Energy spread over fewer points), weak up to 17 (Rogued ~383k).
-// - Dance entered below 50 Energy: top 0–5 of 16–21 dances (Amirmur 5,
-//   小胖啵 4, Messerknecht 3), weak 0–7 (Djamyth 7). No signal.
-// - Shadow Blades with one dance in it: top always two (小胖啵's last at
-//   6:05 the exception), weak Dac 3–4 windows, Djamyth 3, Caedseax 4 (a
-//   charge at hand), Mystôgân 4. The dance isn't lost, only moved out of
+//   Energy spread over fewer points), weak up to 17 (Subtlety#13 ~383k).
+// - Dance entered below 50 Energy: top 0–5 of 16–21 dances (Subtlety#1 5,
+//   Subtlety#21 4, Subtlety#7 3), weak 0–7 (Subtlety#5 7). No signal.
+// - Shadow Blades with one dance in it: top always two (Subtlety#21's last at
+//   6:05 the exception), weak Subtlety#4 3–4 windows, Subtlety#5 3, Subtlety#2 4 (a
+//   charge at hand), Subtlety#9 4. The dance isn't lost, only moved out of
 //   Shadow Blades (~13% of its extra damage: ~0.1M a window).
 // - Dances without a Secret Technique: top 0–5 a pull, weak 1–10; it
 //   overlaps. Secret Technique's cooldown fits no fixed recharge (the
 //   largest every cast fits is 12–21s by player, and every player "holds"
 //   it 64–160s at 18s): it is pressed with the dances.
-// - Vanish: top players 0–4 uses (唐宋不吃糖, 96.6th, none). No per-use
+// - Vanish: top players 0–4 uses (Subtlety#20, 96.6th, none). No per-use
 //   value known. Find Weakness is now the player's own buff (1264521, from
 //   Shadowstrike), so the early-Vanish rule has no enemy debuff to read.
 

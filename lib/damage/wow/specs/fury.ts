@@ -5,26 +5,26 @@
 // spec). Built in the WoWAnalyzer audit's phase 3
 // (docs/wowa-audit/warrior-fury.md), every rule valued as damage lost.
 // Measured 2026-10-17 on 18 Fury player-pulls, all Mythic kills: the top
-// parses Naxxio (zBb3HQpZCkxAfvqn, Entombed Sentinels 100th), Toýmaker
-// (ZTGbp8m9DjJtvAf3, Entombed Sentinels 99.2th), Golgatron
-// (dp6am4TQhG3cKFxR, Vashnik 100th) and 沐川內枯 (19WyTrzgQRvdc4Z8, Vashnik
-// 99.4th), all fetched for this pass, with Kratos (vRPGT4MN6VALQWFh, 94.0th)
-// and Mauleon (X618LRt7hPqzbVJj, 92.8th); the weaker Grogrin
-// (zQq63GHTRwPgt2Bp, 6.8th), Tenebrionnu (CdMnBQWKX3gLYxym, 8.3th),
-// Thimfury (NrAkz46XQFvB7dT2, 14.4th) and Celex (nXkTwgWmDKAvQ7qx, 16.7th),
-// fetched too; Sigmardoom (on Golgatron's kill, 116k/s), and Абсентофф
-// (7L3RKpavDA8T4MjY), Luxurécrase (7pFPAqzc2NHLXjwZ), Øuranøse
-// (C4Kxpn3FtrvjWMAP), Tente (v8bmgMAdcnBCj9Ya), Bekon (wWx8B1GPZMLghAyz),
-// Fulgørr (ZjVtM1vFcrp7w3WC), 残乁梦 (yrFd7CYZvt6XAz3T) already on disk.
+// parses Fury#9 (zBb3HQpZCkxAfvqn, Entombed Sentinels 100th), Fury#14
+// (ZTGbp8m9DjJtvAf3, Entombed Sentinels 99.2th), Fury#4
+// (dp6am4TQhG3cKFxR, Vashnik 100th) and Fury#18 (19WyTrzgQRvdc4Z8, Vashnik
+// 99.4th), all fetched for this pass, with Fury#6 (vRPGT4MN6VALQWFh, 94.0th)
+// and Fury#8 (X618LRt7hPqzbVJj, 92.8th); the weaker Fury#5
+// (zQq63GHTRwPgt2Bp, 6.8th), Fury#11 (CdMnBQWKX3gLYxym, 8.3th),
+// Fury#13 (NrAkz46XQFvB7dT2, 14.4th) and Fury#2 (nXkTwgWmDKAvQ7qx, 16.7th),
+// fetched too; Fury#10 (on Fury#4's kill, 116k/s), and Fury#16
+// (7L3RKpavDA8T4MjY), Fury#7 (7pFPAqzc2NHLXjwZ), Fury#15
+// (C4Kxpn3FtrvjWMAP), Fury#12 (v8bmgMAdcnBCj9Ya), Fury#1 (wWx8B1GPZMLghAyz),
+// Fury#3 (ZjVtM1vFcrp7w3WC), Fury#17 (yrFd7CYZvt6XAz3T) already on disk.
 // Percentiles from WCL's rankings. Spell ids are from those logs'
 // masterData.
 //
 // Talents (from casts, buffs and hits): 16 of 18 are Slayer (Bladestorm
 // 446035 pressed 5–10 times a pull, Slayer's Strike, Executioner, Sudden
-// Death); 残乁梦 and Celex are Mountain Thane (Avatar pressed with every
+// Death); Fury#17 and Fury#2 are Mountain Thane (Avatar pressed with every
 // Recklessness, Thunder Blast, Lightning Strike). Everyone has Reckless
 // Abandon (Recklessness turns Raging Blow into Crushing Blow and
-// Bloodthirst into Bloodbath); everyone but Celex presses Odyn's Fury.
+// Bloodthirst into Bloodbath); everyone but Fury#2 presses Odyn's Fury.
 // Nobody presses Ravager or Champion's Spear. Only Rampage spends Rage
 // (80, logged as cost 800); every other press logs a cost of 0.
 //
@@ -33,7 +33,7 @@
 // more Rage is spent: over the 117 intervals between two casts, elapsed +
 // Rage spent ÷ R is tightest at R = 35–42 (its 25th percentile 4.6–5.0%
 // above its minimum; fixed, 19%), and at R = 40 the top players' quick
-// recasts sit at 74.5–77 (Kratos 36.9s after 1,520 Rage, Øuranøse 46.5s
+// recasts sit at 74.5–77 (Fury#6 36.9s after 1,520 Rage, Fury#15 46.5s
 // after 1,120), the lowest 72.7. So 72s less 1s per 40 Rage spent, the
 // most lenient value the log allows: no cast comes before the rebuilt
 // ready time (the shortest hold 0.6s). The tracked fixed 41s it replaces
@@ -44,8 +44,8 @@
 // (pressed with it, valued on their own): ×1.5–1.8 inside on the top
 // players, 1.7–4.0M a use. Vashnik's Imbibe holds are excused (shared.ts
 // spentCooldownDrift: one recharge before each). Measured: none on any of
-// the 18 player-pulls; the long waits (Mauleon 70–85s, Tente 63–67s,
-// Thimfury 55–71s) are Stasis, Imbibe holds, or under a whole recharge.
+// the 18 player-pulls; the long waits (Fury#8 70–85s, Fury#12 63–67s,
+// Fury#13 55–71s) are Stasis, Imbibe holds, or under a whole recharge.
 //
 // ── Rampage held while unenraged (rampageUnenraged) ────────────────────
 // Enrage (184362) is the spec's damage engine: the player's non-crit hits
@@ -59,21 +59,21 @@
 // within one GCD of Enrage running out (already queued: the top players'
 // Executes 0.5–1s after it fell), Whirlwind or Thunder Clap with no cleave
 // stacks up (setting up a Rampage that cleaves), Bladestorm's own
-// Bloodthirsts, forced time. Unforced Enrage uptime: top 96–98% (Mauleon
-// 90%), weak 87–92%. Measured (lost a pull): top Naxxio none, Golgatron
-// 22k, Kratos 27k, 沐川內枯 81k, Toýmaker 116k (Raging Blow at 1:47 and
-// 3:24), Mauleon 285k; Bekon 64k, 残乁梦 85k, Øuranøse 112k; weaker
-// Tenebrionnu 575k, Celex 490k (Raging Blow at 1:24 with 103 Rage,
-// Enrage back 3.0s later: 390k), Абсентофф 475k, Thimfury 385k (three
-// Bladestorms pressed unenraged at 126–130 Rage), Fulgørr 379k,
-// Luxurécrase 317k, Tente 262k, Grogrin 173k. Covers WoWAnalyzer's
+// Bloodthirsts, forced time. Unforced Enrage uptime: top 96–98% (Fury#8
+// 90%), weak 87–92%. Measured (lost a pull): top Fury#9 none, Fury#4
+// 22k, Fury#6 27k, Fury#18 81k, Fury#14 116k (Raging Blow at 1:47 and
+// 3:24), Fury#8 285k; Fury#1 64k, Fury#17 85k, Fury#15 112k; weaker
+// Fury#11 575k, Fury#2 490k (Raging Blow at 1:24 with 103 Rage,
+// Enrage back 3.0s later: 390k), Fury#16 475k, Fury#13 385k (three
+// Bladestorms pressed unenraged at 126–130 Rage), Fury#3 379k,
+// Fury#7 317k, Fury#12 262k, Fury#5 173k. Covers WoWAnalyzer's
 // Bladestorm-while-not-enraged (every one on the samples came at 94+
 // Rage) and the Bloodbath / Crushing Blow unenraged rows where a Rampage
 // was affordable.
 //
 // ── Rage capped, outside Recklessness (rageCapped) ─────────────────────
 // The shared cap check (shared.ts) read 0.47–1.01M on the top players
-// (Naxxio 1.01M: 44 casts at full Rage), most of it Bloodbath. Two
+// (Fury#9 1.01M: 44 casts at full Rage), most of it Bloodbath. Two
 // reasons, both measured:
 // - Bladestorm casts its own Bloodthirst / Bloodbath every ~0.73s, 3–4 a
 //   channel (22–38 of a top player's 26–38 Bloodbaths): not presses, so
@@ -86,9 +86,9 @@
 //   1–12% outside.
 // So casts inside Recklessness or a Bladestorm channel aren't judged (their
 // gain still counts for the fit), nor Odyn's Fury's three extra cast ids.
-// Measured: top 0–81k (Naxxio and Toýmaker 81k, Golgatron 79k; Mauleon,
-// Øuranøse, Bekon, Tente none); weaker 19–294k (残乁梦 294k, Thimfury
-// 262k: 14 casts, Luxurécrase 252k, Абсентофф and Grogrin 211k).
+// Measured: top 0–81k (Fury#9 and Fury#14 81k, Fury#4 79k; Fury#8,
+// Fury#15, Fury#1, Fury#12 none); weaker 19–294k (Fury#17 294k, Fury#13
+// 262k: 14 casts, Fury#7 252k, Fury#16 and Fury#5 211k).
 
 import type { JobCheck, Moment } from "../../types";
 import { finding, type PlayerCheckContext } from "../../checks";

@@ -13,8 +13,8 @@ xivanalysis pages yet.
 ## Done
 
 - **Crit luck per phase (raid-wide)**, every player's rolling hits summed
-  per phase with `lib/damage/crit-luck.ts` (rates: Chauzey from gear,
-  Kairu / Aniyun / Kade / Sae from DoT ticks, Wazzeldorp / Jack / Ayumi
+  per phase with `lib/damage/crit-luck.ts` (rates: DNC from gear,
+  SCH / WHM / VPR / GNB from DoT ticks, BLM / one player / DRK
   estimated from this pull alone, so those three lean to the 50th):
 
   | Phase | Raid pct | vs average | Crits / expected |
@@ -27,19 +27,19 @@ xivanalysis pages yet.
   | Whole kill | 72nd | +0.65M (+0.3%) | 1673 / 1672 |
 
   Nothing out of the ordinary: a raid's per-phase luck sits within ±2%.
-  P3 was the unlucky one (~2.6s of P3 raid DPS). Wazzeldorp's 0 direct
+  P3 was the unlucky one (~2.6s of P3 raid DPS). BLM's 0 direct
   hits in 826 hits is a tank with no direct-hit stat (0% at base), not a
   bug.
 - Probe used: `<scratchpad>/tools/phase-luck.js <code> <boss> <pull>`
   (not in the repo yet; the app has no per-phase crit luck).
 
-- **App bug, fixed 2026-11-06:** with the whole report loaded, Kairu,
-  Aniyun and Ayumi read 100th. Rates were pooled over every loaded pull,
+- **App bug, fixed 2026-11-06:** with the whole report loaded, SCH,
+  WHM and DRK read 100th. Rates were pooled over every loaded pull,
   including the 22 Dragonsong's Reprise pulls (level 90): the DoT ticks'
   most common direct-hit rate became 0% (18.1% / 12.5% at 100). Now only
   pulls at the same sync level pool (`crit-rates.ts sameSyncPlayers`).
-  The kill then reads Kairu 67th, Aniyun 97th, Kade 96th, Sae 8th,
-  Chauzey 34th; Ayumi, Jack and Wazzeldorp need more pulls (the four
+  The kill then reads SCH 67th, WHM 97th, VPR 96th, GNB 8th,
+  DNC 34th; DRK, one player and BLM need more pulls (the four
   Dancing Mad pulls give 643-1940 unbuffed hits, under 2,000).
 
 ## Data on disk (update)
@@ -47,7 +47,7 @@ xivanalysis pages yet.
 - The whole report is now on disk: Dancing Mad pulls 1-4 (4 = the kill)
   and Dragonsong's Reprise pulls 1-22.
 
-## Chauzey Solstice (Dancer), user questions 2026-11-06
+## DNC, user questions 2026-11-06
 
 Probes (scratchpad, not in the repo): `esprit-whatif.js` (Esprit
 simulation with a GCD swapped), `esprit-mc.js` (random party Esprit).
@@ -111,6 +111,6 @@ simulation with a GCD swapped), `esprit-mc.js` (random party Esprit).
 
 ## Next
 
-Nothing open for Chauzey. No xivanalysis
+Nothing open for DNC. No xivanalysis
 pages yet. If the user wants crit luck per damage check in the app, add
 it to the phase rows.

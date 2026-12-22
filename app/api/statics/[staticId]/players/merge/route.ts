@@ -2,7 +2,7 @@
 //
 // Merges two canonical player identities together — the manual step behind
 // StaticPlayerIdentity's whole reason for existing (a reviewer recognizing
-// that e.g. "Salty Dango" and "Kup'o Noodles" are the same person after a
+// that e.g. "Old Name" and "New Name" are the same person after a
 // log name change). Moves every alias and every StaticReviewPullPlayerError
 // row from `fromIdentityId` onto `intoIdentityId`, then deletes the loser.
 // `intoIdentityId`'s name is left as-is — rename it separately via

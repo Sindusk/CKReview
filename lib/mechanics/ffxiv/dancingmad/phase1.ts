@@ -103,9 +103,9 @@
 // Paladin/Warrior/Dark Knight/Gunbreaker — was never turned on, so their
 // own damage can't out-generate the MT's and enmity slides back before
 // hit 2 fires), hit 2 lands on whoever it actually lands on instead — the
-// OT themselves (confirmed pull 7: Sayacissa provoked but had no stance
-// up, Salty Dango's ongoing damage "ripped" 1st back before hit 2, so
-// Sayacissa dropped to 2nd and took it — and died to it, since an
+// OT themselves (confirmed pull 7: DRK provoked but had no stance
+// up, GNB's ongoing damage "ripped" 1st back before hit 2, so
+// DRK dropped to 2nd and took it — and died to it, since an
 // un-stanced tank can't survive a hit sized for one). Detection doesn't
 // need to check stance directly (a pure outcome check is sufficient and
 // more robust): if hit 1 resolves to a single clear tank (the MT) and
@@ -131,12 +131,12 @@
 // **The MT dying to hit 1 itself is a mitigation issue, not a threat
 // issue, and must NOT flag the OT** (corrected 2026-07-30, pull 26 —
 // overturns an earlier ruling on this same pull). First read: pull 26's
-// occurrence 2 has Salty Dango (MT) die to hit 1, and hit 2 then lands on
+// occurrence 2 has GNB (MT) die to hit 1, and hit 2 then lands on
 // six OTHER players — the rule's "hit 2 didn't land on the MT -> flag OT"
-// logic fired on Sayacissa Morsaelth. But per the user (having watched the
+// logic fired on DRK. But per the user (having watched the
 // VOD), this raid's early-progression strategy for this occurrence is
 // simply "MT tanks both hits" with the OT provoking only as a backup —
-// Sayacissa executed correctly; Dango just died to hit 1 outright (a
+// DRK executed correctly; GNB just died to hit 1 outright (a
 // mitigation/cooldown problem, unrelated to anyone's threat). Since hit 2
 // literally cannot land on a dead MT, blaming the OT for that outcome is
 // exactly the "death fallout is never flagged" trap the README warns
@@ -147,9 +147,9 @@
 //
 // **A non-tank dying to either hit is itself a raid-wide unresolvable
 // outcome**, independent of the OT-threat check above — confirmed pull 26:
-// once Salty Dango died to occurrence 2's hit 1, hit 2 hit SIX other
-// players simultaneously (Sonder Dreams, Azura Salus, Archidel Del'archi,
-// Kade Kansado, Ayumi Emi, Chauzey Solstice) and killed them all — a
+// once GNB died to occurrence 2's hit 1, hit 2 hit SIX other
+// players simultaneously (RPR, WHM, SGE,
+// SAM, PCT, DNC) and killed them all — a
 // tankbuster sized for a mitigated tank is lethal raid-wide when it lands
 // on an unmitigated non-tank instead, regardless of WHY it landed there.
 // See detectRevoltingRuinNonTankDeathError below — same Raid-severity
@@ -158,15 +158,15 @@
 //
 // **Revolting Ruin III is a CONE AoE, and only a tank is supposed to ever
 // get hit by it** (confirmed 2026-07-30, pull 29, revisited after further
-// VOD review — supersedes the original read that Azura Salus's death that
-// pull was pure unavoidable splash). Confirmed failure: Azura Salus
+// VOD review — supersedes the original read that WHM's death that
+// pull was pure unavoidable splash). Confirmed failure: WHM
 // (Healer) walked north into the cone's range before hit 2 landed, right
-// next to the tanking Dango, and died to it. Detection is deliberately an
+// next to the tanking GNB, and died to it. Detection is deliberately an
 // OUTCOME check (did the cone's own damage actually land on them — i.e.
 // are they in hit 1 or hit 2's own target set), NOT a north/south position
 // check — a position-based first version produced a false-positive
 // pattern on a DIFFERENT report/team's melee DPS (G7kTFVxjcAC6p1MN:
-// Sayacissa Morsaelth, a Dragoon, consistently measured slightly north
+// DRK, a Dragoon, consistently measured slightly north
 // almost every pull without ever actually being hit — per the user, melee
 // routinely drift north chasing positionals and that's fine as long as
 // they stay outside the cone's actual radius; only getting hit is the real
@@ -176,7 +176,7 @@
 // may legitimately also be caught by it. See
 // detectRevoltingRuinOutOfPositionErrors below. The cone points along
 // Kefka's facing: VOD 2T1HzdPKgbhM43am pull 9 (2026-10-17), he faces north
-// at the MT (Jamie) at 0:16, and geometry.ts's facingToCompassBearing
+// at the MT (GNB#2) at 0:16, and geometry.ts's facingToCompassBearing
 // reads 358°.
 //
 // ── GRAVEN 2 SPREAD MISPLACED (confirmed 2026-07-30, report ─────────────────
@@ -198,11 +198,11 @@
 // "second" slot (OT for Support, M2 for DPS) spreads WEST. The other two
 // spreading slots' own exact positions aren't confirmed yet.
 //
-// Confirmed failure (pull 31, Support spread): Salty Dango (MT) stayed
+// Confirmed failure (pull 31, Support spread): GNB (MT) stayed
 // north, near the boss hitbox, instead of moving out east — close enough
 // that his own Vitrophyre explosion (its own FFLogs sourceInstance) also
-// caught Sonder Dreams, who was correctly hugging the hitbox as a DPS that
-// pull. Sonder died to it. Sayacissa Morsaelth (OT) is confirmed in the
+// caught RPR, who was correctly hugging the hitbox as a DPS that
+// pull. RPR died to it. DRK (OT) is confirmed in the
 // SAME pull to have correctly spread west (her own instance hit nobody
 // else), giving a clean contrast pair.
 //
@@ -215,7 +215,7 @@
 // spreading role category (Support or DPS, whichever is majority among
 // everyone Vitrophyre hit this resolution) is the one who should have
 // been standing apart — an innocent bystander from the OTHER role
-// category (like Sonder here, hugging the hitbox where he belonged) isn't
+// category (like RPR here, hugging the hitbox where he belonged) isn't
 // blamed for getting clipped. If an overlap instance has zero or 2+
 // legitimate spreaders sharing it, that's ambiguous — stay silent rather
 // than guess (e.g. two Support players overlapping each other, which
@@ -227,7 +227,7 @@
 // Per the user: once ANYONE dies during Graven 2 (from the Gravitas
 // Puddles cast onward), the rest of the mechanic — and everything chained
 // after it (the tankbuster, Confetti Knockback, Puddle Soaks) — becomes
-// difficult to impossible to resolve cleanly. Confirmed pull 31: Sonder's
+// difficult to impossible to resolve cleanly. Confirmed pull 31: RPR's
 // death (above) is immediately followed by a genuinely messy back half —
 // the tankbuster's own threat gets scrambled, and the pull ends in a
 // GRAVITATIONAL_EXPLOSION_WIPE_RULE_ID a few seconds later. A single Raid
@@ -262,28 +262,28 @@
 // same technique graven-image.ts's layout learner uses for its own two
 // mirrored halves.
 //
-// Confirmed failure (pull 51): Archidel Del'archi spread to within ~1032
+// Confirmed failure (pull 51): SGE spread to within ~1032
 // centiyalms of the nearest puddle centroid and the Gravitational
 // Explosion (47789) fired moments later, wiping the raid. The other 3
-// spreaders that same resolution were clean with real margin: Salty Dango
-// ~1334, Sayacissa Morsaelth ~1443, Azura Salus ~1581.
+// spreaders that same resolution were clean with real margin: GNB
+// ~1334, DRK ~1443, WHM ~1581.
 //
 // **Re-reviewed 2026-07-30 against pulls 18/21/24/27/33 (all pulls with
 // this wipe that predate 51) and 3 more issues surfaced:**
 //
-// 1. Confirmed failure (pull 24): Ayumi Emi ~977 centiyalms, the sole
-//    cause per the user; Kade Kansado ~1098 and Sonder Dreams ~1110 were
+// 1. Confirmed failure (pull 24): PCT ~977 centiyalms, the sole
+//    cause per the user; SAM ~1098 and RPR ~1110 were
 //    both confirmed CLEAN despite being close to the old 1180 floor —
 //    tightened to 1065, the midpoint between 1032 (still caught) and 1098
 //    (now clear).
 // 2. Confirmed bug (pull 21): a Support-spread resolution was pulling in 2
-//    DPS (Chauzey Solstice, Sonder Dreams) who had no spread to resolve at
+//    DPS (DNC, RPR) who had no spread to resolve at
 //    all that beat — Vitrophyre can still tick a STACKED player who
 //    happens to stand near a spreader's own instance, without them being
 //    a legitimate spread candidate. Fixed with the exact same
 //    majority-vote isLegitimateSpreader technique
 //    detectGraven2SpreadMisplacedErrors already uses.
-// 3. Confirmed false attribution (pull 18): flagged Azura Salus off a
+// 3. Confirmed false attribution (pull 18): flagged WHM off a
 //    ~13-SECOND-old spread sample — the raid had already wiped to an
 //    unrelated tankbuster ~11s before this explosion cast, so the
 //    "nearest preceding spread" found was stale leftover data, not the
@@ -292,10 +292,10 @@
 //    gated on GRAVEN_2_PUDDLE_PROXIMITY_MAX_CAUSAL_GAP_MS (5000ms,
 //    generous margin over the ~2s max confirmed-linked gap, nowhere near
 //    the ~13s confirmed-unlinked one).
-// 4. Confirmed unreliable (pull 27): 2 players (Archidel Del'archi, Kade
-//    Kansado) died from direct puddle CONTACT (47788, not the later
+// 4. Confirmed unreliable (pull 27): 2 players (SGE, SAM)
+//    died from direct puddle CONTACT (47788, not the later
 //    explosion) in the gap between the drop and the spread resolving —
-//    the user flagged Ayumi Emi as our pick but read Sonder Dreams as the
+//    the user flagged PCT as our pick but read RPR as the
 //    real cause from the VOD, with real uncertainty either way. Once
 //    players have already died mid-resolution the remaining survivors'
 //    geometry no longer reflects what a clean spread would have looked
@@ -303,7 +303,7 @@
 //    cause) falls between the puddle drop and the spread it's attributed
 //    to, rather than guess.
 //
-// Pull 33 (Salty Dango ~774, correctly attributed despite an EARLIER,
+// Pull 33 (GNB ~774, correctly attributed despite an EARLIER,
 // unrelated death in the same pull from a missed tankbuster) confirms the
 // intervening-death gate is scoped correctly: it only cares about a death
 // falling inside THIS SPECIFIC drop-to-spread window, not merely "a death
@@ -316,14 +316,14 @@
 // parties, so there's only a single, 8-person Gravitas puddle instead of 2
 // separate 4-person ones (the north/south hemisphere split above naturally
 // collapses to 1 non-empty group in this case — no separate detection
-// needed to tell the shapes apart here). Confirmed failure: Ayumi Emi
+// needed to tell the shapes apart here). Confirmed failure: PCT
 // spread only ~1145 centiyalms from that single puddle, causing the wipe —
 // but that's ABOVE the light-party-calibrated tolerance's confirmed clean
-// floor (Kade Kansado, ~1098, a different report/strategy entirely), so
+// floor (SAM, ~1098, a different report/strategy entirely), so
 // one global threshold can't separate both. Consistent with the puddle's
 // radius scaling with how many people stacked in it (common FFXIV AoE
-// behavior) — the pull's other 3 confirmed-clean spreaders (Sonder Dreams
-// ~1393, Kade Kansado ~1545, Chauzey Solstice ~2282) support a materially
+// behavior) — the pull's other 3 confirmed-clean spreaders (RPR
+// ~1393, SAM ~1545, DNC ~2282) support a materially
 // larger safe radius for this variant. See
 // GRAVEN_2_PUDDLE_PROXIMITY_TOLERANCE_EIGHT_STACK_CENTIYALMS.
 //
@@ -347,15 +347,15 @@
 // snapshots pins the puddle against the boss's own hitbox instead of the
 // arena's outside edge, making it unavoidable once it resolves. Per the
 // user: "the puddles must be placed towards the outside of the arena."
-// Confirmed case: pull 56's Kade Kansado stayed in melee on the boss
+// Confirmed case: pull 56's SAM stayed in melee on the boss
 // right up to the last instant, then dashed back to his light party —
-// the puddle had already snapshotted near the boss by then, per Kade's
+// the puddle had already snapshotted near the boss by then, per SAM's
 // own account on VOD comms (the VOD's own footage isn't clean enough to
 // see the exact moment; "this is going to be tricky since it comes down
 // to milliseconds").
 //
 // **First attempt, reverted**: an ABSOLUTE distance-from-center threshold
-// at the Gravitas cast's own snapshot instant does isolate Kade in pull
+// at the Gravitas cast's own snapshot instant does isolate SAM in pull
 // 56, but the whole raid typically reads 400-1400 centiyalms from center
 // at that exact instant in EVERY Graven-2-explosion pull regardless of
 // outcome (mid-transit toward their stack spot) — an absolute threshold
@@ -370,21 +370,21 @@
 // drag its own comparison point; with only 4 players per LP this matters
 // a lot). LP membership is read from the SAME north/south hemisphere
 // split GRAVEN_2_PUDDLE_PROXIMITY_RULE_ID already uses on the puddle-
-// apply hits. Confirmed: pull 56's Kade deviates ~501 centiyalms from
+// apply hits. Confirmed: pull 56's SAM deviates ~501 centiyalms from
 // his 3 light-party mates at the snapshot instant — next-highest that
-// same pull is Ayumi at ~248. Pull 11's Azura Salus reads ~313 despite
+// same pull is PCT at ~248. Pull 11's WHM reads ~313 despite
 // being visibly late to the stack on VOD ("the actual stack is a bit
-// close") — confirmed CLEAN by the user regardless ("Azura manages to
+// close") — confirmed CLEAN by the user regardless ("WHM manages to
 // get to the stack position with the rest of the group in time...the
 // puddle ends up correct"). Threshold set to 400, the midpoint between
 // those two confirmed samples.
 //
-// Pull 39's Salty Dango is the other direction's confirmed trap: his
+// Pull 39's GNB is the other direction's confirmed trap: his
 // damageTaken position for the Gravitas hit reads dangerously close to
 // the boss, but per the user directly he was actually AT the arena edge
 // when the puddle snapshotted and only dashed in toward the boss AFTER
 // it had already visually dropped — a complete false positive if judged
-// off the damage-taken position (same trap Salty Dango sprung in pull 56
+// off the damage-taken position (same trap GNB sprung in pull 56
 // too, in the original investigation). The leave-one-out snapshot-time
 // technique reads him at only ~139, correctly clean.
 //
@@ -412,7 +412,7 @@
 // A FOURTH per-player cause behind GRAVITATIONAL_EXPLOSION_WIPE_RULE_ID:
 // instead of a bad SPREAD position or a bad PLACEMENT snapshot, a player
 // simply never leaves the puddle at all after it lands, and their
-// continued presence detonates it. Per the user: "Azura Salus stays too
+// continued presence detonates it. Per the user: "WHM stays too
 // long in the puddle causing it to detonate, releasing the Gravitational
 // Explosion and wiping the raid."
 //
@@ -421,14 +421,14 @@
 // interpolation needed) against their most recent known position AT OR
 // BEFORE the explosion's own cast (findPlayerPosition,
 // direction:"atOrBefore", tightly bounded windowMs so a stale sample
-// doesn't get mistaken for "didn't move" — see below). Confirmed: Azura
-// Salus's own position barely changes at all across this whole window in
+// doesn't get mistaken for "didn't move" — see below). Confirmed: WHM's
+// own position barely changes at all across this whole window in
 // pull 58 (9975,8818 at the drop -> 9975,8823 at her last sample before
 // the explosion, ~1.2s of real elapsed time) — a straight-line
 // displacement of only ~5 centiyalms. Every other player in the same
-// pull visibly walks away, from ~98 (Salty Dango) up to ~1566 (Chauzey
-// Solstice, who runs most of the way across the arena). Threshold set to
-// 50, the midpoint between Azura's ~5 (fail) and Salty Dango's ~98 (the
+// pull visibly walks away, from ~98 (GNB) up to ~1566 (DNC,
+// who runs most of the way across the arena). Threshold set to
+// 50, the midpoint between WHM's ~5 (fail) and GNB's ~98 (the
 // nearest confirmed-clean sample) — same single-pull-calibration caveat
 // as this file's other freshly-built rules.
 //
@@ -436,7 +436,7 @@
 // 1. `windowMs` on the "current position" lookup is tightly bounded
 //    (1200ms) rather than the generous 4000ms other checks in this file
 //    use — a player with genuinely NO position data between the drop and
-//    the explosion (confirmed: Archidel Del'archi in this same pull, last
+//    the explosion (confirmed: SGE in this same pull, last
 //    sample ~1.7s stale) reads as "barely moved" purely from data
 //    sparsity, not real stillness, and would be a false positive under a
 //    looser window. Verified against every OTHER explosion pull in this
@@ -457,7 +457,7 @@
 // (confirmed 2026-07-31, h2JvDkntZCaBgmLF pull 22, same story as GRAVEN_2_
 // PUDDLE_PROXIMITY_RULE_ID's own eight-stack tolerance): a single 8-person
 // puddle is physically bigger than a 4-person light-party one, so "didn't
-// move away" needs more clearance. Confirmed: Azura Salus (the linger
+// move away" needs more clearance. Confirmed: WHM (the linger
 // culprit) displaced only ~459.5 centiyalms between the drop and the
 // explosion, while every other player that pull displaced 779-1620 — a
 // wide, clean gap, but nowhere near the light-party-calibrated 50 floor.
@@ -471,10 +471,10 @@
 // (47791) — the mechanic's LAST beat, immediately after the second Confetti
 // detonation (~2:04): each light party lands in a puddle that ticks 4
 // times, once per member, splitting the damage 4 ways as long as everyone
-// actually stands in it. Confirmed failure: Salty Dango took only 1 of the
+// actually stands in it. Confirmed failure: GNB took only 1 of the
 // 4 ticks his light party's puddle produced — the other 3 landed on nobody,
 // scaling the damage up enough on his group's remaining 3 members to kill 2
-// of them (Ayumi Emi, Chauzey Solstice). See detectGraven2PuddleSoakMissedErrors.
+// of them (PCT, DNC). See detectGraven2PuddleSoakMissedErrors.
 //
 // ── BLIZZARD III BLOWOUT SILENT KILL (confirmed 2026-07, VtdBqhLQkWJXMvDg) ──
 //
@@ -566,7 +566,7 @@
 // feet the instant they're hit — 4 concurrent tower NPCs (sourceInstance
 // 1-4), resolving ~3s later onto whichever of the OTHER 4 players is
 // standing at that spot to soak it. Clean: 4 towers, 4 distinct soakers,
-// one hit each. Confirmed failure (pull 12): the Pictomancer (Ayumi Emi)
+// one hit each. Confirmed failure (pull 12): the Pictomancer
 // stood in the crossing point between two towers' soak spots and was hit
 // by BOTH (sourceInstance 3 and 4, 43ms apart) — one tower's worth of
 // damage would have been fine, but taking two killed her. Detection is
@@ -602,18 +602,18 @@
 // by the generic `ffxiv-damage-down` rule, same relationship
 // BLIZZARD_III_SILENT_KILL has with its own ability.
 //
-// Confirmed failure (pull 11): Azura Salus's own Wave Cannon
+// Confirmed failure (pull 11): WHM's own Wave Cannon
 // mis-position (WAVE_CANNON_POSITION_RULE_ID, already flagged separately)
-// overlapped her into Sayacissa's beam, leaving only 3 players never hit
-// by Wave Cannon instead of the usual 4 — Chauzey Solstice and Kade
-// Kansado each soaked one of the 4 towers, but Archidel Del'archi, the
+// overlapped her into DRK's beam, leaving only 3 players never hit
+// by Wave Cannon instead of the usual 4 — DNC and SAM
+// each soaked one of the 4 towers, but SGE, the
 // third and last non-carrier, took zero tower damage and left BOTH
 // remaining towers (instances 3 and 4) unresolved. One of those two was
 // always going to go unsoaked no matter what (3 people can't cover 4
-// spots) — that part is fallout from Azura's own error, not counted
-// twice. But Archidel could still have covered ONE of the two open towers
+// spots) — that part is fallout from WHM's own error, not counted
+// twice. But SGE could still have covered ONE of the two open towers
 // and didn't cover either, which is what actually causes the wipe here —
-// per the user's own framing, "since Archidel was not hit by a Wave
+// per the user's own framing, "since SGE was not hit by a Wave
 // Cannon, their job is to soak a tower," full stop, independent of how
 // many non-carriers happen to be available that pull.
 //
@@ -645,12 +645,12 @@
 // ── pull 23) ────────────────────────────────────────────────────────────
 //
 // A gap in WAVE_CANNON_TOWER_MISSED above: it only flags a non-carrier who
-// took ZERO tower damage. Confirmed failure (pull 23): Kade Kansado, Ayumi
-// Emi, Sayacissa Morsaelth, and Salty Dango were the 4 carriers (2 DPS +
-// 2 support — Sayacissa and Dango). On the DPS side, Chauzey Solstice and
-// Sonder Dreams each correctly soaked one DPS tower. On the support side,
-// BOTH remaining supports — Azura Salus and Archidel Del'archi — soaked
-// Sayacissa's tower, leaving Salty Dango's completely unsoaked ->
+// took ZERO tower damage. Confirmed failure (pull 23): SAM, PCT,
+// DRK, and GNB were the 4 carriers (2 DPS +
+// 2 support — DRK and GNB). On the DPS side, DNC and
+// RPR each correctly soaked one DPS tower. On the support side,
+// BOTH remaining supports — WHM and SGE — soaked
+// DRK's tower, leaving GNB's completely unsoaked ->
 // Unmitigated Explosion wipe. Because both non-carrier supports took
 // SOME tower damage, WAVE_CANNON_TOWER_MISSED's "zero damage" gate finds
 // nobody to flag — a real miss with no attribution.
@@ -661,13 +661,13 @@
 // own conga slot. Non-carrier supports fill the resulting open tower
 // slots in the SAME west-to-east priority: the leftmost non-carrier takes
 // the leftmost open tower, and so on. In pull 23, the carriers were OT
-// (Sayacissa) and MT (Dango), so the open towers were the OT slot (left)
-// and MT slot (right); the non-carriers were H1 (Azura) and H2 (Archidel).
+// (DRK) and MT (GNB), so the open towers were the OT slot (left)
+// and MT slot (right); the non-carriers were H1 (WHM) and H2 (SGE).
 // H2 always defers to the leftmost open tower (OT's, matching what
-// actually happened — both Azura and Archidel went there), which means H1
+// actually happened — both WHM and SGE went there), which means H1
 // was the one required to move right and cover the MT tower instead of
-// following H2. Per the user: "it was Azura that should be soaking the
-// tower" — Azura was H1.
+// following H2. Per the user: "it was WHM that should be soaking the
+// tower" — WHM was H1.
 //
 // This only fires when: (1) all 4 support roles resolve to a real,
 // non-tentative player (detectFFRoles) — the fixed ordering means nothing
@@ -694,7 +694,7 @@
 // 10} in one pull and {2} in another — an entirely different, apparently
 // pull-wide-incrementing numbering space, not reused per volley. Matching
 // by instance silently attributed pull 23's miss to the wrong player
-// (Archidel instead of Azura) even though the outcome-level detection
+// (SGE instead of WHM) even though the outcome-level detection
 // (which tower went unsoaked) was already correct.
 //
 // Fixed by position instead: a tower spawns at its carrier's own feet the
@@ -705,9 +705,9 @@
 // DPS-side soak resolves to its real DPS carrier instead of being forced
 // onto whichever support carrier happens to be nearer of only 2 choices;
 // only kept for this rule when the true nearest carrier is a support one.
-// Confirmed decisive in pull 23: Azura/Archidel's soak position sat ~1.5
-// yalms from Sayacissa's own Wave Cannon position vs. ~6.1 yalms from Salty
-// Dango's (and much further still from either DPS carrier), an unambiguous
+// Confirmed decisive in pull 23: WHM/SGE's soak position sat ~1.5
+// yalms from DRK's own Wave Cannon position vs. ~6.1 yalms from GNB's
+// (and much further still from either DPS carrier), an unambiguous
 // margin given towers are dropped several yalms apart. No positional
 // tolerance/threshold needed — nearest-of-4 is decisive by a wide margin
 // in practice.
@@ -788,8 +788,8 @@
 // same N/E/S/W ring the arrows already use — melee on the INSIDE of their
 // arrow, ranged on the OUTSIDE: MT+R1 north, OT+R2 west, M1+H1 south,
 // M2+H2 east (see DMUGraven3FixedTether reference image). Confirmed
-// correct example (report Q3GzJNZg64k1hLRm pull 41): Archidel Del'archi
-// (H2, ranged-side, outside) at ~14.9y. Sayacissa Morsaelth's ~4.6y in
+// correct example (report Q3GzJNZg64k1hLRm pull 41): SGE
+// (H2, ranged-side, outside) at ~14.9y. DRK's ~4.6y in
 // that same pull was ALSO cited here as confirmed-correct at the time,
 // but retracted 2026-07-31 (see TELE_TROUNCING_BAIT_MIN_RADIUS_THRESHOLD_
 // YALMS) — that pull's arrows were placed incorrectly and the resulting
@@ -800,12 +800,12 @@
 // fixed to specific players (noted 2026-07-31, h2JvDkntZCaBgmLF pull 14,
 // no detection built yet — just recording the finding for later).**
 // Verified directly from this pull's raw debuffs: Indulgent Will (47797)
-// applied Confused (1001283) to all 4 SUPPORTS (Salty Dango/GNB,
-// Sayacissa Morsaelth/DRK, Archidel Del'archi/SGE, Azura Salus/WHM) —
+// applied Confused (1001283) to all 4 SUPPORTS (GNB,
+// DRK, SGE, WHM) —
 // SUPPORT_ROLES, i.e. Tank+Healer, regardless of their Tele-Trouncing
 // bait-side slot (MT/OT are melee-side, H1/H2 are ranged-side). Idyllic
-// Will (47798) tagged all 4 DPS (Sonder Dreams/RPR, Kade Kansado/SAM,
-// Ayumi Emi/PCT, Chauzey Solstice/DNC) with the AoE + Sleep debuff
+// Will (47798) tagged all 4 DPS (RPR, SAM,
+// PCT, DNC) with the AoE + Sleep debuff
 // (1004894). Per the user, this can flip pull-to-pull — supports get
 // Sleep and DPS get Confused instead — but it's always ONE role (Tank+
 // Healer or Melee+Ranged DPS) wholesale on each side, never a mix. This
@@ -829,34 +829,34 @@
 // usually means two melees drifting toward each other (each preferring the
 // other's proximity over their own farther-out ranged partner) and mutually
 // murdering each other with basic "Attack" hits — confirmed ground truth:
-// FFLogs ability 50445 ("Attack") landing on Kade Kansado FROM Sonder
-// Dreams (a player, not an NPC) and vice versa are both directly present
-// in this pull's raw damageTaken, ~176973-177197ms, Sonder's hit on Kade
+// FFLogs ability 50445 ("Attack") landing on SAM FROM RPR
+// (a player, not an NPC) and vice versa are both directly present
+// in this pull's raw damageTaken, ~176973-177197ms, RPR's hit on SAM
 // the one that actually killed him (matches the death event's
-// killingAbilityGameId 50445, killer Sonder Dreams). This "attack sourced
+// killingAbilityGameId 50445, killer RPR). This "attack sourced
 // from a raid member" signal is the deterministic outcome ground truth for
 // this mechanic — use it to sanity-check any future geometric model here.
 //
 // So the check is: for each melee (MT/OT/M1/M2), is their distance to some
 // OTHER melee LESS than their distance to their own ranged partner? If so,
 // that melee is at risk of cross-latching. Confirmed failure (pull 10):
-// Sonder Dreams (M1) and Kade Kansado (M2) were 9.4y apart — closer to each
-// other than Sonder was to his own partner Azura Salus (H1, 10.5y) or Kade
-// was to his own partner Archidel Del'archi (H2, 12.1y) — a mutual
+// RPR (M1) and SAM (M2) were 9.4y apart — closer to each
+// other than RPR was to his own partner WHM (H1, 10.5y) or SAM
+// was to his own partner SGE (H2, 12.1y) — a mutual
 // cross-latch, exactly matching the confirmed Attack-on-Attack outcome
 // above. The FAULT is attributed to the RANGED side of each affected
-// melee's pair (Azura, Archidel) — their job was to stay close enough to
+// melee's pair (WHM, SGE) — their job was to stay close enough to
 // keep their own melee anchored, and neither did.
 //
 // **A second, INDEPENDENT check is also needed — per the user, the two
-// aren't a replacement for each other.** Chauzey Solstice (R1) standing
+// aren't a replacement for each other.** DNC (R1) standing
 // ~18.4y from center this same pull is STILL wrong even though it never
-// produced an actual cross-latch (Dango's own distance to Chauzey, 7.7y,
+// produced an actual cross-latch (GNB's own distance to DNC, 7.7y,
 // stayed under his distance to any other melee, 11.8y+) — the strategy
 // requires the ranged player to stay in close regardless of outcome, and
-// Dango not drifting far enough to lose that comparison is itself partly
-// luck (Dango was ALSO somewhat out of position this pull) rather than
-// something that makes Chauzey's placement acceptable. So this rule runs
+// GNB not drifting far enough to lose that comparison is itself partly
+// luck (GNB was ALSO somewhat out of position this pull) rather than
+// something that makes DNC's placement acceptable. So this rule runs
 // BOTH checks per ranged/melee pair, independently:
 // 1. **Radius-from-center** (TELE_TROUNCING_BAIT_RADIUS_THRESHOLD_YALMS) —
 //    fires regardless of the melee-side geometry; description says this
@@ -864,28 +864,28 @@
 // 2. **Relative melee-to-melee** (as above) — fires only when an actual
 //    cross-latch risk exists; description states the exact distance from
 //    the ranged player's melee partner to them, and the melee partner's
-//    distance to whichever other melee is now nearer (e.g. Archidel
-//    Del'archi's error names both her distance to Kade Kansado AND Kade's
-//    distance to Sonder Dreams), phrased as a mutual attack when the other
+//    distance to whichever other melee is now nearer (e.g. SGE's
+//    error names both her distance to SAM AND SAM's
+//    distance to RPR), phrased as a mutual attack when the other
 //    melee independently prefers the same swap back.
 // A ranged player can fail either, both, or neither independently — pull
-// 10's 3 confirmed failures: Chauzey (radius only), Azura and Archidel
-// (both). Ayumi (R2) fails neither. See
+// 10's 3 confirmed failures: DNC (radius only), WHM and SGE
+// (both). PCT (R2) fails neither. See
 // detectTeleTrouncingBaitPositionErrors.
 //
 // **A THIRD, independent check on the MELEE side** (confirmed 2026-07-31,
 // h2JvDkntZCaBgmLF pull 14): a melee standing too CLOSE to center instead
 // of holding their ring spot also breaks the strategy, even with no
-// cross-latch — Salty Dango (MT) at ~4.8y, well inside his own normal
+// cross-latch — GNB (MT) at ~4.8y, well inside his own normal
 // range every other pull. Attributed to the melee themselves (there's no
 // ranged-side failure to blame here) — see
 // TELE_TROUNCING_BAIT_MIN_RADIUS_THRESHOLD_YALMS.
 //
 // **What did NOT make it into a rule (retracted 2026-07-31):** the user
-// initially read pull 14 as Sonder Dreams (M1) and Kade Kansado (M2)
+// initially read pull 14 as RPR (M1) and SAM (M2)
 // swapping their N/S/E/W bait spots, expecting a 90°-off-their-mark
 // error on both. Checked against every pull in h2JvDkntZCaBgmLF that
-// reaches Tele-Trouncing: Sonder sits at bearing ~180° (south) and Kade
+// reaches Tele-Trouncing: RPR sits at bearing ~180° (south) and SAM
 // at ~90° (east) in EVERY one, pull 14 included — indistinguishable from
 // every other pull, whichever of them detectFFRoles happens to label M1
 // vs M2 that pull (the label itself flips after pull 38; their actual
@@ -895,7 +895,7 @@
 //
 // **Melee/ranged partner pairing is now computed dynamically, not from a
 // fixed slot table (fixed 2026-07-31).** The M1/M2 label flip above was
-// real but harmless to the geometry — Sonder and Kade never actually
+// real but harmless to the geometry — RPR and SAM never actually
 // swap spots, only which of them detectFFRoles calls M1 vs M2 that pull.
 // A hardcoded MT->R1/OT->R2/M1->H1/M2->H2 table broke on that flip
 // though: it pairs by LABEL, so if H1/H2 (or M1/M2) draw a different
@@ -912,15 +912,15 @@
 // initial hit (Idyllic Will's AoE, or Indulgent Will — confirmed pull 57
 // can credit Indulgent Will directly as the killing blow too, not just as
 // a tag) or the mechanic's own "Double-Trouble Trap" trap (confirmed pull
-// 57: Azura Salus and Sayacissa Morsaelth both died to it shortly after
+// 57: WHM and DRK both died to it shortly after
 // the arrows landed) — per the user, dying to any of these means the
 // mechanic never gets a chance to resolve via baiting at all. Note this
 // trap ability's ID (47783) is REUSED from the earlier, unrelated
 // Confetti explosion (CONFETTI_EXPLOSION_ABILITY_ID) — see
 // detectTeleTrouncingDeathWipeError's own comment for how that's
 // disambiguated.
-// Confirmed pull 41: 4 players (Ayumi Emi, Chauzey Solstice, Kade Kansado,
-// Sonder Dreams) died to Idyllic Will within 45ms of each other — clustered
+// Confirmed pull 41: 4 players (PCT, DNC, SAM,
+// RPR) died to Idyllic Will within 45ms of each other — clustered
 // too close together, so each one's own AoE also caught the others.
 //
 // ── GRAVEN 1 DEATH -> UNRESOLVABLE WIPE (confirmed 2026-07-28, ─────────────
@@ -942,7 +942,7 @@
 // the first Mystery Magic and needs all 8 players alive to resolve (it
 // already self-gates on exactly 4 live carriers — see
 // WAVE_CANNON_TOWER_OVERLAP module comment) — so a death here really does
-// end the pull. Confirmed COUNTEREXAMPLE (pull 26): Azura Salus died to the
+// end the pull. Confirmed COUNTEREXAMPLE (pull 26): WHM died to the
 // SECOND Mystery Magic (~55s) — but Wave Cannon had already resolved by
 // then (confirmed at ~43s, between the two Mystery Magic casts), so the
 // raid could simply rez her and continue prog on the next mechanic; this is
@@ -970,7 +970,7 @@
 //
 // Note: the Flagrant Fire III spread's own per-player position/overlap
 // attribution (who stood in the wrong spot and got a neighbor killed too —
-// pull 1's Salty Dango/Sonder Dreams case) is NOT duplicated here — that's
+// pull 1's GNB/RPR case) is NOT duplicated here — that's
 // graven-image.ts's `ffxiv-phase1-graven-image-spread-misplaced` rule,
 // which already covers this exact resolution tick with a per-job LEARNED
 // position table (more precise than a hardcoded west/east half) and its own
@@ -986,7 +986,7 @@
 // to Wave Cannon's own beam (47784, see wave-cannon.ts's own overlap/
 // out-of-position attribution) fell straight through the filter and never
 // cut the pull short. Confirmed pull
-// 12: Sonder Dreams and Salty Dango died to overlapping Wave Cannon beams
+// 12: RPR and GNB died to overlapping Wave Cannon beams
 // well inside this same window (between the pull's two Mystery Magic
 // casts), and every other player then died within the next ~15s trying to
 // continue Confetti Knockback shorthanded — exactly the "Wave Cannon needs
@@ -1007,7 +1007,7 @@
 // Wave Cannon TOWER's resolving explosion (WAVE_CANNON_TOWER_ABILITY_ID,
 // 47786, the same ability WAVE_CANNON_TOWER_OVERLAP_RULE_ID/WAVE_CANNON_
 // TOWER_MISSED_RULE_ID already model) falls through the same gap for the
-// same underlying reason. Confirmed: Sayacissa Morsaelth and Salty Dango
+// same underlying reason. Confirmed: DRK and GNB
 // both died to overlapping Wave Cannon towers (killingAbilityGameId 47786)
 // immediately after the beam volley — Wave Cannon needs all 8 players
 // alive through its towers resolving, not just through the beam itself, so
@@ -1021,7 +1021,7 @@
 //
 // "Confetti" is this raid's own nickname for the Double-Trouble Trap debuff
 // (buff ID 1005078, applied ~45s in, one player per role — confirmed pull
-// 9: Kade Kansado and Salty Dango) that follows Wave Cannon. Same
+// 9: SAM and GNB) that follows Wave Cannon. Same
 // unresolvable-wipe shape as MYSTERY_MAGIC_DEATH_WIPE above: if a player
 // carrying it dies, the mechanic can't resolve and the pull is over from
 // there, even though (confirmed pull 9) the raid may visibly struggle on
@@ -1032,7 +1032,7 @@
 // Gated the same way BLIZZARD_III_SILENT_KILL/JUMPED_OFF_ARENA check debuff
 // history — "was it ever applied before this death" (ignoring an earlier
 // removedebuff) rather than "is it active at the literal instant of death":
-// confirmed pull 9's Salty Dango had her Double-Trouble Trap removed 2s
+// confirmed pull 9's GNB had her Double-Trouble Trap removed 2s
 // before the (unrelated Wave Cannon Tower) hit that actually killed her,
 // yet the user's own call was still "died carrying Confetti" — so the
 // check accepts a short gap between removal and death rather than
@@ -1052,9 +1052,9 @@
 // detonation shoves their whole group across to the other (now-safe) side
 // for whatever comes next.
 //
-// **Victim-side positioning (confirmed pull 18): Ayumi Emi (too far east,
+// **Victim-side positioning (confirmed pull 18): PCT (too far east,
 // well past the hitbox — should have been hugging it like the rest of her
-// group) and Azura Salus (too close, essentially under the boss).**
+// group) and WHM (too close, essentially under the boss).**
 //
 // **Corrected 2026-07-29 (same session): the FIRST version of this check
 // gated on a player briefly picking up their OWN copy of the Double-
@@ -1063,22 +1063,22 @@
 // pickup in this report was 0-2 people, never all 6) but was WRONG. Per
 // the user directly: the Confetti holder's debuff transfers to a RANDOM
 // member of whoever their blast actually hits, not necessarily the most
-// mispositioned one. Confirmed: Sonder Dreams, Kade Kansado, and Ayumi
-// Emi were ALL hit by the same knockback instance, yet only Ayumi
-// happened to inherit the debuff — Sonder is independently confirmed
+// mispositioned one. Confirmed: RPR, SAM, and PCT
+// were ALL hit by the same knockback instance, yet only PCT
+// happened to inherit the debuff — RPR is independently confirmed
 // correctly positioned despite being hit by the exact same blast. Who
 // inherits the debuff is therefore uninformative; only geometry (distance
 // from the hitbox ring — same interpolated-position technique as the
 // holder check below) reliably separates a real mistake from incidental
 // splash exposure. See CONFETTI_STACK_OVERSHOOT_TOLERANCE_CENTIYALMS /
 // CONFETTI_STACK_UNDERSHOOT_TOLERANCE_CENTIYALMS for the confirmed
-// clean/failure distances this was calibrated against (Sonder ~509 on
-// the ring, Archidel Del'archi ~648 / Sayacissa Morsaelth ~652 as clean
-// overshoot, Kade Kansado ~552 as the user's own deliberately-unenforced
-// "could go either way" case, Ayumi ~1012 and Azura ~372 as the two
+// clean/failure distances this was calibrated against (RPR ~509 on
+// the ring, SGE ~648 / DRK ~652 as clean
+// overshoot, SAM ~552 as the user's own deliberately-unenforced
+// "could go either way" case, PCT ~1012 and WHM ~372 as the two
 // confirmed failures).**
 //
-// **Holder-side positioning (confirmed pull 18): Salty Dango (the Support
+// **Holder-side positioning (confirmed pull 18): GNB (the Support
 // holder) stood north of the boss instead of west — visually confirmed
 // against both FFLogs' and Tomestone's replay viewers (screenshots),
 // since no single log sample close enough to the detonation was available
@@ -1119,18 +1119,18 @@
 // This holds for every one of the fight's 3 independent detonations (the
 // first, already built above; this second one; and the third, during
 // Tele-Trouncing/Arrows, not built yet). Confirmed failure (pull 34):
-// Sayacissa Morsaelth (Tank) stacked with the DPS group instead of her
+// DRK (Tank) stacked with the DPS group instead of her
 // own Support group for the second detonation — her own explosion
 // instance (sourceInstance grouping, same technique as
-// GRAVEN_2_SPREAD_MISPLACED) still had its normal 4 (holder Chauzey
-// Solstice + 3 DPS), but the Support explosion (holder Azura Salus) was
-// left with only 2 (Azura + Archidel Del'archi) instead of 4 — one short
+// GRAVEN_2_SPREAD_MISPLACED) still had its normal 4 (holder DNC
+// + 3 DPS), but the Support explosion (holder WHM) was
+// left with only 2 (WHM + SGE) instead of 4 — one short
 // of 3 — and its damage scaled up massively as a result (confirmed: a
 // clean/full instance in this same pull hits for ~50-100k; the
-// undermanned instance hit for ~204-205k, instakilling both Azura and
-// Archidel, INCLUDING the holder herself). Per the user, this is not
-// Azura's or Archidel's fault — they did nothing wrong; the entire
-// consequence traces back to Sayacissa's misplacement alone.
+// undermanned instance hit for ~204-205k, instakilling both WHM and
+// SGE, INCLUDING the holder herself). Per the user, this is not
+// WHM's or SGE's fault — they did nothing wrong; the entire
+// consequence traces back to DRK's misplacement alone.
 //
 // Detection (`detectConfettiGroupMisplacedErrors`) doesn't need to know
 // which compass direction is which, or even which instance is
@@ -1162,7 +1162,7 @@
 //
 // This also required a narrow fix to CONFETTI_LOST above: it originally
 // treated ANY death shortly after a Confetti debuff application as "died
-// carrying Confetti, mechanic never resolved" — but Azura's death here
+// carrying Confetti, mechanic never resolved" — but WHM's death here
 // was CAUSED BY the explosion's own damage (killingAbilityGameId ===
 // CONFETTI_EXPLOSION_ABILITY_ID), meaning the debuff DID resolve/detonate
 // normally, just fatally due to being undermanned. That's a different
@@ -1179,7 +1179,7 @@
 // wherever a victim ended up AFTER being flung, and the nearest single
 // PRE-detonation sample can be seconds stale (a healer's own self-heal/
 // self-cast ticks land irregularly; a non-healer's are rarer still).
-// Confirmed directly against this pull's log: Salty Dango's own nearest
+// Confirmed directly against this pull's log: GNB's own nearest
 // pre-detonation sample (a self HoT tick, ~1.6s before) reads as roughly
 // due west — looks fine — but he ACTUALLY drifted north-then-back in the
 // time since, which nothing in a single-sample lookup can see. The fix:
@@ -1230,8 +1230,8 @@
 // position reflecting where a victim ended up AFTER being flung, not
 // before). Tested empirically instead of assuming: re-enabling it across
 // every sampled report produced zero ruling violations, and this file's
-// own confirmed calibration case (Q3GzJNZg64k1hLRm pull 18, Salty Dango/
-// Ayumi Emi) is unaffected — in practice a player almost always takes
+// own confirmed calibration case (Q3GzJNZg64k1hLRm pull 18, GNB/
+// PCT) is unaffected — in practice a player almost always takes
 // SOME other incidental damage before the explosion within the position
 // window, which correctly out-competes the explosion hit as the nearer
 // bracket. Left on — and shortly after this, stream selection was removed
@@ -1257,13 +1257,13 @@
 // signature graven-image.ts's own `detectGravenImageStackErrors` and this
 // file's GRAVEN_2 stack-shaped rules already use (all legitimate stackers
 // share ONE instance; the hit's damage divides by however many actually
-// joined). Confirmed failure: Salty Dango (MT, Support) did not join the
-// 3-person Support stack (Sayacissa Morsaelth/Archidel Del'archi/Azura
-// Salus, all sharing one instance, clustered ~10400-10440/10390-10480) —
+// joined). Confirmed failure: GNB (MT, Support) did not join the
+// 3-person Support stack (DRK/SGE/WHM,
+// all sharing one instance, clustered ~10400-10440/10390-10480) —
 // his own position at that moment (10062, 9771, from findPlayerPosition)
 // sits ~759 centiyalms away, well outside the group, splitting the hit
-// only 3 ways instead of 4 and killing 2 of the 3 who DID stack (Azura,
-// Archidel). Unlike Graven Image's own random-per-pull N/S telegraph, this
+// only 3 ways instead of 4 and killing 2 of the 3 who DID stack (WHM,
+// SGE). Unlike Graven Image's own random-per-pull N/S telegraph, this
 // side assignment is fixed by ROLE (DPS vs Support), not learned or
 // randomized — so, unlike graven-image.ts, no cross-pull layout is needed;
 // the anchor is simply the centroid of whoever actually shares the
@@ -1276,9 +1276,9 @@
 // **SNAPSHOT POSITION — checked at the CAST, not the hit (confirmed ────────
 // 2026-07-31, pull 28), same problem graven-image.ts's own "SNAPSHOT
 // POSITION" section already solved for the spread check.** Confirmed
-// failure: Salty Dango again didn't stack with the other 3 Supports
-// (Sayacissa Morsaelth/Archidel Del'archi/Azura Salus) — killing Azura and
-// Archidel — but this time his FINAL logged position at the hit itself
+// failure: GNB again didn't stack with the other 3 Supports
+// (DRK/SGE/WHM) — killing WHM and
+// SGE — but this time his FINAL logged position at the hit itself
 // (188693ms) sits right ON TOP of the other 3 (~1.4y away, sharing their
 // own FFLogs sourceInstance) because he dashed in during the last ~800ms
 // before the resolution tick landed. His position a full second-plus
@@ -1435,7 +1435,7 @@ const DANCING_MAD_BOSS = "Kefka";
 // Judgement resolves. Hits the current tank 3x in quick succession; every
 // clean pull sampled (h2JvDkntZCaBgmLF pulls 2-5) shows ONLY the tank in its
 // damageTaken, standing north of arena center (y<ARENA_CENTER) near the
-// boss. Confirmed failure (pull 9): Ayumi Emi (DPS) stood north, stacked
+// boss. Confirmed failure (pull 9): PCT (DPS) stood north, stacked
 // with the tank, and was caught by it too — died at (10459, 9728), ~2s
 // before her death event actually lands (same hit-then-death lag pattern as
 // WAVE_CANNON_MITIGATION_ISSUE). See detectHyperdriveOutOfPositionErrors.
@@ -1466,7 +1466,7 @@ const CONFETTI_DEATH_WINDOW_MS = 10_000;
 // removedebuff event fires an instant ahead of the actual killing blow
 // that consumes it (confirmed pull 9 and again pull 36: ~2s in both
 // cases), NOT a general "recently lost it" allowance — a much longer gap
-// (confirmed pull 6: Kade Kansado's debuff legitimately transferred away
+// (confirmed pull 6: SAM's debuff legitimately transferred away
 // ~6.7s before an unrelated death during the same wipe's death cascade)
 // is coincidence, not this race, and must NOT be counted. Deliberately
 // much smaller than CONFETTI_DEATH_WINDOW_MS.
@@ -1483,7 +1483,7 @@ const CONFETTI_EXPLOSION_ABILITY_ID = 47783;
 const CONFETTI_HOLDER_WAVE_CLUSTER_MS = 100;
 
 // Kefka's own hitbox radius from arena center — ~500 centiyalms, derived
-// from Sonder Dreams' confirmed-correct stack position in
+// from RPR' confirmed-correct stack position in
 // Q3GzJNZg64k1hLRm pull 18 (~505/509 via interpolatePlayerPosition
 // depending on exact bracket, rounded to a clean 500 — see module
 // header). Both the DPS and Support stacks hug this ring; each Confetti
@@ -1492,56 +1492,56 @@ const CONFETTI_HITBOX_RADIUS_CENTIYALMS = 500;
 
 // A holder's bearing from center should be close to due-west (Support) or
 // due-east (DPS) — see module header. Comfortably between the confirmed
-// clean case (Chauzey Solstice, ~8° off due-east) and the confirmed
-// failure (Salty Dango, ~62° off due-west, actually north-dominant).
+// clean case (DNC, ~8° off due-east) and the confirmed
+// failure (GNB, ~62° off due-west, actually north-dominant).
 const CONFETTI_HOLDER_ANGLE_TOLERANCE_DEG = 40;
 
 // Below this, a bearing from center is too noisy to trust at all (tiny
 // position errors swing it wildly) — deliberately much smaller than the
 // ~500 hitbox radius above: a mispositioned holder can easily end up
-// standing CLOSER to center than the ring itself (confirmed: Salty
-// Dango's own failure put him at ~455, under it), and that closeness is
+// standing CLOSER to center than the ring itself (confirmed: GNB's
+// own failure put him at ~455, under it), and that closeness is
 // itself part of the mistake, not a reason to skip judging their bearing.
 const CONFETTI_MIN_DIST_FOR_BEARING_CENTIYALMS = 150;
 
 // How far the non-holder "stack" is allowed to sit from the hitbox ring
 // before/behind it, in each direction — deliberately asymmetric. Confirmed-
-// clean overshoots: Archidel Del'archi ~648 / Sayacissa Morsaelth ~652
-// (pull 18, ~148-152 over the ring), Kade Kansado ~552 (pull 18, ~52 over
+// clean overshoots: SGE ~648 / DRK ~652
+// (pull 18, ~148-152 over the ring), SAM ~552 (pull 18, ~52 over
 // — the user's own deliberately-ambiguous "could go either way," left
-// unflagged either way by this threshold), and Archidel Del'archi AGAIN at
+// unflagged either way by this threshold), and SGE AGAIN at
 // ~783 (pull 35, ~283 over — confirmed clean by the user directly: "they
 // were positioned well and got knocked across the arena properly," despite
 // the ORIGINAL 250-tolerance threshold of 750 having wrongly flagged her —
 // the original tolerance was calibrated off only the pull-18 samples and
 // turned out too tight). Widened to comfortably clear all 4 confirmed-clean
-// samples while still sitting well under the confirmed failure (Ayumi Emi
+// samples while still sitting well under the confirmed failure (PCT
 // ~1012, ~512 over, pull 18).
 //
-// UNDERSHOOT was re-tightened once (2026-07-30, pull 38: Dango ~388 and
-// Azura Salus ~382 confirmed clean, floor moved to 377) against what was
-// then believed to be a confirmed failure at ~372 (Azura Salus, pull 18).
+// UNDERSHOOT was re-tightened once (2026-07-30, pull 38: GNB ~388 and
+// WHM ~382 confirmed clean, floor moved to 377) against what was
+// then believed to be a confirmed failure at ~372 (WHM, pull 18).
 // That pull-18 "failure" was itself OVERTURNED the same day, while
-// investigating pull 48: Archidel Del'archi sat at ~257 centiyalms —
+// investigating pull 48: SGE sat at ~257 centiyalms —
 // clearly closer to the boss than even the old 372 "failure" — and was
 // confirmed clean by the user ("within reasonable limits, got knocked
 // across the arena properly"). Re-reviewing pull 18 from the VOD showed
-// Azura's resolution actually failed because Salty Dango (the holder)
-// stood north instead of west, not because of Azura's own distance —
+// WHM's resolution actually failed because GNB (the holder)
+// stood north instead of west, not because of WHM's own distance —
 // so the ~372 sample was never a genuine undershoot failure to begin
 // with. With that sample gone, there is currently NO confirmed undershoot
-// failure at all (Kade Kansado's ~383 is DPS, already excluded below), so
+// failure at all (SAM's ~383 is DPS, already excluded below), so
 // the floor is set generously below the lowest confirmed-clean sample
-// (Archidel ~257) rather than hugging it — this check now only exists to
+// (SGE ~257) rather than hugging it — this check now only exists to
 // catch someone genuinely standing on top of the boss, not to split hairs
 // on a few dozen centiyalms.
 //
 // Widened once more (2026-08-10, report PM8HY9nJ7kTR4tdQ pull 14) from 400
-// to 430: Archidel Del'archi read ~920 and the user confirmed him clean —
+// to 430: SGE read ~920 and the user confirmed him clean —
 // "he slidecasted into a reasonable position right as the explosion went
 // off, and was sent to the other side of the arena properly." That makes
 // ~920 the new widest confirmed-clean overshoot; the nearest confirmed
-// FAILURE is still Ayumi Emi's ~1012 (Q3GzJNZg64k1hLRm pull 18), so the
+// FAILURE is still PCT's ~1012 (Q3GzJNZg64k1hLRm pull 18), so the
 // ceiling sits at 930 — above every clean sample, below every failure.
 const CONFETTI_STACK_OVERSHOOT_TOLERANCE_CENTIYALMS  = 430;
 const CONFETTI_STACK_UNDERSHOOT_TOLERANCE_CENTIYALMS = 350;
@@ -1554,7 +1554,7 @@ const CONFETTI_SNAPSHOT_LEAD_MS = 500;
 
 // Generous bracket for interpolatePlayerPosition's own before/after
 // sample search — wide enough to reach a non-healer's sparser samples
-// (confirmed pull 18: Salty Dango's nearest usable pair sat ~700ms apart,
+// (confirmed pull 18: GNB's nearest usable pair sat ~700ms apart,
 // comfortably inside this) without stretching across a genuinely stale gap.
 const CONFETTI_POSITION_WINDOW_MS = 4000;
 
@@ -1566,15 +1566,15 @@ const SUPPORT_ROLES = new Set(["Tank", "Healer"]);
 // QUADRANT: Support hugs the hitbox northwest of center with their holder
 // slightly further northwest behind them, DPS mirrors it southeast.
 // Confirmed 2026-07-30, pull 41 (compass bearings from center, 0=N/90=E/
-// 180=S/270=W): clean stack — Chauzey Solstice 140°, Sonder Dreams 135°,
-// Kade Kansado 144° (all DPS, expected 135°), Archidel Del'archi 307°,
-// Azura Salus 288° (both Support, expected 315°, the widest confirmed-
+// 180=S/270=W): clean stack — DNC 140°, RPR 135°,
+// SAM 144° (all DPS, expected 135°), SGE 307°,
+// WHM 288° (both Support, expected 315°, the widest confirmed-
 // clean miss at 27° off). Confirmed WRONG (the 3 the user named from the
-// VOD): Salty Dango (Support HOLDER) 58° (103° off — nowhere near NW, this
+// VOD): GNB (Support HOLDER) 58° (103° off — nowhere near NW, this
 // pull's holder never even reached the correct half of the arena),
-// Sayacissa Morsaelth (Support stack) 29° (74° off, also sitting only
+// DRK (Support stack) 29° (74° off, also sitting only
 // ~200 centi-yalms from center — well inside the hitbox ring itself, not
-// just the wrong bearing), Ayumi Emi (DPS HOLDER) 213° (78° off — SW
+// just the wrong bearing), PCT (DPS HOLDER) 213° (78° off — SW
 // instead of SE). Tolerance sits comfortably between the widest confirmed-
 // clean miss (27°) and the narrowest confirmed failure (74°).
 const CONFETTI_FINAL_SUPPORT_BEARING_DEG = 315; // northwest
@@ -1584,7 +1584,7 @@ const CONFETTI_FINAL_QUADRANT_TOLERANCE_DEG = 45;
 // This check is a pure QUADRANT call, so a bad interpolation doesn't just
 // shift the answer a few yalms — it can land a player in the opposite half
 // of the arena. Confirmed false positive (report h2JvDkntZCaBgmLF pull 39):
-// Ayumi Emi's only bracketing samples sat 4.9s apart while she crossed from
+// PCT's only bracketing samples sat 4.9s apart while she crossed from
 // her arrow drop to the DPS stack, and the straight-line midpoint put her
 // northwest when the VOD shows her planted southeast ~0.3s before the
 // detonation. Anything wider than a bracket that's plausibly one player
@@ -1713,13 +1713,13 @@ const TELE_PORTENT_WAVE_CLUSTER_MS = 1500;
 // just one death, a chain).
 //
 // Confirmed 2026-07-30 (pull 57): 47797 (Indulgent Will) can ALSO be the
-// killing blow directly, not just a tag — Ayumi Emi and Kade Kansado both
+// killing blow directly, not just a tag — PCT and SAM both
 // died with killingAbilityGameId 47797 (presumably a Confused player's
 // own 1-shot melee attack getting logged under 47797 rather than a
 // distinct ability). Both IDs now count as this rule's own "will" deaths.
 const TELE_TROUNCING_WILL_ABILITY_IDS: readonly number[] = [47797, 47798];
 
-// Same pull (57): Azura Salus and Sayacissa Morsaelth both died to
+// Same pull (57): WHM and DRK both died to
 // killingAbilityGameId 47783 ("Double-Trouble Trap") shortly after the
 // arrows landed (~168877, well after the first Tele-Trouncing cast
 // 47802 at ~160446) — the SAME ability ID (and in-game name) as
@@ -1752,26 +1752,26 @@ const TELE_TROUNCING_CONFUSED_ATTACK_ABILITY_ID = 50445;
 // Independent of the relative (melee-to-melee) check below: the strategy
 // itself requires the ranged-side player to stay within a certain distance
 // of the boss, regardless of whether any specific pull's melee geometry
-// happens to also produce a cross-latch — confirmed pull 10, Chauzey
-// Solstice (R1) stood ~18.4y from center (same as Azura/Archidel that
-// pull) but her melee partner Salty Dango never actually lost the
+// happens to also produce a cross-latch — confirmed pull 10, DNC
+// (R1) stood ~18.4y from center (same as WHM/SGE that
+// pull) but her melee partner GNB never actually lost the
 // nearest-ally comparison, since HE also happened to stay close in. Per
-// the user: that doesn't make Chauzey's positioning correct — Dango
+// the user: that doesn't make DNC's positioning correct — GNB
 // staying in is partly BECAUSE he drifted less than expected himself, not
-// something Chauzey should get credit for. Confirmed-good ranged-side
-// readings: ~14.9y (Q3GzJNZg64k1hLRm pull 41, Archidel Del'archi/H2) and
-// ~17.5y (h2JvDkntZCaBgmLF pull 10, Ayumi Emi/R2). Confirmed-bad: ~18.4-
+// something DNC should get credit for. Confirmed-good ranged-side
+// readings: ~14.9y (Q3GzJNZg64k1hLRm pull 41, SGE/H2) and
+// ~17.5y (h2JvDkntZCaBgmLF pull 10, PCT/R2). Confirmed-bad: ~18.4-
 // 18.5y (same pull 10, the other 3 ranged players), and ~17.9y (h2JvDk...
-// pull 14, Azura Salus/H1, confirmed 2026-07-31) — lowering the split
+// pull 14, WHM/H1, confirmed 2026-07-31) — lowering the split
 // from 18 down to 17.7 (between the 17.5 good and the 17.9 bad reading).
 const TELE_TROUNCING_BAIT_RADIUS_THRESHOLD_YALMS = 17.7;
 
 // A THIRD, independent failure mode on the MELEE side (confirmed 2026-07-31,
 // h2JvDkntZCaBgmLF pull 14): a melee standing too CLOSE to the boss instead
-// of holding their fixed bait spot on the ring. Salty Dango (MT) stood only
+// of holding their fixed bait spot on the ring. GNB (MT) stood only
 // ~4.8y from center — well inside his usual 6.4-11.3y range across every
 // other pull in this report — which per the user is itself the problem
-// (independent of Chauzey/his ranged partner's own radius error): a melee
+// (independent of DNC/his ranged partner's own radius error): a melee
 // too close in isn't standing where the bait chain needs him, regardless of
 // whether it happens to also produce a cross-latch this particular pull.
 // Fault is attributed to the MELEE themselves, not their ranged partner —
@@ -1780,7 +1780,7 @@ const TELE_TROUNCING_BAIT_RADIUS_THRESHOLD_YALMS = 17.7;
 // next-lowest reading anywhere else in this report is ~5.3y (unreviewed).
 // Provisional threshold pending more reviewed pulls — see module header.
 //
-// NOTE: a candidate counterexample (Sayacissa Morsaelth, ~4.6y,
+// NOTE: a candidate counterexample (DRK, ~4.6y,
 // Q3GzJNZg64k1hLRm pull 41) was checked and retracted 2026-07-31 — that
 // pull's arrows were placed incorrectly and the whole battlefield read
 // wrong on review, so her position there can't be trusted as clean
@@ -1800,14 +1800,14 @@ const TELE_TROUNCING_BAIT_MIN_RADIUS_THRESHOLD_YALMS = 6.5;
 // act on.
 //
 // Confirmed false positives (2026-08-10, report PM8HY9nJ7kTR4tdQ): pull 4
-// Ayumi Emi (partner 9.8y vs 9.5y — a 0.3y margin), pull 9 Archidel
-// Del'archi (10.6 vs 10.4 — 0.2y), pull 19 Ayumi Emi (10.0 vs 9.5 — 0.5y).
+// PCT (partner 9.8y vs 9.5y — a 0.3y margin), pull 9 SGE
+// (10.6 vs 10.4 — 0.2y), pull 19 PCT (10.0 vs 9.5 — 0.5y).
 // In pulls 4 and 19 the user was explicit that the RANGED player's spot was
-// fine and the melee (Sayacissa Morsaelth, too close to the boss) was the
+// fine and the melee (DRK, too close to the boss) was the
 // real problem — already caught by TELE_TROUNCING_BAIT_MIN_RADIUS_THRESHOLD_
-// YALMS. Widest confirmed clean margin 0.7y (pull 22, Azura Salus, 6.6 vs
+// YALMS. Widest confirmed clean margin 0.7y (pull 22, WHM, 6.6 vs
 // 5.9 — same shape, unreviewed but indistinguishable); narrowest genuine
-// cross-latch 3.1y (pull 24, Chauzey Solstice, 12.4 vs 9.3), running up to
+// cross-latch 3.1y (pull 24, DNC, 12.4 vs 9.3), running up to
 // 19.3y in the blatant cases.
 const TELE_TROUNCING_BAIT_CROSS_LATCH_MARGIN_YALMS = 1.5;
 
@@ -1852,17 +1852,17 @@ function predictCornerSlots(d1: Cardinal, d2: Cardinal) {
 // stays unbroken because the two inner cells sit exactly on the path between
 // the edges they join.
 //
-// Confirmed correct (pull 19, Sachi Gaen, SW corner — the user: "the Uptime
+// Confirmed correct (pull 19, PLD, SW corner — the user: "the Uptime
 // Arrows was executed correctly, the chain remained unbroken, even though it
 // was unorthodox"): the N corner arrow went to (-6,+12) instead of
 // (-12,+12), and the W approach arrow to (-6,+6) instead of (-6,+12).
 // Reading the whole ring that pull confirms the loop: the S edge runs west
-// through (0,+12), turns north at Sachi's (-6,+12), west again at his
-// (-6,+6), and rejoins the W edge at Kup'o Noodles' (-12,+6).
+// through (0,+12), turns north at PLD's (-6,+12), west again at his
+// (-6,+6), and rejoins the W edge at one player' (-12,+6).
 //
 // **Only the NE and SW corners may do this** — per the user, "that cannot be
 // done in the northwest or southeast." Confirmed by the counter-example
-// (pull 24, Sachi Gaen again, SE corner): the same maneuver in the SE is a
+// (pull 24, PLD again, SE corner): the same maneuver in the SE is a
 // Major error and must keep flagging. So this table covers exactly two of
 // the four corners; NW/SE fall through to the standard slots only.
 //
@@ -1920,12 +1920,12 @@ function nearestPlayerPosition(events: PlayerEvent[], timestamp: number): Point 
 // Originally 7.5, splitting a 3-tier dataset (6.6 clean / 8.3 failure /
 // 13.9+ failure) with margin on both sides — see history below. Lowered to
 // 4.5, 2026-07-31 (report h2JvDkntZCaBgmLF pull 10): per the user, having
-// checked both the VOD and analyzer.wtfdig.info directly, Sonder Dreams's W
+// checked both the VOD and analyzer.wtfdig.info directly, RPR's W
 // arrow (4.60y off — (7.58,10.73) vs its (12,12) slot) was a real placement
 // mistake, not jitter. A full survey across every sampled report found NO
 // natural gap anywhere in the corner-arrow deviation range at all — it's a
-// dense, unbroken continuum from ~3y to ~8y (e.g. a 5.85y Sonder reading in
-// this SAME report's pull 49, and a 6.86y Dango reading in pull 9, neither
+// dense, unbroken continuum from ~3y to ~8y (e.g. a 5.85y RPR reading in
+// this SAME report's pull 49, and a 6.86y GNB reading in pull 9, neither
 // individually VOD-reviewed) — so unlike the original 7.5 pick, this
 // threshold can no longer claim a confirmed clean/failure split. Per the
 // user's explicit choice, lowered just enough to catch the one confirmed
@@ -1934,7 +1934,7 @@ function nearestPlayerPosition(events: PlayerEvent[], timestamp: number): Point 
 // the per-pull review reaches them, same as any other rule surfacing a
 // previously-silent case.
 //
-// Lowered again to 3.4, 2026-07-31 (same report, pull 20): Salty Dango's W
+// Lowered again to 3.4, 2026-07-31 (same report, pull 20): GNB's W
 // (corner) arrow deviated 3.5116y, confirmed a real (Major) mistake by the
 // user — the previous 4.5 floor missed it entirely. Same dense-continuum
 // situation as before (no natural gap to split), so lowered with just
@@ -1943,19 +1943,19 @@ function nearestPlayerPosition(events: PlayerEvent[], timestamp: number): Point 
 // different pull/player — left to the new MINOR tier below rather than
 // promoted to Major without its own confirmation).
 //
-// Lowered again to 2.65, 2026-07-31 (same report, pull 23): Salty Dango's
+// Lowered again to 2.65, 2026-07-31 (same report, pull 23): GNB's
 // first (E, corner) arrow deviated 2.7122y — confirmed a real MAJOR
 // mistake by the user, missed by the 3.4 floor (it was landing as Minor
-// instead). Same pull's Sayacissa Morsaelth N arrow (1.6416y, confirmed
+// instead). Same pull's DRK N arrow (1.6416y, confirmed
 // Minor, not Major) sets the lower bound this can't cross — 2.65 sits
 // comfortably between the two.
 //
-// Lowered again to 1.95, 2026-07-31 (same report, pull 28): Salty Dango's
+// Lowered again to 1.95, 2026-07-31 (same report, pull 28): GNB's
 // second (S, corner) arrow deviated 2.0554y — confirmed a real MAJOR
 // mistake by the user, missed by the 2.65 floor (landing as Minor
 // instead). Comfortably above every confirmed-Minor corner sample so far
-// (Sayacissa Morsaelth pull 23, 1.6416y; Archidel Del'archi pull 20,
-// 1.6184y). Same pull's Salty Dango FIRST (E) arrow (1.2297y) was
+// (DRK pull 23, 1.6416y; SGE pull 20,
+// 1.6184y). Same pull's GNB FIRST (E) arrow (1.2297y) was
 // explicitly left the user's call either way ("if no error, that's fine
 // too") — stays clean under both the old and new minor floor (1.6),
 // nothing to change there.
@@ -1965,8 +1965,8 @@ const ARROW_OUT_OF_POSITION_THRESHOLD_YALMS = 1.95;
 // Major corner threshold above, for a corner arrow that's noticeably off
 // but not egregiously so. Per the user, "roughly half of what the current
 // major severity is for distance" — half of 3.4 is 1.7; nudged down to 1.6
-// so it comfortably clears the confirmed case (Archidel Del'archi's E
-// arrow, 1.6184y — a real but much smaller miss than Dango's same-pull
+// so it comfortably clears the confirmed case (SGE's E
+// arrow, 1.6184y — a real but much smaller miss than GNB's same-pull
 // corner mistake above) rather than sitting right on top of it. Only
 // applies to CORNER-pair arrows — the "double-D" pair (below) has no
 // confirmed Minor-tier sample yet to calibrate a lower bound from, so it
@@ -1978,7 +1978,7 @@ const ARROW_MINOR_OUT_OF_POSITION_THRESHOLD_YALMS = 1.6;
 // on their slot than corner arrows across every report sampled. Originally
 // 2, splitting a confirmed clean max (~1.8) from a confirmed failure min
 // (~2.4, report G7kTFVxjcAC6p1MN pull 1) — see history below. Lowered to
-// 1.75, 2026-07-31 (same h2JvDkntZCaBgmLF pull 10 review): Salty Dango's
+// 1.75, 2026-07-31 (same h2JvDkntZCaBgmLF pull 10 review): GNB's
 // 2nd (W) arrow deviated 1.80y, confirmed a real mistake by the user via
 // VOD + analyzer.wtfdig.info — landing almost exactly on the old "clean
 // max" data point. Same dense-continuum finding as the corner threshold
@@ -2074,10 +2074,10 @@ function detectRevoltingRuinThreatLossErrors(players: PlayerInfo[], deathEvents:
     // means hit 2 landing elsewhere is FALLOUT of that death, not the OT's
     // threat failure — per the README's "death fallout is never flagged"
     // rule. Confirmed 2026-07-30, report Q3GzJNZg64k1hLRm pull 26: this
-    // raid's early-progression strategy actually has the MT (Salty Dango)
-    // tank BOTH hits, with the OT (Sayacissa Morsaelth) provoking only as a
+    // raid's early-progression strategy actually has the MT (GNB)
+    // tank BOTH hits, with the OT (DRK) provoking only as a
     // backup in case the MT doesn't survive hit 1 — she was NOT at fault
-    // that pull; Dango simply died to hit 1 outright (a mitigation issue),
+    // that pull; GNB simply died to hit 1 outright (a mitigation issue),
     // which is already covered by the separate raid-wide non-tank-death
     // rule below. An earlier version of this rule didn't check whether the
     // MT was even alive by hit 2 and misattributed this to the OT.
@@ -2113,7 +2113,7 @@ function detectRevoltingRuinThreatLossErrors(players: PlayerInfo[], deathEvents:
  * died to hit 1). Deliberately scoped to non-clean occurrences only —
  * confirmed pull 29: hit 2 correctly landed on the (surviving) MT AND
  * splashed a nearby non-tank who died anyway (same shape as pull 7's
- * Archidel splash) — per the user this is a fully successful execution of
+ * SGE splash) — per the user this is a fully successful execution of
  * the mechanic with zero errors, so an incidental splash death during an
  * otherwise-clean occurrence must NOT trigger this raid cutoff. Raid-
  * severity, same shape as GRAVEN_1_DEATH_WIPE_RULE_ID — see module header.
@@ -2167,8 +2167,8 @@ function detectRevoltingRuinNonTankDeathError(
  * cone actually catch them), not a position/geometry check — confirmed
  * 2026-07-30, per the user, after a position-based version (flagging
  * anyone found north of arena center) produced a false-positive pattern on
- * a DIFFERENT report/team's melee DPS (G7kTFVxjcAC6p1MN: Sayacissa
- * Morsaelth, a Dragoon, consistently measured slightly north almost every
+ * a DIFFERENT report/team's melee DPS (G7kTFVxjcAC6p1MN: DRK,
+ * a Dragoon, consistently measured slightly north almost every
  * pull without ever actually being hit): melee routinely drift north of
  * center chasing positionals, which is fine as long as they stay outside
  * the cone's actual radius — only getting hit is the real mistake. Exempts
@@ -2654,7 +2654,7 @@ function resolveDpsSideAssignments(players: PlayerInfo[], waveCannonTime: number
  * meant to be CHECKED when something actually goes wrong — a tower goes
  * unsoaked (this rule) or someone dies to one. Two stack players regularly
  * end up in each other's tower with no consequence at all (confirmed:
- * Chauzey Solstice and Ayumi Emi swap spots often) — this is already
+ * DNC and PCT swap spots often) — this is already
  * naturally handled by the `coveredSlots.size >= openTowers.length` early
  * return just below: if every tower on this side ends up soaked by
  * SOMEONE, the swap is invisible and correctly never flagged, priority
@@ -2761,15 +2761,15 @@ function detectWaveCannonRolePriorityErrors(
   //
   // Soaks are grouped by the TOWER's own sourceInstance FIRST, then matched
   // to a carrier as a group, rather than matching each soaker's position
-  // independently — confirmed 2026-07-30, pull 39: Ayumi Emi stood in the
-  // M2 tower (same sourceInstance as Chauzey Solstice's confirmed-correct
+  // independently — confirmed 2026-07-30, pull 39: PCT stood in the
+  // M2 tower (same sourceInstance as DNC's confirmed-correct
   // M2 soak) but immediately moved toward M1 right as the hit landed, so
   // HER OWN recorded x/y read closer to M1's carrier than M2's — matched
   // solo, that flipped her attribution to M1 and made both towers look
   // covered. Two soaks sharing a sourceInstance are, definitionally, the
   // same tower, so the group is matched as a whole (summed distance to
-  // each candidate carrier) — Chauzey's own unambiguous M2 position pulls
-  // the group's total toward M2, correctly overriding Ayumi's drifted
+  // each candidate carrier) — DNC's own unambiguous M2 position pulls
+  // the group's total toward M2, correctly overriding PCT's drifted
   // sample instead of letting it vote on its own.
   const towerHitsByInstance = new Map<number, { player: PlayerInfo; x: number; y: number }[]>();
   const towerHitsNoInstance: { player: PlayerInfo; x: number; y: number }[] = [];
@@ -3050,15 +3050,15 @@ const GRAVEN_2_PUDDLE_PROXIMITY_TOLERANCE_CENTIYALMS = 1065;
 
 // The EIGHT-STACK variant's single 8-person puddle needs a LARGER
 // clearance than the light-party variant's 4-person ones — confirmed
-// h2JvDkntZCaBgmLF pull 18 (Ayumi Emi, ~1145 fail) sits ABOVE the
-// light-party clean floor above (Kade Kansado, ~1098 clean, a DIFFERENT
+// h2JvDkntZCaBgmLF pull 18 (PCT, ~1145 fail) sits ABOVE the
+// light-party clean floor above (SAM, ~1098 clean, a DIFFERENT
 // report/strategy) that calibrated the constant above; a single global
 // threshold can't separate them. Consistent with a puddle whose radius
 // scales with headcount (a common FFXIV AoE pattern) — the same pull's
-// other 3 legitimate spreaders (Sonder Dreams ~1393, Kade Kansado ~1545,
-// Chauzey Solstice ~2282) are all confirmed clean per the user (only
-// Ayumi was blamed for the wipe), so the value sits at the midpoint
-// between Ayumi's failure and the next-closest clean sample (Sonder).
+// other 3 legitimate spreaders (RPR ~1393, SAM ~1545,
+// DNC ~2282) are all confirmed clean per the user (only
+// PCT was blamed for the wipe), so the value sits at the midpoint
+// between PCT's failure and the next-closest clean sample (RPR).
 const GRAVEN_2_PUDDLE_PROXIMITY_TOLERANCE_EIGHT_STACK_CENTIYALMS = 1270;
 
 // The explosion cast should land within a beat of the spread resolution it's
@@ -3192,8 +3192,8 @@ const GRAVEN_2_PUDDLE_PLACEMENT_POSITION_WINDOW_MS = 4000;
 
 // Midpoint between 2 confirmed samples (leave-one-out deviation from a
 // player's own light party at the Gravitas snapshot instant) — see
-// module header's "GRAVEN 2 PUDDLE PLACEMENT" section: pull 56's Kade
-// Kansado ~501 (fail) vs. pull 11's Azura Salus ~313 (confirmed clean
+// module header's "GRAVEN 2 PUDDLE PLACEMENT" section: pull 56's SAM
+// ~501 (fail) vs. pull 11's WHM ~313 (confirmed clean
 // despite visibly cutting it close on VOD).
 const GRAVEN_2_PUDDLE_PLACEMENT_DEVIATION_CENTIYALMS = 400;
 
@@ -3308,7 +3308,7 @@ function detectGraven2PuddlePlacementErrors(players: PlayerInfo[], enemyCasts: E
 // see module header's "GRAVEN 2 PUDDLE LINGER" section: a looser window
 // lets a player with no real position data between the drop and the
 // explosion read as "didn't move" purely from data sparsity (confirmed
-// false-positive risk: pull 58's Archidel Del'archi, ~1.7s stale).
+// false-positive risk: pull 58's SGE, ~1.7s stale).
 const GRAVEN_2_PUDDLE_LINGER_POSITION_WINDOW_MS = 1200;
 
 // Below this, the explosion detonates too fast for anyone to plausibly
@@ -3318,8 +3318,8 @@ const GRAVEN_2_PUDDLE_LINGER_POSITION_WINDOW_MS = 1200;
 // reading 2700-2850ms. See module header.
 const GRAVEN_2_PUDDLE_LINGER_MIN_REACT_TIME_MS = 1500;
 
-// Midpoint between 2 confirmed samples — pull 58's Azura Salus ~5
-// centiyalms of displacement (fail) vs. Salty Dango's ~98 (nearest
+// Midpoint between 2 confirmed samples — pull 58's WHM ~5
+// centiyalms of displacement (fail) vs. GNB's ~98 (nearest
 // confirmed-clean sample, same pull). Single-pull-calibration caveat, as
 // with every other freshly-built rule in this file.
 const GRAVEN_2_PUDDLE_LINGER_DISPLACEMENT_CENTIYALMS = 50;
@@ -3328,24 +3328,24 @@ const GRAVEN_2_PUDDLE_LINGER_DISPLACEMENT_CENTIYALMS = 50;
 // 2026-07-31, h2JvDkntZCaBgmLF pull 22) — same reasoning as
 // GRAVEN_2_PUDDLE_PROXIMITY_TOLERANCE_EIGHT_STACK_CENTIYALMS: an 8-person
 // puddle is physically bigger than a 4-person one, so a "safe" amount of
-// movement away from the drop spot scales up too. Confirmed: Azura Salus
+// movement away from the drop spot scales up too. Confirmed: WHM
 // (the user's named lingerer) displaced only ~459.5 centiyalms between the
 // puddle drop and the explosion, while every other player in the same pull
 // displaced 779-1620 — a clean, wide gap.
 //
 // Widened again to 750, 2026-07-31 (same report, pull 25): per the user,
-// BOTH Ayumi Emi (~727.7) and Azura Salus (~634.5) were lingering that
+// BOTH PCT (~727.7) and WHM (~634.5) were lingering that
 // pull — the previous 620 floor (calibrated off pull 22 alone) missed
-// both. 750 sits between Ayumi's ~727.7 (now caught) and the nearest
-// confirmed-clean eight-stack sample across both pulls (Archidel
-// Del'archi, pull 22, ~779.1) — still comfortably clear.
+// both. 750 sits between PCT's ~727.7 (now caught) and the nearest
+// confirmed-clean eight-stack sample across both pulls (SGE,
+// pull 22, ~779.1) — still comfortably clear.
 const GRAVEN_2_PUDDLE_LINGER_DISPLACEMENT_EIGHT_STACK_CENTIYALMS = 750;
 
 // The absolute floors above turned out not to be separable on their own: the
 // eight-stack one has a confirmed FAILURE at ~634 centiyalms
-// (h2JvDkntZCaBgmLF pull 25, Azura Salus) and a confirmed CLEAN reading at
-// ~657/660 (2026-08-10, report PM8HY9nJ7kTR4tdQ pull 10, Sayacissa Morsaelth
-// and Sonder Dreams — the user: "This is incorrect and a false positive").
+// (h2JvDkntZCaBgmLF pull 25, WHM) and a confirmed CLEAN reading at
+// ~657/660 (2026-08-10, report PM8HY9nJ7kTR4tdQ pull 10, DRK
+// and RPR — the user: "This is incorrect and a false positive").
 // Twenty-five centiyalms apart, in opposite directions: no threshold exists.
 //
 // What DOES separate them is how far the rest of the raid moved on that same
@@ -3476,10 +3476,10 @@ function detectGraven2PuddleLingerErrors(players: PlayerInfo[], enemyCasts: Enem
 // grouping the puddle drop already split them into) each land in a puddle
 // that ticks 4 times, once per member, splitting the damage 4 ways as long
 // as all 4 actually stand in it. Confirmed 2026-07-31 (h2JvDkntZCaBgmLF
-// pull 21): every clean member of Salty Dango's light party took exactly 4
-// hits, but Dango himself took only 1 — the other 3 ticks landed on nobody,
+// pull 21): every clean member of GNB's light party took exactly 4
+// hits, but GNB himself took only 1 — the other 3 ticks landed on nobody,
 // scaling up the damage on whoever WAS standing there and killing 2 of them
-// (Ayumi Emi, Chauzey Solstice, both killingAbilityGameId 47791). Every
+// (PCT, DNC, both killingAbilityGameId 47791). Every
 // OTHER sampled pull in this report either never reaches this resolution at
 // all (0 hits across the whole roster — an earlier wipe) or resolves with a
 // clean, uniform 4-hits-per-player split (pulls 27, 33) — no natural
@@ -3500,7 +3500,7 @@ const GRAVITY_III_CLUSTER_RADIUS_CENTIYALMS = 800;
 
 // A full, uncompromised puddle hits every one of its 4 members exactly 4
 // times (confirmed pulls 21/27/33). Below half that count is an unambiguous
-// miss — Salty Dango's confirmed failure (1 hit) sits far under this floor;
+// miss — GNB's confirmed failure (1 hit) sits far under this floor;
 // no partial-miss (e.g. 2-3 hits) sample exists yet to tighten against.
 const GRAVITY_III_SOAK_MISS_MAX_HIT_FRACTION = 0.5;
 
@@ -3526,7 +3526,7 @@ function detectGraven2PuddleSoakMissedErrors(players: PlayerInfo[], deathEvents:
 
   // Cluster by mutual proximity of each player's median hit position — see
   // module comment. A player with 1+ hits always has SOME position to
-  // cluster from, even a partial-miss one (confirmed: Dango's single hit
+  // cluster from, even a partial-miss one (confirmed: GNB's single hit
   // still landed right at his light party's own spot).
   type Member = { player: PlayerInfo; count: number; x: number; y: number };
   const members: Member[] = [...hitsByPlayer.values()].map((hits) => {
@@ -3648,14 +3648,14 @@ function detectGraven2DeathWipeError(
       // mechanical failure (GRAVEN_2_PUDDLE_SOAK_MISSED_RULE_ID fired),
       // not just an ordinary death mid-resolution. Confirmed 2026-07-31,
       // two pulls in the SAME report pulling in opposite directions:
-      // pull 28's Archidel Del'archi died to a routine, fully-soaked
+      // pull 28's SGE died to a routine, fully-soaked
       // Gravity III tick (~4.9s after the confetti resolution's last tick,
       // well inside the ~5s LAG buffer above) — per the user, once all 8
       // players are alive after the Confetti Knockback resolves the
       // mechanic is recoverable, so a plain mitigation-issue death during
       // the LATER Gravity III beat must NOT count as a Graven-2 wipe.
-      // Pull 21's Ayumi Emi/Chauzey Solstice, by contrast, died BECAUSE
-      // Salty Dango failed to soak his own puddle (already flagged
+      // Pull 21's PCT/DNC, by contrast, died BECAUSE
+      // GNB failed to soak his own puddle (already flagged
       // separately) — a genuine mechanical failure that DOES still need
       // to cut the pull off, so their Gravity-III deaths must NOT be
       // excluded. Distinguishing signal: whether GRAVEN_2_PUDDLE_SOAK_
@@ -3745,10 +3745,10 @@ function detectGraven1DeathWipeError(
   // A player jumping off the arena INSIDE the Graven 1 window ends the
   // mechanic exactly the way a death to it does — Wave Cannon still needs
   // all 8 bodies, and it doesn't care why one is gone. Per the user
-  // (2026-08-03, report h2JvDkntZCaBgmLF pull 47): Ayumi Emi and Kade
-  // Kansado jumped at 43.1s/43.4s right after their Damage Downs, and the
+  // (2026-08-03, report h2JvDkntZCaBgmLF pull 47): PCT and SAM
+  // jumped at 43.1s/43.4s right after their Damage Downs, and the
   // FIRST of those jumps is what should mark the wipe — not, as it did
-  // before, Chauzey Solstice's Wave Cannon death 2.5s later. Bounded by the
+  // before, DNC's Wave Cannon death 2.5s later. Bounded by the
   // FIRST Mystery Magic cast on the near side too: a jump before Graven 1
   // has even started is an ordinary early reset (pulls 36/44/48), already
   // covered by JUMPED_OFF_ARENA_RULE_ID, and has no Graven 1 to ruin.
@@ -3757,7 +3757,7 @@ function detectGraven1DeathWipeError(
   // A Wave Cannon tower going UNSOAKED because someone took two of them
   // ends Graven 1 on the spot — there is no way back from a missing tower,
   // and everything the raid does afterwards is already-doomed flailing. Per
-  // the user (2026-08-10, report PM8HY9nJ7kTR4tdQ pull 21, Sachi Gaen):
+  // the user (2026-08-10, report PM8HY9nJ7kTR4tdQ pull 21, PLD):
   // "This should have instantly triggered Graven 1 Wipe immediately after
   // the error instead of multiple additional errors being detected before
   // the raid error was added." Anchoring here moves the cutoff from the
@@ -3849,7 +3849,7 @@ function detectGraven1DeathWipeError(
  * rather than requiring it to be literally active at the death instant.
  *
  * Deliberately does NOT anchor on how long ago the debuff was APPLIED —
- * confirmed pull 36: Salty Dango picked up the (support-side) debuff at
+ * confirmed pull 36: GNB picked up the (support-side) debuff at
  * the Graven 2 explosion and held it, unbroken, for ~19.6s before an
  * unrelated Hyperdrive death, well past a short apply-based window. What
  * actually matters is whether the debuff was still theirs right up to the
@@ -3994,28 +3994,28 @@ function confettiSnapshotTime(players: PlayerInfo[], firstWaveTime: number): num
  * debuff-reapplication check. Per the user, the transferred Double-
  * Trouble Trap debuff lands on a RANDOM member of whoever the blast
  * actually hit, not necessarily the most-mispositioned one — confirmed:
- * Sonder Dreams, Kade Kansado, and Ayumi Emi were ALL hit by the same
- * explosion instance, yet only Ayumi happened to inherit the debuff, and
- * Sonder is independently confirmed correctly positioned despite being
+ * RPR, SAM, and PCT were ALL hit by the same
+ * explosion instance, yet only PCT happened to inherit the debuff, and
+ * RPR is independently confirmed correctly positioned despite being
  * hit too. Geometry (distance from the hitbox ring) is the only reliable
  * signal here. Only the FIRST resolution's axis is confirmed — see
  * detectConfettiHolderMisplacedErrors' own comment on why later
  * resolutions are left alone for now.
  *
  * **The undershoot ("too close") check only applies to Tanks/Healers, not
- * DPS** (confirmed 2026-07-30, report Q3GzJNZg64k1hLRm pull 28: Kade
- * Kansado, DPS, sat at ~383 centi-yalms, yet the user confirmed his
+ * DPS** (confirmed 2026-07-30, report Q3GzJNZg64k1hLRm pull 28: SAM,
+ * DPS, sat at ~383 centi-yalms, yet the user confirmed his
  * positioning was correct — he was cleanly knocked through the boss).
- * DPS-side clean samples span a much wider range than Support's (Kade
- * ~383, Sonder Dreams ~505-509 in a different pull, Chauzey Solstice ~554
- * in the SAME pull as Kade) — DPS naturally sit closer to the boss for
+ * DPS-side clean samples span a much wider range than Support's (SAM
+ * ~383, RPR ~505-509 in a different pull, DNC ~554
+ * in the SAME pull as SAM) — DPS naturally sit closer to the boss for
  * their own uptime, so "too close" isn't a meaningful DPS mistake the way
  * it is for Support (who have no such uptime reason to hug the hitbox
  * tighter than the ring). No confirmed DPS undershoot FAILURE sample
  * exists, so rather than guess a DPS-specific floor from zero failure
  * data, the check is skipped for DPS
  * entirely until one surfaces. The overshoot ("too far") check is
- * unaffected — its only confirmed failure (Ayumi Emi ~1012) clears the
+ * unaffected — its only confirmed failure (PCT ~1012) clears the
  * threshold by a wide, unambiguous margin regardless of role.
  */
 function detectConfettiKnockbackVictimErrors(players: PlayerInfo[]): PullError[] {
@@ -4360,9 +4360,9 @@ function detectTeleTrouncingArrowErrors(players: PlayerInfo[]): PullError[] {
       // knots exactly when one arrow is badly misplaced: the two pairings'
       // sums then differ by a rounding error, and the loser is picked half
       // the time, smearing one real mistake across both arrows. Confirmed
-      // false positives (2026-08-03, report h2JvDkntZCaBgmLF): Kade
-      // Kansado's pull-50 arrows scored 11.45 straight vs 11.51 swapped
-      // (0.06 apart) and Sayacissa Morsaelth's pull-49 arrows 8.03 vs 8.20
+      // false positives (2026-08-03, report h2JvDkntZCaBgmLF): SAM's
+      // pull-50 arrows scored 11.45 straight vs 11.51 swapped
+      // (0.06 apart) and DRK's pull-49 arrows 8.03 vs 8.20
       // (0.17 apart) — in both cases one arrow sat dead on a real slot
       // (0.41 and 0.20 yalms off) and got flagged anyway, while the arrow
       // that was genuinely lost got credited with the near-perfect slot.
@@ -4485,7 +4485,7 @@ const GRAVEN_3_STACK_GROUP_MIN_SIZE = 3;
 
 // Same floor as graven-image.ts's own STACK_OUT_OF_POSITION_THRESHOLD_
 // CENTIYALMS / this file's GRAVITY_III soak-missed rule — comfortably
-// under Salty Dango's confirmed miss (~759 centiyalms from the Support
+// under GNB's confirmed miss (~759 centiyalms from the Support
 // stack's own centroid, pull 27).
 const GRAVEN_3_STACK_OUT_OF_POSITION_CENTIYALMS = 400;
 
@@ -4561,17 +4561,17 @@ function detectGraven3StackErrors(players: PlayerInfo[], deathEvents: DeathEvent
     // stops meaning "somebody was out of position" and starts meaning
     // "somebody died earlier" — pure death fallout, which is never flagged.
     // Confirmed false positive (2026-08-03, report h2JvDkntZCaBgmLF pull
-    // 39): Chauzey Solstice died at 182.8s, and the three surviving DPS
+    // 39): DNC died at 182.8s, and the three surviving DPS
     // stacked correctly (within 2.7 yalms of each other at the hit, all
     // three taking Flagrant Fire III) yet still overkilled each other —
-    // Kade Kansado and Ayumi Emi were flagged purely because their
+    // SAM and PCT were flagged purely because their
     // pre-cast positions were still ~4.5 yalms out while they converged.
     //
     // "Down a body" needs BOTH signals, not just the death: a player who
     // died earlier and got REZZED is back for the resolution and owes it a
-    // real stack (report h2JvDkntZCaBgmLF pull 28 — Archidel Del'archi died
+    // real stack (report h2JvDkntZCaBgmLF pull 28 — SGE died
     // at 124.7s, was up again by the cast, and taking the death alone as
-    // proof of a short side wrongly cleared Salty Dango's confirmed miss on
+    // proof of a short side wrongly cleared GNB's confirmed miss on
     // that same side). Absence from the resolution entirely — no Graven 3
     // hit at all — is what actually marks the missing body.
     const shortABody = members.some(
@@ -4629,13 +4629,13 @@ function detectGraven3StackErrors(players: PlayerInfo[], deathEvents: DeathEvent
     // Confirmed false positive (2026-08-10, report PM8HY9nJ7kTR4tdQ pull 1):
     // all four DPS shared the resolution's own instance in a tight ~1.6y
     // cluster and the user confirmed from the VOD that the stack resolved
-    // correctly — but Ayumi Emi (still 9.7y out at the cast, converging) and
-    // Sachi Gaen (5.5y) were both flagged because Ayumi died. Her hit was the
+    // correctly — but PCT (still 9.7y out at the cast, converging) and
+    // PLD (5.5y) were both flagged because PCT died. Her hit was the
     // SMALLEST of the four (68k against 139-163k for the rest), i.e. the exact
     // opposite of an under-split — she simply entered the resolution low.
     // Excluding candidates' own deaths clears the whole side, while the
     // confirmed real failures still pass the gate on non-candidate deaths
-    // (h2JvDkntZCaBgmLF pulls 27/28: Azura Salus and Archidel Del'archi both
+    // (h2JvDkntZCaBgmLF pulls 27/28: WHM and SGE both
     // stacked correctly and both died).
     const candidateIds = new Set(candidates.map((c) => c.player.actorId));
     const bystanderDied = best.some(
@@ -4650,12 +4650,12 @@ function detectGraven3StackErrors(players: PlayerInfo[], deathEvents: DeathEvent
     // the late-but-present teammate is not independently at fault.
     //
     // Confirmed false positive (2026-08-10, PM8HY9nJ7kTR4tdQ pull 4, Support
-    // side): Kup'o Noodles never took Flagrant Fire III at all (16.8y out) and
-    // is the real miss; Archidel Del'archi read 8.3y at the cast but arrived,
+    // side): one player never took Flagrant Fire III at all (16.8y out) and
+    // is the real miss; SGE read 8.3y at the cast but arrived,
     // shared instance 2, and ate his quarter of the hit — the user confirmed
-    // "Archidel did make it to the stack and got hit by Flagrant Fire III."
+    // "SGE did make it to the stack and got hit by Flagrant Fire III."
     // This deliberately does NOT clear a caught-but-late player when there is
-    // no absentee to pin it on — h2JvDkntZCaBgmLF pull 28's Salty Dango
+    // no absentee to pin it on — h2JvDkntZCaBgmLF pull 28's GNB
     // dashed in during the last ~800ms with the Support side otherwise at
     // full headcount, and stays flagged.
     const absentees = candidates.filter((c) => !c.caught);
@@ -4899,8 +4899,8 @@ function detectTeleTrouncingBaitPositionErrors(players: PlayerInfo[], enemyCasts
     // Same cross-latch reading already computed for the ranged-side check
     // above — a melee standing too close in is often ALSO the one who
     // ends up nearer some other melee than their own ranged partner
-    // (confirmed pull 14: Salty Dango walked to and killed Kade Kansado
-    // instead of baiting onto Chauzey Solstice). Report it here too so the
+    // (confirmed pull 14: GNB walked to and killed SAM
+    // instead of baiting onto DNC). Report it here too so the
     // description names who they actually end up drawn to, not just the
     // raw distance.
     const reading = readings.get(meleeSlot);

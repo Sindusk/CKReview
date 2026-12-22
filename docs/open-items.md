@@ -27,7 +27,7 @@ What doesn't go here (trimmed 2026-10-15):
   pull's own calibration (~33 rating per 1%), which also absorbs talent
   haste. Same-spec players share talent haste, so only gear haste should
   separate them: 44 rating per 1% with the diminishing-returns bands
-  (docs/dps-analysis.md, "WoW secondary stats"). Hervous vs Cocomber:
+  (docs/dps-analysis.md, "WoW secondary stats"). Arms#11 vs Arms#3:
   ×1.022 by gear against ×1.034 from the calibration, so the expectation
   is a little too fast. Proposal: the published conversion in the pace
   check; the calibration stays as the GCD fallback. Stage 0 of

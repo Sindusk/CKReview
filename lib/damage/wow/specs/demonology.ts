@@ -6,19 +6,19 @@
 // in the WoWAnalyzer audit's phase 3 (docs/wowa-audit/warlock-demonology.md),
 // every rule valued as damage lost, demons included (pets are ~70% of a
 // Demonology player's damage). Measured 2026-10-17 on 35 Demonology
-// player-pulls, all Mythic: the top Entombed Sentinels parses 닭콤
-// (aZ6NnwL8g9PdpGJ1, 100th) and Darkenedlife (LckJC7GMhQvD6rdw), probes of
-// 燃烧之灭 (4M7YDKWTfnxgQctC, 99.9th) and 닥꼼 (N48PJjHAYbdF3Zmx, 99.7th),
-// and other Entombed Sentinels kills (160–230k DPS): Bryon
-// (VWMbYPRyxCAmhZFj), Neltarian (Vr8dLPtFYWA4G1yg), Petonpassive
-// (ACmXHMFtaPLR9k8w), Swaguldan (JvQpZk3CXj78Dx2f), Tuskanoita, Pazlock,
-// Bulzwei (wWx8B1GPZMLghAyz); on Vashnik the 99.9th Lydd and 遥远懦夫斯基
-// (VbAHWZDdPwJBajmx), probes of Hemlöck and 岁月长衣衫薄 (100th), Lanlv
-// and Happywarlock (9w3bK4qhrRC82gVX), Wamp (hjHXmdnJFwTPpMtK), Fetznhi
+// player-pulls, all Mythic: the top Entombed Sentinels parses Demonology#23
+// (aZ6NnwL8g9PdpGJ1, 100th) and Demonology#3 (LckJC7GMhQvD6rdw), probes of
+// Demonology#21 (4M7YDKWTfnxgQctC, 99.9th) and Demonology#22 (N48PJjHAYbdF3Zmx, 99.7th),
+// and other Entombed Sentinels kills (160–230k DPS): Demonology#1
+// (VWMbYPRyxCAmhZFj), Demonology#13 (Vr8dLPtFYWA4G1yg), Demonology#15
+// (ACmXHMFtaPLR9k8w), Demonology#17 (JvQpZk3CXj78Dx2f), Demonology#18, Demonology#14,
+// Demonology#2 (wWx8B1GPZMLghAyz); on Vashnik the 99.9th Demonology#12 and Player#29
+// (VbAHWZDdPwJBajmx), probes of Demonology#9 and Demonology#20 (100th), Demonology#11
+// and Demonology#8 (9w3bK4qhrRC82gVX), Demonology#19 (hjHXmdnJFwTPpMtK), Demonology#5
 // (r9CX1kpRGLmKJH4M);
-// the weaker Embed (LCFp3wbHvQqNP4my, 20th; probes of Raeffi and Fuzïtîv,
-// 23rd) and the static's Fwîî (qpZx3mWaG7gcDdYB, 77th, the case study, and
-// his 16 pulls in gVDPhzp61Zm29HMw on six bosses), with Wyrmtongues's two
+// the weaker Demonology#4 (LCFp3wbHvQqNP4my, 20th; probes of Demonology#16 and Demonology#6,
+// 23rd) and the static's Demonology#7 (qpZx3mWaG7gcDdYB, 77th, the case study, and
+// his 16 pulls in gVDPhzp61Zm29HMw on six bosses), with Warlock#9's two
 // Demonology pulls there. Spell ids are from those logs' masterData.
 //
 // Talents (from casts, buffs and pets; every one of the 35): Diabolist
@@ -30,7 +30,7 @@
 //
 // Soul Shards (type 7, logged ×10) show on Hand of Gul'dan and Grimoire
 // only. Call Dreadstalkers costs none here: the shard count across it adds
-// up without a cost (Darkenedlife 0:40.4 Hand of Gul'dan at 5 → 2, three
+// up without a cost (Demonology#3 0:40.4 Hand of Gul'dan at 5 → 2, three
 // Shadow Bolts and a Dreadstalkers, 5 at 0:53.7), so it is a plain 20s
 // cooldown (shortest interval 20.0s on every player).
 //
@@ -54,43 +54,43 @@
 // left out. So a press is worth its returned imps less the GCD it takes.
 // The cooldown is a flat 15s (shortest interval 15.0s everywhere). The top
 // players press it every 16.4–16.8s (median; 18 in a 5:00 kill); the 20th–
-// 23rd percentile ones every 20–31s, Fwîî 13 in 6:36.
+// 23rd percentile ones every 20–31s, Demonology#7 13 in 6:36.
 // Pressed inside the Tyrant window a press returns more: 0.70M vs 0.47M
 // outside (161 / 246 presses, pooled), so a hold that ends in a press inside
 // the window is excused up to IMP_TYRANT_EXCUSE_MS: 0.23M ÷ (0.47M − a
-// ~54k GCD) × 15s ≈ 8s. The top players do exactly this (닭콤 held 4.2,
+// ~54k GCD) × 15s ≈ 8s. The top players do exactly this (Demonology#23 held 4.2,
 // 4.7, 7.9 and 4.9s into his Tyrants).
 // Held = ready → next press, past IMP_ALLOW_MS a cycle (top players'
 // ordinary delay), only while Wild Imps are out (an imp hit in the last
 // IMP_SEEN_MS). Lost = held ÷ 15s × (the player's returned-imp damage per
 // press outside Tyrant − their average GCD).
-// Measured (lost a pull): 닭콤 none, Darkenedlife 27k; the other Entombed
-// Sentinels kills Neltarian 293k, Pazlock 298k, Petonpassive 319k, Swaguldan 343k,
-// Bryon 371k. Vashnik is looser: the 99.9th Lydd (VbAHWZDdPwJBajmx) 2.24M
+// Measured (lost a pull): Demonology#23 none, Demonology#3 27k; the other Entombed
+// Sentinels kills Demonology#13 293k, Demonology#14 298k, Demonology#15 319k, Demonology#17 343k,
+// Demonology#1 371k. Vashnik is looser: the 99.9th Demonology#12 (VbAHWZDdPwJBajmx) 2.24M
 // (14 presses in 6:35, where the two other top Vashnik players probed made
-// 18 and 22; WoWAnalyzer's 90% rule flags him too), 遥远懦夫斯基 1.83M on
-// the same kill, Fetznhi 185k, Wamp 1.32M, Lanlv 2.52M. Weaker: Embed 6.03M
-// (ready 4:54, pressed 5:53: 48.5s held); Fwîî 1.99M on the case study
+// 18 and 22; WoWAnalyzer's 90% rule flags him too), Player#29 1.83M on
+// the same kill, Demonology#5 185k, Demonology#19 1.32M, Demonology#11 2.52M. Weaker: Demonology#4 6.03M
+// (ready 4:54, pressed 5:53: 48.5s held); Demonology#7 1.99M on the case study
 // (ready 3:51, pressed 4:44, 19.8s past the Tyrant excuse) and 0.20–4.08M on
 // each of his static's 16 pulls, 15.0M in all (Ula'tek 4.08M: 1:47 → 2:21,
 // 3:16 → 3:51). The largest Demonology loss the audit found.
 //
 // ── Call Dreadstalkers held (dreadstalkersHeld) ────────────────────────
 // Call Dreadstalkers (104316) summons two Dreadstalkers and a Gloomhound
-// (~2.5s later, ~12s life; Darkenedlife's 15 casts, 15 hounds). A use is
+// (~2.5s later, ~12s life; Demonology#3's 15 casts, 15 hounds). A use is
 // their damage to the next cast: 0.45M pooled (0.67M when cast in the 12s
 // before a Tyrant, which extends and empowers them: 136 casts vs 252).
 // The top players press it on cooldown (median interval 20.6–21.1s, longest
-// 21.6–25.1s); the weaker hold it (Embed's longest 34.1s, Raeffi 37.4s).
+// 21.6–25.1s); the weaker hold it (Demonology#4's longest 34.1s, Demonology#16 37.4s).
 // A hold that ends in a cast in the 12s before a Tyrant is excused up to
 // DS_TYRANT_EXCUSE_MS: 0.22M ÷ (0.45M − a ~54k GCD) × 20s ≈ 11s.
 // Held = ready → next cast, past DS_ALLOW_MS a cycle. Lost = held ÷ 20s ×
 // (the player's damage per cast not before a Tyrant − their average GCD).
-// Measured (lost a pull): 닭콤 none, Darkenedlife 6k, Lydd 139k; the other
-// Entombed Sentinels kills Bryon none, Neltarian 5k, Pazlock 12k,
-// Petonpassive 53k, Swaguldan 276k.
-// Weaker: Tuskanoita 756k (ready 1:19, pressed 1:36), Happywarlock 621k,
-// Bulzwei 268k, Embed 64k (his long gaps were in Stasis); Fwîî 5k on the
+// Measured (lost a pull): Demonology#23 none, Demonology#3 6k, Demonology#12 139k; the other
+// Entombed Sentinels kills Demonology#1 none, Demonology#13 5k, Demonology#14 12k,
+// Demonology#15 53k, Demonology#17 276k.
+// Weaker: Demonology#18 756k (ready 1:19, pressed 1:36), Demonology#8 621k,
+// Demonology#2 268k, Demonology#4 64k (his long gaps were in Stasis); Demonology#7 5k on the
 // case study, 1.26M over his static's 16 pulls (Ula'tek 635k: ready 3:14,
 // pressed 3:40). A small loss: Dreadstalkers is well kept.
 //
@@ -98,13 +98,13 @@
 // - Dreadstalkers in the 12s before Tyrant: every one of the 140 Tyrant
 //   windows on the first 31 player-pulls had one. Shards at Tyrant (Diabolist wants 5;
 //   read from the next Hand of Gul'dan when nothing generates between):
-//   5 on almost every cast, 3–4 as often on the top players (Darkenedlife
+//   5 on almost every cast, 3–4 as often on the top players (Demonology#3
 //   4, 5, 3, 5, 4). Shards left after the window: 3–5 on the first spender
 //   after it for everyone, top players included; a Hand of Gul'dan's shard
 //   is worth 50k inside the window vs 41k outside (875 / 1111 casts, its
 //   imps included), so moving one in gains ~9k a shard. Grimoire: Imp Lord
-//   2–11s before Tyrant on every player but once (Pazlock, a top one).
-//   Demonic Cores at Tyrant: the top players bring 2–4, Fwîî 0–2, worth a
+//   2–11s before Tyrant on every player but once (Demonology#14, a top one).
+//   Demonic Cores at Tyrant: the top players bring 2–4, Demonology#7 0–2, worth a
 //   few shards' 9k. All negligible.
 // - Soul Shards can't be rebuilt exactly: between two spenders the count
 //   gains a shard the casts don't explain (no cast: +1 in 47 of 49 pairs;

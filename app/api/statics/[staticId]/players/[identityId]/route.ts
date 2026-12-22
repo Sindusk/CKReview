@@ -1,7 +1,7 @@
 // app/api/statics/[staticId]/players/[identityId]/route.ts
 //
 // PATCH renames a canonical player identity's display name (e.g. after
-// merging "Salty Dango" into "Kup'o Noodles", pick which one the chart
+// merging "Old Name" into "New Name", pick which one the chart
 // should show going forward) — doesn't touch aliases, just the label.
 //
 // DELETE removes a player who doesn't belong in the static (a log that

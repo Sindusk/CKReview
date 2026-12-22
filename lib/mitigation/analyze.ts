@@ -195,7 +195,7 @@ const TANK_BEYOND_MITIGATION_RATIO = 2.0;
 // A tank killed by an ability isn't beyond mitigation when a tank survived
 // the same ability in some loaded pull at raw damage up to this much less
 // (TankSurvival, from every pull of the boss). FRU's Darkest Dance logs
-// 2.4-3.0x a tank's max HP raw: Amelia survived 2.9x in Pull 3 and died to
+// 2.4-3.0x a tank's max HP raw: one player survived 2.9x in Pull 3 and died to
 // 3.0x in Pulls 11 and 24, which the 2.0x ratio alone hid from the timeline
 // (JZ1KXhDbqkNH3jxR, user 2026-10-15). Enrages and failed mechanics that
 // kill tanks run 6-45x and are never survived.

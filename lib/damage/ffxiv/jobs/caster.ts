@@ -347,7 +347,7 @@ const dualcastWasted: JobCheck = (ctx): DamageFinding[] => {
     // Ran out with no GCD to spend it (xivanalysis Dualcast.tsx, "lost due
     // to not casting"): the same free hardcast lost. In forced time or
     // just before a death: shown, not counted. jN3XDrf2z8PmLgRJ Red Hot
-    // and Deep Blue pull 44 (Laura Razzy) matches its one.
+    // and Deep Blue pull 44 (RDM) matches its one.
     if (!used) {
       if (ctx.player.casts.some((c) => Math.abs(c.timestamp - e.timestamp) <= 100)) continue;
       const during = forcedPart(e.timestamp - 1, e.timestamp + 1, ctx.forced);
@@ -518,7 +518,7 @@ const portraitOverwrites: JobCheck = (ctx): DamageFinding[] => {
 // Rainbow Bright (an instant Rainbow Drip). A window that ends without it
 // loses that Rainbow Drip, less the Fire in Red in its slot. Deaths and
 // the kill aren't counted (on 263 pulls every other short window was
-// one). 9zdH43vCn8Dr2Nqm (Iloya Maeve): Starry Muse 8:49.2 went to Star
+// one). 9zdH43vCn8Dr2Nqm (PCT): Starry Muse 8:49.2 went to Star
 // Prism, Comet, a Pom Motif and Holy; Hyperphantasia ran out 9:19.8
 // (xivanalysis: 2 stacks unused).
 const hyperphantasiaLost: JobCheck = (ctx) => {
@@ -557,7 +557,7 @@ export const PCT_CHECKS: JobCheck[] = [starryMuse, starryFillers, fromLevel(90, 
 // death, or when Fire I is cast in Umbral Ice (or Blizzard I in Astral
 // Fire): it removes the element without granting the other, so the timer
 // stops (the Polyglots held stay) until the next fire or ice spell
-// restarts it from zero. r4qDkR9btJCXnKWd Doomtrain pull 6 (Laura Razzy):
+// restarts it from zero. r4qDkR9btJCXnKWd Doomtrain pull 6 (BLM):
 // Fire I in Umbral Ice at 1:00.2, half a second before a tick; missing it
 // put every later tick a Polyglot high and read the 4:12 Amplifier as an
 // overcap that xivanalysis ("dropped 1 time") rightly didn't count.
@@ -760,7 +760,7 @@ export function blmGaugeTracks(ctx: PlayerCheckContext): GaugeTrack[] {
 // per Ley Lines; each such GCD is worth 15% of an average GCD (the time it
 // lost, at the end of the pull, buys that share of one more). GCDs in a
 // mechanic's movement or forced time are shown, not counted.
-// r4qDkR9btJCXnKWd Doomtrain pull 6 (Laura Razzy): the 1:03 Ley Lines,
+// r4qDkR9btJCXnKWd Doomtrain pull 6 (BLM): the 1:03 Ley Lines,
 // Paradox at 1:22.6 outside it (xivanalysis 8/9).
 const LEY_LINES_SPEED = 0.15;
 const leyLines: JobCheck = (ctx) => {
@@ -797,11 +797,11 @@ const leyLines: JobCheck = (ctx) => {
 //   average Fire I (the Astral Soul it didn't give, which can cost a Flare
 //   Star, isn't valued: that needs MP). In Umbral Ice it removes the
 //   element (see Polyglot above): worth an average GCD less the Fire I.
-//   wNHvD38WTbFtGJKr Zelenia pull 10 (Nez Oomoom) 2:10.3, in the middle
+//   wNHvD38WTbFtGJKr Zelenia pull 10 (BLM) 2:10.3, in the middle
 //   of the fire phase's Fire IVs.
 // - Umbral Soul while the boss is targetable: a GCD with no damage, worth
 //   an average GCD. Downtime is forced time, where it's the right press.
-//   r4qDkR9btJCXnKWd Doomtrain: Laura Razzy's 2:10-2:12 Umbral Souls
+//   r4qDkR9btJCXnKWd Doomtrain: BLM#2's 2:10-2:12 Umbral Souls
 //   (pulls 10, 12, 15, 19) come 2-3s after the boss is back at 2:08.5,
 //   with High Thunder or Paradox pressed right after; pull 15 2:47.9 is
 //   after a High Thunder on Aether at 2:45.5.
@@ -968,7 +968,7 @@ function despairSkipped(ctx: PlayerCheckContext, gauge: BlmGauge, cycle: number)
   for (const [i, { cast: c, before, after }] of gauge.casts.entries()) {
     // Manafont before Despair (xivanalysis ManafontTiming): the refill
     // throws away the 800+ MP a Despair would have spent. ymbRNcMgaKqB86Zj
-    // The Tyrant pull 1 (Yuui Kobayashi, a 0.1-percentile kill, 2026-10-18):
+    // The Tyrant pull 1 (BLM, a 0.1-percentile kill, 2026-10-18):
     // Manafont at 1200 MP at 2:21.4, 8:13.8 and 10:08.9. Its page counts
     // only 10:08.9: it calls a Manafont below Astral Fire III neutral (2:21
     // and 8:13 came after Transpose and Fire IV), though a Despair there
@@ -1015,7 +1015,7 @@ function despairSkipped(ctx: PlayerCheckContext, gauge: BlmGauge, cycle: number)
 // swap is a hardcast Fire III from Umbral Ice III, which the penalty
 // weakens. Judged only when the next swap was that hardcast, and not when
 // Astral Fire's 15s timer needed the Fire III (below). Measured on
-// rFQT8XZckzvH1LNx (Queen Eternal 7.1, Moomoo Zen, base hits): Firestarter
+// rFQT8XZckzvH1LNx (Queen Eternal 7.1, BLM, base hits): Firestarter
 // Fire III in Astral Fire 46.8k, after Transpose (Astral Fire I) 36.6k,
 // hardcast from Umbral Ice 18.6k. The saved line also has one GCD fewer,
 // which goes to her average rotation GCD (cycleGcdValue). Lost = Fire III

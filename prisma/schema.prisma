@@ -314,7 +314,7 @@ model StaticReviewPullPlayerError {
 
 /// A canonical player identity within one static, so error counts/charts
 /// still group correctly when someone's log name changes across reports
-/// (observed 2026-07-31: "Salty Dango" -> "Kup'o Noodles" across sessions of
+/// (observed 2026-07-31: one player under two names across sessions of
 /// the same static). Auto-created the first time a never-before-seen name
 /// is imported (1 identity = 1 alias = that name); merged manually
 /// afterward via POST /api/statics/[staticId]/players/merge once a

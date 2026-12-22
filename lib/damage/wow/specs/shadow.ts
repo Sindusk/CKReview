@@ -7,17 +7,17 @@
 // rule valued as damage lost. Measured 2026-10-17 on the 45 Shadow
 // player-pulls already on disk (36 reports, Mythic Vashnik and Entombed
 // Sentinels; none fetched for this pass). Top parses (WCL's Shadow
-// ranking): Kleenonean (fh6bLKy12gzWvGCH, Vashnik 99.9th), Parsetumor
-// (baRCnPv62YQ1dJZN, Entombed Sentinels 99.7th; also Vashnik), Loyalxdice
-// and Arthaz (Kag91qVZ2YJ7MQAb, Vashnik 99.4th / 98.6th), Liaisa
-// (LckJC7GMhQvD6rdw, 99.2nd), Adeliya (ZC7YNpr2HVQLtjv1, 99.1st), Twicks
-// (1nWG9c7t4qHLDmYy, 98.8th), Флоусенх (7L3RKpavDA8T4MjY, Vashnik
-// 98.8th), Nosmite (aZ6NnwL8g9PdpGJ1, 98.5th), Roccorpii
-// (PAgdKqkXDTRfLnJy, 98.2nd); weak: Unbread (kZnVcJYpKFRChTzb, Vashnik
-// 6.7th), Lulousek (6kHtGaQXCMWYxFpZ, 16.9th), 无梦之梦
+// ranking): Shadow#7 (fh6bLKy12gzWvGCH, Vashnik 99.9th), Shadow#14
+// (baRCnPv62YQ1dJZN, Entombed Sentinels 99.7th; also Vashnik), Shadow#9
+// and Shadow#2 (Kag91qVZ2YJ7MQAb, Vashnik 99.4th / 98.6th), Shadow#8
+// (LckJC7GMhQvD6rdw, 99.2nd), Shadow#1 (ZC7YNpr2HVQLtjv1, 99.1st), Shadow#18
+// (1nWG9c7t4qHLDmYy, 98.8th), Shadow#23 (7L3RKpavDA8T4MjY, Vashnik
+// 98.8th), Shadow#13 (aZ6NnwL8g9PdpGJ1, 98.5th), Shadow#15
+// (PAgdKqkXDTRfLnJy, 98.2nd); weak: Shadow#22 (kZnVcJYpKFRChTzb, Vashnik
+// 6.7th), Shadow#10 (6kHtGaQXCMWYxFpZ, 16.9th), Shadow#24
 // (MaWQwnygjkh1czL8, 17.5th), and lower-DPS players of unranked
-// percentile (Twistednun ZvrLTQfk1zbAXMwB, Tøunsí C4Kxpn3FtrvjWMAP,
-// Tylithia RwxWC6PF2pJ7Zd9H, Finetty / Tetervinas v8bmgMAdcnBCj9Ya).
+// percentile (Shadow#19 ZvrLTQfk1zbAXMwB, Shadow#21 C4Kxpn3FtrvjWMAP,
+// Shadow#20 RwxWC6PF2pJ7Zd9H, Shadow#4 / Shadow#17 v8bmgMAdcnBCj9Ya).
 // Spell ids are from those logs' masterData.
 //
 // Talents (casts and buffs): all 45 are Archon (Halo 120644 with Power
@@ -34,7 +34,7 @@
 // Engine (game.ts CHANNEL_TICKS): Mind Flay (6 ticks) and Mind Flay:
 // Insanity (4) tick at T, 2T …, and a clip's lock now runs to the next
 // press. 1,083 of 1,516 Mind Flays are clipped, the next press 0.25s after
-// the last tick at the median; read to the last tick, Kleenonean's GCD
+// the last tick at the median; read to the last tick, Shadow#7's GCD
 // delays and drift came to 2.22M a pull, 0.91M after.
 //
 // ── Voidform drift: a use's worth (voidformValue) ─────────────────────
@@ -47,21 +47,21 @@
 // Insanity). Each extra press is worth its own damage (hits by name, per
 // cast: Void Volley 160–276k, Mind Flay: Insanity 164–317k, Madness
 // 174–270k) over the Mind Flay it displaces (42–134k a press). Per use:
-// 0.51–1.96M, median ~1.05M (top Kleenonean 1.57M, Parsetumor 1.20–1.41M,
-// Liaisa 1.05M; weak Lulousek 0.77M, 无梦之梦 0.92M). The per-hit bonus
+// 0.51–1.96M, median ~1.05M (top Shadow#7 1.57M, Shadow#14 1.20–1.41M,
+// Shadow#8 1.05M; weak Shadow#10 0.77M, Shadow#24 0.92M). The per-hit bonus
 // inside the window (non-crit medians) reads −11% to +42% and the raw
 // damage rate ×1.5–3.4, both carrying the Power Infusion, potions and
 // Halo lined up with it, so neither is used: this is a floor.
 // Voidform and Halo are burstHold: the Vashnik top players press both at
-// each Imbibe (Kleenonean 0:23, 3:11, 5:58; Twistednun the same), which
+// each Imbibe (Shadow#7 0:23, 3:11, 5:58; Shadow#19 the same), which
 // the context's hold windows excuse. With them, no Voidform use is lost on
 // any of the 45 (the Entombed Sentinels holds fall in Stasis).
 //
 // Halo (tracked at 60s) hits under 390964, not its cast id, so a use was
 // worth 0 too; with damageIds a use is its hits (Power Surge's echoes
-// included) less a GCD. Players who cast it before the pull (Liaisa,
-// Lulousek: first press at 1:00) are seen from a hit before the first cast.
-// It fires on one player of 45: Флоусенх (7L3RKpavDA8T4MjY, 98.8th), 803k,
+// included) less a GCD. Players who cast it before the pull (Shadow#8,
+// Shadow#10: first press at 1:00) are seen from a hit before the first cast.
+// It fires on one player of 45: Shadow#23 (7L3RKpavDA8T4MjY, 98.8th), 803k,
 // ready 2:25 and 5:09, pressed at the next Imbibe hold (3:07, 5:59), 35s
 // held outside the hold windows: one more Halo fitted before the 6:45 kill.
 //
@@ -69,23 +69,23 @@
 // - Insidious Ire (373213, a buff on the player while the three DoTs are
 //   up): Mind Blast, Void Volley and Mind Flay: Insanity damage dealt
 //   without it is 3–7% of theirs over all 45, and at the talent's bonus
-//   (12.5% a rank) the loss is fight-driven: top Parsetumor on Vashnik 18%
-//   of Void Volley without it (~0.9M at 25%), Флоусенх ~0.8M, Kleenonean
+//   (12.5% a rank) the loss is fight-driven: top Shadow#14 on Vashnik 18%
+//   of Void Volley without it (~0.9M at 25%), Shadow#23 ~0.8M, Shadow#7
 //   ~0.5M, while the Entombed Sentinels top players read 9–108k; weak
-//   Unbread ~0.5M, Lulousek ~0.4M. Vashnik's adds drop it for everyone.
+//   Shadow#22 ~0.5M, Shadow#10 ~0.4M. Vashnik's adds drop it for everyone.
 // - Voidform cut short of its extension (Ancient Madness): windows run
 //   35.5s, the first of a pull 31.5s (30.0–31.5 on everyone); short ones
 //   outside the kill are 1.5–4s on 8 of 45 player-pulls, top included
-//   (Parsetumor Vashnik 2:06 31.5s, Muddpriest 34.0s). At ~30k a second
+//   (Shadow#14 Vashnik 2:06 31.5s, Shadow#12 34.0s). At ~30k a second
 //   (a use's worth over its window) that's 45–120k.
 // - Void Volley charges lost at Voidform's end: none left on a Voidform
 //   end; 0–2 a pull removed without a press, almost all a Tentacle Slam
 //   charge gained 0.0–1.5s before the window closed, top players too
-//   (Muddpriest 2, Adeliya, Nosmite, Arthaz 1). ~120k each at most.
+//   (Shadow#12 2, Shadow#1, Shadow#13, Shadow#2 1). ~120k each at most.
 // - Shadow Word: Madness uptime: gaps with Insanity for it (50) read
 //   0.04–1.47M a pull at Madness's damage per second, top as much as weak
-//   (Флоусенх 1.47M, Parsetumor Vashnik 0.87M, Kleenonean 0.87M; 无梦之梦
-//   1.26M, Unbread 0.77M). Holding Insanity shifts Madness rather than
+//   (Shadow#23 1.47M, Shadow#14 Vashnik 0.87M, Shadow#7 0.87M; Shadow#24
+//   1.26M, Shadow#22 0.77M). Holding Insanity shifts Madness rather than
 //   losing it; what's lost is Insanity at the cap (the shared check).
 // - Mind Flay: Insanity (391401) running out: 4 of 985 removals had no
 //   press beside them, one at 30.01s; not added to procs.ts.
@@ -93,8 +93,8 @@
 //   three of them pull openers.
 // - Mind Blast held: no cooldown fits (shortest intervals 2–7s, medians
 //   7.7–10.1s on the top players), so held time can't be rebuilt. A lead:
-//   Lulousek 3.6 a minute, Hamiltony and Líme 3.7–4.0 (nhbCYHXRf1T2qAv9),
-//   top players 4.7 (Флоусенх, Vashnik) to 7.8.
+//   Shadow#10 3.6 a minute, Shadow#6 and Shadow#11 3.7–4.0 (nhbCYHXRf1T2qAv9),
+//   top players 4.7 (Shadow#23, Vashnik) to 7.8.
 
 import type { PlayerInfo } from "@/types/PlayerInfo";
 import type { JobCheck } from "../../types";

@@ -33,11 +33,11 @@
 // partnercalc reads only damage with a cast snapshot, so it leaves them
 // out).
 // Checked against partnercalc.app on Xk2DKZwVp4Ar6d7y fight 3 (Enuo kill,
-// Chauzey Solstice, 2026-10-18; the saved page in sampledata/damage-ff):
-// same best partner (Tsuki Hoshino, 2039k here, 1973k there); without
-// auto-attacks the tanks match within 1% (Kade Kansado Standard Finish
+// SCH, 2026-10-18; the saved page in sampledata/damage-ff):
+// same best partner (SAM, 2039k here, 1973k there); without
+// auto-attacks the tanks match within 1% (PLD Standard Finish
 // 659k / 656k, Devilment 530k / 527k); others within about 10% either way.
-// Its 8:08-9:10 window has Apollo Tomyris ahead of Apollo Avrani (141k /
+// Its 8:08-9:10 window has RDM ahead of MNK (141k /
 // 79k), as `partnerChoice` found for the 8:04 swap.
 //
 //   Copyright (c) 2022 hintxiv

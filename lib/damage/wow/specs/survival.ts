@@ -6,28 +6,28 @@
 // WoWAnalyzer's Survival is `lagging` (12.0.7 against the game's 12.1.0) and
 // its priority checker is switched off, so each rule was tested against the
 // log first. Measured 2026-10-17 on 13 Survival player-pulls, all Mythic
-// kills (the pooled ratios below on the first 10): the top parses Joeexotíc (kyjBDGFrv3M2HJ6p fight 44,
-// Entombed Sentinels, 100th), Дэсака (61GjZcKngrFwvJCp fight 20, Entombed
-// Sentinels, 99.2th), Calemba (zqaGQTgWXkmfvnVN fight 25, Vashnik, 100th)
-// and Glemon (qTFxBHJKANCR48zD fight 23, Vashnik, 98.9th), all four
-// fetched for this pass; the weaker Ajunlucky (9w3bK4qhrRC82gVX), Katilena
-// (PCMfNtnbrVxpwYhk), Benethir (wWx8B1GPZMLghAyz), Reggienoble
-// (zQq63GHTRwPgt2Bp) and Nhymz (ZvrLTQfk1zbAXMwB, Entombed Sentinels and
+// kills (the pooled ratios below on the first 10): the top parses Survival#8 (kyjBDGFrv3M2HJ6p fight 44,
+// Entombed Sentinels, 100th), Survival#12 (61GjZcKngrFwvJCp fight 20, Entombed
+// Sentinels, 99.2th), Survival#3 (zqaGQTgWXkmfvnVN fight 25, Vashnik, 100th)
+// and Survival#5 (qTFxBHJKANCR48zD fight 23, Vashnik, 98.9th), all four
+// fetched for this pass; the weaker Survival#1 (9w3bK4qhrRC82gVX), Survival#9
+// (PCMfNtnbrVxpwYhk), Survival#2 (wWx8B1GPZMLghAyz), Survival#11
+// (zQq63GHTRwPgt2Bp) and Survival#10 (ZvrLTQfk1zbAXMwB, Entombed Sentinels and
 // Vashnik), 172–238k/s against the top players' 214–266k/s, and the
-// 16th–20th percentile Fugginmoo (HahcwNqy7AJzTmgW fight 19), Imjustpika and
-// Huntâbow (mtv6nZTcXF4RDWaf fight 22), fetched for it. Spell ids are from
+// 16th–20th percentile Survival#4 (HahcwNqy7AJzTmgW fight 19), Survival#7 and
+// Survival#6 (mtv6nZTcXF4RDWaf fight 22), fetched for it. Spell ids are from
 // those logs' masterData.
 //
 // Talents (from casts, buffs and CombatantInfo): every player takes
 // Boomstick (1261193), Raptor Swipe (1262293) and the two-stack Kill Command
 // (Primal Surge: each Kill Command takes Tip of the Spear from 0 to 2). Ten
 // player-pulls are Sentinel (Moonlight Chakram pressed once after each
-// Takedown, Lunar Storm), three Pack Leader (Calemba, Reggienoble, Nhymz on
+// Takedown, Lunar Storm), three Pack Leader (Survival#3, Survival#11, Survival#10 on
 // Vashnik: Howl of the Pack Leader beasts, Stampede, Hogstrider). Nobody
 // presses Mongoose Bite, Butchery, Flanking Strike, Coordinated Assault or
 // Spearhead: none is in any log. Takedown's cooldown is a talent choice: 60s
 // for the nine who take one talent-tree entry (135511) at rank 2, ~75s for
-// Glemon at rank 1, 90s for Joeexotíc and Katilena without it (shortest
+// Survival#5 at rank 1, 90s for Survival#8 and Survival#9 without it (shortest
 // intervals 60.0–71.1s, 82.6s, 91.8–92.2s). The three 20th-percentile
 // players were fetched after the first ten and are in the numbers below.
 //
@@ -42,15 +42,15 @@
 // - Focus never limits the spec: casts under 30 Focus (a Raptor Strike's
 //   cost) are 0–11 of 244–347 a pull, nearly all bombs (10) or off-GCD
 //   casts, and 11–43% of casts come at the cap (125 for most, 100
-//   for Reggienoble) on each of the first ten, top included. So Survival gets no Focus cap check (melee.ts): it read
-//   0.61–1.30M on the four top players (Glemon 1.30M, 13 Kill Commands at the
+//   for Survival#11) on each of the first ten, top included. So Survival gets no Focus cap check (melee.ts): it read
+//   0.61–1.30M on the four top players (Survival#5 1.30M, 13 Kill Commands at the
 //   cap) by pricing the Kill Command's Focus at 7–12k a point, when no
 //   spender ever waited for Focus. The Kill Command's real cost at the cap is
 //   its Tip stacks (below).
 //
 // ── Tip of the Spear wasted / spender without Tip (tipOfTheSpear) ──────
 // A Kill Command pressed while two stacks are held loses one of its two (at
-// three, both): Joeexotíc 0:14 "stack=3" from 1, fine; Ajunlucky
+// three, both): Survival#8 0:14 "stack=3" from 1, fine; Survival#1
 // (9w3bK4qhrRC82gVX) presses 27 at two stacks and 5 at three. The stack
 // count before each press is read from the Tip events (WCL logs the new
 // count on each stack gained or spent; an "applied" is the Kill Command's 2,
@@ -75,17 +75,17 @@
 // counted twice: the waste finding prices only the wasted stacks beyond the
 // untipped presses.
 // Measured (lost a pull, "wasted" + "without Tip"):
-// - top: Дэсака 0 + 0; Joeexotíc 52k (4 Kill Commands: 0:21, 1:19, 2:59,
-//   6:19) + 19k (a Swipe at 4:11); Glemon 0 + 151k (a bomb at 0:26, 124k);
-//   Calemba 66k (6) + 98k (a bomb at 3:19).
-// - weak: Ajunlucky 274k + 303k (bombs at 0:12, 2:26, 4:13, 4:19, 5:00,
-//   6:12); Reggienoble 319k (23 Kill Commands, 26 stacks: 1:34 and 1:38
+// - top: Survival#12 0 + 0; Survival#8 52k (4 Kill Commands: 0:21, 1:19, 2:59,
+//   6:19) + 19k (a Swipe at 4:11); Survival#5 0 + 151k (a bomb at 0:26, 124k);
+//   Survival#3 66k (6) + 98k (a bomb at 3:19).
+// - weak: Survival#1 274k + 303k (bombs at 0:12, 2:26, 4:13, 4:19, 5:00,
+//   6:12); Survival#11 319k (23 Kill Commands, 26 stacks: 1:34 and 1:38
 //   both at two stacks; none untipped: he refilled with Kill Command, 104
-//   a pull, the most) + 0; Benethir 0 (15 wasted, all paid by his 23
-//   untipped) + 334k; Katilena 78k + 0; Nhymz 0 + 159k (Entombed
+//   a pull, the most) + 0; Survival#2 0 (15 wasted, all paid by his 23
+//   untipped) + 334k; Survival#9 78k + 0; Survival#10 0 + 159k (Entombed
 //   Sentinels) and 93k + 68k (Vashnik). The 20th-percentile Entombed
-//   Sentinels kills read low here: Imjustpika (mtv6nZTcXF4RDWaf fight 22)
-//   59k + 25k, Huntâbow beside him 0 + 41k, Fugginmoo (HahcwNqy7AJzTmgW
+//   Sentinels kills read low here: Survival#7 (mtv6nZTcXF4RDWaf fight 22)
+//   59k + 25k, Survival#6 beside him 0 + 41k, Survival#4 (HahcwNqy7AJzTmgW
 //   fight 19) 11k + 10k; their losses are idle and Takedown (below).
 // WoWAnalyzer's Kill Command grade fails a press at two stacks or more and
 // passes one at one stack when Takedown is next (Sentinel) or a Howl beast
@@ -103,8 +103,8 @@
 // A use is worth its hits plus what its window (the 8s Pack Leader / 10s
 // Sentinel buff, 1250646) adds to the player's and pet's hits: non-crit
 // medians inside vs outside per ability, capped ×TD_MAX_RATIO each (potions
-// and lust line up with it in the opener): 0.70–1.58M a use (Calemba 0.70M,
-// his Takedown hits absorbed on Vashnik; Ajunlucky 1.58M).
+// and lust line up with it in the opener): 0.70–1.58M a use (Survival#3 0.70M,
+// his Takedown hits absorbed on Vashnik; Survival#1 1.58M).
 // Held = ready → next press (or the pull's last TD_TAIL_MS), less forced
 // time, the fight's hold windows (holdWindowsFor: Vashnik's Imbibes),
 // time whose next TD_LOOKAHEAD_MS is mostly forced, and TD_ALLOW_MS a cycle
@@ -113,32 +113,32 @@
 // held second is that share of a use: held ÷ cooldown × (use − the
 // player's average GCD, the GCD it takes). Dead time is the death finding's.
 // Measured (lost a pull):
-// - top: Calemba, Glemon none (Vashnik: each Takedown pressed in an Imbibe
-//   hold window, 83–86s apart); Дэсака 16k; Joeexotíc 215k, 200k of it one
+// - top: Survival#3, Survival#5 none (Vashnik: each Takedown pressed in an Imbibe
+//   hold window, 83–86s apart); Survival#12 16k; Survival#8 215k, 200k of it one
 //   cycle (90s Takedown ready 4:37, pressed 5:03).
-// - weak: Benethir 910k (0:03 → 0:22 opener, 2:30 → 3:03, 5:04 → 5:17),
-//   Huntâbow 845k (2:13 → 3:05), Reggienoble 778k (four holds of 8–12s),
-//   Imjustpika 734k, Fugginmoo 733k (3:45 → 5:09 around a 47s death),
-//   Nhymz 569k (Entombed Sentinels; none on Vashnik), Katilena 142k (90s,
-//   4:52 → 5:09), Ajunlucky 72k. Five Entombed Sentinels players hold the
+// - weak: Survival#2 910k (0:03 → 0:22 opener, 2:30 → 3:03, 5:04 → 5:17),
+//   Survival#6 845k (2:13 → 3:05), Survival#11 778k (four holds of 8–12s),
+//   Survival#7 734k, Survival#4 733k (3:45 → 5:09 around a 47s death),
+//   Survival#10 569k (Entombed Sentinels; none on Vashnik), Survival#9 142k (90s,
+//   4:52 → 5:09), Survival#1 72k. Five Entombed Sentinels players hold the
 //   one ready at ~2:15–2:30 to ~3:03, where the top players press theirs at
-//   2:05 (Дэсака) or come back after (Joeexotíc's 90s).
+//   2:05 (Survival#12) or come back after (Survival#8's 90s).
 //
 // ── Moonlight Chakram expired unused (chakramExpired) ──────────────────
 // For a Sentinel Survival player each Takedown grants the Moonlight Chakram
 // buff (1264946) that the press (1264949; hits 1266081) needs, as Trueshot
 // does for Marksmanship. On Survival it runs out at 15.0s, not
-// Marksmanship's 17s (Imjustpika mtv6nZTcXF4RDWaf 2:22.21 → 2:37.21,
-// Huntâbow beside him 15.01s, no press beside either; every other span on
+// Marksmanship's 17s (Survival#7 mtv6nZTcXF4RDWaf 2:22.21 → 2:37.21,
+// Survival#6 beside him 15.01s, no press beside either; every other span on
 // the 10 Sentinel player-pulls ends at a press, max 11.4s), so procs.ts's
 // 17s entry never sees a Survival expiry. A Chakram is 0.68–0.95M a press
-// on the Sentinel players (Glemon's 57k, his hits absorbed on Vashnik), so
+// on the Sentinel players (Survival#5's 57k, his hits absorbed on Vashnik), so
 // a lost one is priced at the player's average Chakram less their average
 // GCD. Not counted when most of its 15s was forced or dead.
 // Measured: the top players and the weaker ones press one after every
-// Takedown (37 of 37 buffs used on the first 10 player-pulls); Imjustpika
+// Takedown (37 of 37 buffs used on the first 10 player-pulls); Survival#7
 // 535k (2:37, the Takedown at 2:22 into Vitriolic Stasis at 2:34; 12s to
-// press it first); Huntâbow's at 4:24 ran mostly in forced time.
+// press it first); Survival#6's at 4:24 ran mostly in forced time.
 
 import type { PlayerInfo } from "@/types/PlayerInfo";
 import type { JobCheck, Moment } from "../../types";

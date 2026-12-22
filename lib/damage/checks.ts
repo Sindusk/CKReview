@@ -588,7 +588,7 @@ export function checkCooldownDrift(ctx: PlayerCheckContext): DamageFinding[] {
   const forcedMerged = mergeWindows(ctx.forced);
   // A cooldown marked burstHold isn't held while ready inside the context's
   // cooldownHoldWindows (Vashnik: the 99.8th-percentile Retribution
-  // Pçpaladin, 1NL29tyvbzGhZgPK fight 18, pressed Avenging Wrath, Execution
+  // Retribution#8, 1NL29tyvbzGhZgPK fight 18, pressed Avenging Wrath, Execution
   // Sentence, Divine Toll and Wake of Ashes 2-3s after each of the five
   // Imbibes, 84s apart; counted as holds, they read 10.3M lost). Opt-in per
   // cooldown: other specs' short cooldowns weren't measured against it.
@@ -844,7 +844,7 @@ function usesLostAtKill(cd: TrackedCooldown, casts: number[], heldBy: { endMs: n
   const shifted = casts.map((t) => t - heldBy.filter((h) => h.endMs <= t).reduce((a, h) => a + h.held, 0));
   // A pre-pull use is a press at 0:00 (its recast ended by then at the latest).
   // Every press that fits, not the charges in hand at the end: a
-  // one-charge cooldown can fit two (7zwpcLxk2Fd1h6Vr, Alison's Senei:
+  // one-charge cooldown can fit two (7zwpcLxk2Fd1h6Vr, SAM's Senei:
   // 83s held, the last use shifts from 8:41 to 7:18, room for 8:18 and
   // 9:18 before the 9:32 kill; xivanalysis's 8 / 10).
   const last = pressBy - KILL_USE_MARGIN_MS;

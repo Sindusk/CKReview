@@ -24,7 +24,7 @@
 // Tracked cooldowns are in tracked-cooldowns.ts.
 //
 // Windwalker, checked against WoWAnalyzer on qpZx3mWaG7gcDdYB pull 3
-// (Blkphnx; reference ACmXHMFtaPLR9k8w's Styphi, 99th percentile; checked
+// (Windwalker#1; reference ACmXHMFtaPLR9k8w's Windwalker#17, 99th percentile; checked
 // 2026-10-13):
 // - Matched: Invoke Xuen and Zenith 100%, Celestial Conduit 5/5 for both;
 //   potions 2/2. GCDs a minute 39.6 vs 47.9 (WW's GCD is a fixed 1.0s),
@@ -36,12 +36,12 @@
 //   "Zenith Stomp unused" beside it. Both live in windwalker.ts, whose
 //   header has the models and measurements. Most of the gap WoWAnalyzer
 //   counted sits in Vitriolic Stasis (forced): the check finds 394k on
-//   Blkphnx here, none on Styphi.
+//   Windwalker#1 here, none on Windwalker#17.
 // - Not adopted: Touch of Karma 1 cast vs 3 (a defensive); Combo Strikes
 //   mastery breaks 3 vs 0; proc grades similar.
 //
 // Assassination, checked against WoWAnalyzer on qpZx3mWaG7gcDdYB pull 3
-// (Nearby; reference ACmXHMFtaPLR9k8w's Auxeus, 99th percentile; checked
+// (Assassination#15; reference ACmXHMFtaPLR9k8w's Assassination#2, 99th percentile; checked
 // 2026-10-13):
 // - Matched: Vanish 61%, opener use skipped (tracked-cooldowns.ts, Vanish
 //   with openerUse and the Garrote it empowers: 784k). Potions 2/2.
@@ -49,9 +49,9 @@
 //   Fan of Knives on one target (56% vs 51%), Deathmark, Kingsbane.
 // - Not adopted: Energy waste 4.0% vs 0.7% (both "perfect"; regen waste
 //   isn't in the log).
-// - A floor: GCD gaps. Assassination waits on Energy; Nearby presses 45.9
-//   GCDs a minute to Auxeus's 46.1 and reads 15.6k/s estimated loss to
-//   Auxeus's 23.4k/s. The four top parses fetched in the audit sit at
+// - A floor: GCD gaps. Assassination waits on Energy; Assassination#15 presses 45.9
+//   GCDs a minute to Assassination#2's 46.1 and reads 15.6k/s estimated loss to
+//   Assassination#2's 23.4k/s. The four top parses fetched in the audit sit at
 //   73–80% GCD uptime too.
 // - WoWAnalyzer audit phase 3 (2026-10-17, docs/wowa-audit/
 //   rogue-assassination.md; WoWAnalyzer's Assassination is stale):
@@ -59,20 +59,20 @@
 //   refreshed early" are in assassination.ts, whose header has the bleed
 //   durations, the models and the numbers (top players 0–111k a pull,
 //   weaker up to 457k). Vanish drift now prices a player with no Vanish
-//   Garrote at 2× their ordinary one (tracked-cooldowns.ts; Hofix read 0).
+//   Garrote at 2× their ordinary one (tracked-cooldowns.ts; Assassination#6 read 0).
 //   Re-run on the top players: Vanish, Deathmark, Energy at the cap and
 //   the Kingsbane window fire little or not at all; Kingsbane drift reads
-//   777k on Ireath (z8rQ23NBy4LwM6PZ, burst opened at 0:19). Combo points
+//   777k on Assassination#7 (z8rQ23NBy4LwM6PZ, burst opened at 0:19). Combo points
 //   at the cap and low-point Envenoms fire on the top players as much and
 //   aren't built.
 //
 // Retribution, checked against WoWAnalyzer on qpZx3mWaG7gcDdYB pull 3
-// (Polpo; reference ACmXHMFtaPLR9k8w fight 15's Yenvenger, 99th
+// (Retribution#7; reference ACmXHMFtaPLR9k8w fight 15's Retribution#13, 99th
 // percentile, page saved; checked 2026-10-13):
 // - Matched: Holy Power wasted 41.9% vs 12.9% (holyPowerWaste rebuilds
 //   33% vs 6% after forced time: 5.62M vs 1.14M); ability uptime 80.1% vs
 //   91.3%; one combat potion of two (potion.ts, 1.77M). The pace check
-//   finds his base GCD 1.15s against 1.02s from Yenvenger (3.06M).
+//   finds his base GCD 1.15s against 1.02s from Retribution#13 (3.06M).
 // - Cooldowns: Avenging Wrath, Execution Sentence 100%; Wake of Ashes 89%
 //   (its holds were in Stasis; no lost use). Divine Toll 90%: ~27s of holds
 //   outside Stasis cost at most a cast just before the kill (tracked since
@@ -85,9 +85,9 @@
 //   Toll is tracked (a clean 60s on Retribution), and all four honor the
 //   fight's hold windows (Vashnik's Imbibes, Ula'tek's Hearts). New:
 //   "Divine Arbiter expired unused". Re-run on the top players: Holy Power
-//   capped reads 3–13% of generation on them (0.36–3.29M; Pipala, 100th on
-//   Vashnik, the most) against 19–33% on the weaker (Polpo 5.62M here), as
-//   WoWAnalyzer has it (Yenvenger 12.9%): a real, common loss, kept. The
+//   capped reads 3–13% of generation on them (0.36–3.29M; Retribution#6, 100th on
+//   Vashnik, the most) against 19–33% on the weaker (Retribution#7 5.62M here), as
+//   WoWAnalyzer has it (Retribution#13 12.9%): a real, common loss, kept. The
 //   window and pace checks fire on the top players little or not at all.
 //
 // Arms, WoWAnalyzer audit phase 3 (2026-10-17, docs/wowa-audit/
@@ -102,10 +102,10 @@
 //
 // Fury, WoWAnalyzer audit phase 3 (2026-10-17, docs/wowa-audit/
 // warrior-fury.md; WoWAnalyzer's Fury is "Foundation" support and grades
-// almost nothing; no case study). Measured on 18 player-pulls (top Naxxio,
-// Toýmaker, Golgatron, 沐川內枯; weak Grogrin, Tenebrionnu, Thimfury,
-// Celex), 16 Slayer and 2 Mountain Thane. fury.ts holds the models and
-// numbers: "Rampage held while unenraged" (top 0–116k, Mauleon 285k; weak
+// almost nothing; no case study). Measured on 18 player-pulls (top Fury#9,
+// Fury#14, Fury#4, Fury#18; weak Fury#5, Fury#11, Fury#13,
+// Fury#2), 16 Slayer and 2 Mountain Thane. fury.ts holds the models and
+// numbers: "Rampage held while unenraged" (top 0–116k, Fury#8 285k; weak
 // up to 575k), Recklessness drift (72s less 1s per 40 Rage spent, valued
 // by its window at 1.7–4.0M a use; fires on none of the 18) in place of
 // the tracked fixed 41s that was worth 0 a use, and Fury's own Rage cap
@@ -114,13 +114,13 @@
 // ~2×) and Bladestorm's own Bloodthirsts (game.ts now reads those as the
 // channel's, not presses); outside both it reads top 0–81k, weak 19–294k.
 // Odyn's Fury drift is now valued by its hits under all three ids with
-// burstHold (tracked-cooldowns.ts; top none, Mauleon 103k, Tenebrionnu
+// burstHold (tracked-cooldowns.ts; top none, Fury#8 103k, Fury#11
 // 338k). The Recklessness window stays (top 0–79k, weak 18–252k).
 //
 // Frost Death Knight, WoWAnalyzer audit phase 3 (2026-10-17, docs/wowa-audit/
 // deathknight-frost.md; WoWAnalyzer's Frost lags a patch and grades only a
-// guide). No case study; measured on 31 player-pulls (top Winningdk,
-// Vildk, 眼口补偿器, Jiyeon; the static's Veinglas on 16). frostdk.ts holds
+// guide). No case study; measured on 31 player-pulls (top FrostDK#9,
+// FrostDK#8, FrostDK#14, FrostDK#3; the static's DeathKnight#9 on 16). frostdk.ts holds
 // the models and numbers: "Killing Machine lost" (expiries and Empower Rune
 // Weapon pressed at two stacks, valued as an Obliterate with it less one
 // without; moved there from procs.ts), "Rime overwritten", "Frostscythe on
@@ -135,8 +135,8 @@
 //
 // Unholy Death Knight, WoWAnalyzer audit phase 3 (2026-10-17, docs/wowa-audit/
 // deathknight-unholy.md; WoWAnalyzer's Unholy lags a patch and grades only a
-// guide). No case study; measured on 31 player-pulls (top Youlongdk, Yldksi,
-// Finesthour, Zetalive; weak Skargur, Klingdeath, Dkchilly, 默陌然).
+// guide). No case study; measured on 31 player-pulls (top Unholy#13, Unholy#12,
+// Unholy#2, Unholy#15; weak Unholy#9, Unholy#6, Unholy#1, Unholy#21).
 // unholy.ts holds the models and numbers: "Dread Plague off every enemy" and
 // "Virulent Plague off every enemy" (valued by ticks and the Erupts the
 // strikes burst from it; Blightfall without a Putrefy after it leaves Dread
@@ -151,8 +151,8 @@
 //
 // Feral Druid, WoWAnalyzer audit phase 3 (2026-10-17, docs/wowa-audit/
 // druid-feral.md; no case study). Measured on 14 player-pulls of 13
-// players fetched for it (top Catalyà, 万花通灵, Vydal, Scaricat, Samarae;
-// weak Cheezywizzy, Chesteria, Lylyvienne, Munchkinz, Tyger). feral.ts
+// players fetched for it (top Feral#1, Feral#11, Feral#10, Feral#8, Feral#7;
+// weak Feral#2, Feral#3, Feral#4, Feral#5, Feral#9). feral.ts
 // holds the models and numbers: "Rip off every enemy" (top none, weak up
 // to 241k), "Ferocious Bite below 5 points" (top 0–37k, weak up to 332k),
 // the window check for Incarnation players (the one here is Berserk's),
@@ -160,23 +160,23 @@
 // Incarnation, Convoke, Feral Frenzy were all worth 0, so their drift
 // never showed; Convoke is 120s, Incarnation newly tracked). Clearcasting
 // and Apex Predator's Craving expire in procs.ts. Lunar Inspiration's
-// Moonfire is a GCD press (game.ts: Scaricat's gaps and delays 6.74M →
+// Moonfire is a GCD press (game.ts: Feral#8's gaps and delays 6.74M →
 // 2.76M). Kept after re-running on the top players: the Berserk window
-// (top 0.04–0.52M, Scaricat the most; weak 0.02–0.29M: it prices idle the
+// (top 0.04–0.52M, Feral#8 the most; weak 0.02–0.29M: it prices idle the
 // gap check also sees, at the window's bonus) and Energy at the cap (top
-// 0.05–0.82M, Catalyà the most from seven Tiger's Furies pressed at 120
+// 0.05–0.82M, Feral#1 the most from seven Tiger's Furies pressed at 120
 // Energy; weak 0.35–1.07M). Tiger's Fury grants no Energy now (the next
 // cast shows only regen), so a TF at the cap wastes only the regen.
 //
 // Subtlety Rogue, WoWAnalyzer audit phase 3 (2026-10-17, docs/wowa-audit/
 // rogue-subtlety.md; no case study). Measured on 41 player-pulls (top
-// 绯弹的亚莉亚, 小胖啵, Amirmur, 志命韓吉, Messerknecht, Charrend, Zikli;
-// weak 棉花糖丨, Djamyth, Nami, Nýn, Mystôgân, Västolord). subtlety.ts holds
+// Subtlety#25, Subtlety#21, Subtlety#1, Subtlety#22, Subtlety#7, Subtlety#3, Subtlety#17;
+// weak Subtlety#23, Subtlety#5, Subtlety#10, Subtlety#12, Subtlety#9, Subtlety#16). subtlety.ts holds
 // the models and numbers: "Big finisher without Ancient Arts" (Secret
 // Technique, Coup de Grace or a Darkest Night Eviscerate pressed without
 // the buff that echoes it, net of a builder first and a GCD's delay; top
-// 0–0.87M but Zikli 2.58M, weak 0.27–4.37M),
-// "Secret Technique just before Shadow Dance" (top none but Zikli 142k,
+// 0–0.87M but Subtlety#17 2.58M, weak 0.27–4.37M),
+// "Secret Technique just before Shadow Dance" (top none but Subtlety#17 142k,
 // weak up to 646k) and the Shadow Dance window (top 0–39k, weak up to
 // 222k). Its Energy cap check skips the clones' Secret Technique casts
 // (282449), which read as casts at the cap (top players 1.08–1.12M, now
@@ -189,8 +189,8 @@
 //
 // Enhancement Shaman, WoWAnalyzer audit phase 3 (2026-10-17, docs/wowa-audit/
 // shaman-enhancement.md; no case study, not in the user's raids). Measured
-// on 23 player-pulls (top Jshaman, Fjedn, Kurugh, Zaappers, fetched for it;
-// weak Niky, Macroos, Anfall, Tolu, Morkkâ; the static's Cocroach on four
+// on 23 player-pulls (top Enhancement#5, Enhancement#2, Enhancement#6, Enhancement#17, fetched for it;
+// weak Enhancement#10, Enhancement#8, Enhancement#1, Enhancement#14, Enhancement#9; the static's Elemental#1 on four
 // pulls). Every player is the same Stormbringer / Ascendance build; nobody
 // presses Doom Winds (a buff Ascendance and spenders give). Enhancement has
 // no MELEE_WINDOWS entry: burstGcdFindings on Ascendance never fired
@@ -200,7 +200,7 @@
 // its casts log only Mana; Maelstrom Weapon is a buff stack, read by
 // "Maelstrom Weapon capped" (a non-spending press at 10 stacks: top
 // 118–291k, weak up to 1.01M). Tracked (tracked-cooldowns.ts): Ascendance
-// 120s valued by its window (3.5–7.5M a use; top none, Macroos 5.96M) and
+// 120s valued by its window (3.5–7.5M a use; top none, Enhancement#8 5.96M) and
 // Voltaic Blaze 10s (top 42–147k, weak up to 774k), both burstHold for
 // Vashnik's Imbibes. Flame Shock uptime (top none). Stormsurge expiry
 // (procs.ts). game.ts: a Stormstrike's Thorim's spender and Storm
@@ -209,16 +209,16 @@
 // Survival Hunter, WoWAnalyzer audit phase 3 (2026-10-17, docs/wowa-audit/
 // hunter-survival.md; WoWAnalyzer's Survival lags a patch and its priority
 // checker is off; no case study, not in the user's raids). Measured on 13
-// player-pulls of 12 players (top Joeexotíc, Дэсака, Calemba, Glemon,
-// fetched for it; weak Ajunlucky, Katilena, Benethir, Reggienoble, Nhymz,
-// and the 20th-percentile Fugginmoo, Imjustpika, Huntâbow). survival.ts
+// player-pulls of 12 players (top Survival#8, Survival#12, Survival#3, Survival#5,
+// fetched for it; weak Survival#1, Survival#9, Survival#2, Survival#11, Survival#10,
+// and the 20th-percentile Survival#4, Survival#7, Survival#6). survival.ts
 // holds the models and numbers: "Tip of the Spear wasted" (a Kill Command at
 // two stacks or more; top 0–66k, weak up to 319k), "Spender without Tip of
 // the Spear" (top 0–151k, weak up to 334k) and "Takedown held" (cooldown 60,
 // 75 or 90s by talent, read per player; valued by its hits and window,
 // 0.70–1.58M a use; top 0–215k, weak up to 910k), which replaces the tracked
 // Takedown (worth 0 a use), and "Moonlight Chakram expired unused" (15s on
-// Survival, against Marksmanship's 17s in procs.ts; Imjustpika 535k, top
+// Survival, against Marksmanship's 17s in procs.ts; Survival#7 535k, top
 // none). Survival gets no Focus cap check: Focus never
 // limits it (0–11 casts a pull under a Raptor Strike's 30), and the shared
 // check read 0.61–1.30M on the top players from Kill Commands at the cap.
@@ -228,8 +228,8 @@
 // Outlaw Rogue, WoWAnalyzer audit phase 3 (2026-10-17, docs/wowa-audit/
 // rogue-outlaw.md; WoWAnalyzer's Outlaw lags a patch and grades only a
 // guide; no case study, not in the user's raids). Measured on 17
-// player-pulls (top Nøwyouseemee, Scoreboard, Âv, Decapre, 저는싸이코입니다,
-// 云梦默; weak Nicsterkins, Lobotomi, 步玎, Soulsick), all Trickster.
+// player-pulls (top Outlaw#8, Outlaw#10, Outlaw#13, Outlaw#3, Outlaw#16,
+// Outlaw#14; weak Outlaw#7, Outlaw#5, Outlaw#15, Outlaw#11), all Trickster.
 // outlaw.ts holds the models and numbers: "Finisher below 6 combo points"
 // (after a builder, without Opportunity; top 0–159k, weak up to 342k).
 // Outlaw gets no Energy cap check: Energy never limits it, and the shared
@@ -238,10 +238,10 @@
 // and Preparation is a GCD press (game.ts: ~0.3M of the top players'
 // "gaps"). Adrenaline Rush, Killing Spree and Blade Rush stay untracked: no
 // Restless Blades rule fits the log. The Adrenaline Rush window stays (one
-// finding in 17, Soulsick 66k).
+// finding in 17, Outlaw#11 66k).
 //
 // Havoc, checked against WoWAnalyzer on qpZx3mWaG7gcDdYB pull 3
-// (Mythnarra; reference 3Vz6Qt2RyTPXwpJn's Hawkerton, 100th percentile,
+// (Havoc#10; reference 3Vz6Qt2RyTPXwpJn's Havoc#6, 100th percentile,
 // page saved; checked 2026-10-13):
 // - Matched: Eternal Hunt 2 good of 6 (eternalHunt below); potions 2/2.
 // - Overstated: Metamorphosis 79% (0:09, 2:53, 5:23): the 2:08 → 2:53 hold
@@ -249,7 +249,7 @@
 //   before the kill. Eye Beam 99%, The Hunt 100%, Essence Break 93% (the
 //   app: one use, 88k).
 // - A floor, not his mistake: Fury at the cap (2.24M, mostly Reaver's
-//   Glaive) and small GCD delays (2.64M); Hawkerton shows 2.32M and 3.64M.
+//   Glaive) and small GCD delays (2.64M); Havoc#6 shows 2.32M and 3.64M.
 //   WoWAnalyzer rates both players' Fury waste good (13.7% / 17.5%).
 // - WoWAnalyzer audit phase 3 (2026-10-17, docs/wowa-audit/
 //   demonhunter-havoc.md): "Eye Beam held" (cooldown rebuilt from Cycle of
@@ -258,7 +258,7 @@
 //   havoc.ts, whose header has the models and numbers. Reaver's Glaive
 //   (442294) wasn't in the spell survey, so each press read as an idle
 //   GCD; game.ts now marks it on-GCD. Most of the delays above were that:
-//   Mythnarra's GCD delays went from 6.27M to 3.29M, Poetry's (99.9th) from
+//   Havoc#10's GCD delays went from 6.27M to 3.29M, Havoc#13's (99.9th) from
 //   4.79M to 2.29M. Left unbuilt: Blade Dance / Death Sweep held, for want of
 //   a cooldown model (9.5 presses an unforced minute against 10.8–12.7).
 
@@ -305,7 +305,7 @@ const MELEE_WINDOWS: Record<string, [number, string]> = {
 
 // Arms: Avatar and Colossus Smash recharge with Rage spent (shared.ts
 // spentCooldownDrift has the measurement). Colossus Smash's window is a
-// buff on the Warrior (208086, 13 on Cocomber's 13 casts), not an enemy
+// buff on the Warrior (208086, 13 on Arms#3's 13 casts), not an enemy
 // debuff, and it lowers armor rather than raising damage, so its drift
 // lives in arms.ts with its own value per use. Bladestorm's cooldown
 // can't be rebuilt (11–20s comebacks); its placement against Colossus
@@ -319,11 +319,11 @@ const ARMS_SPENT: JobCheck[] = [
 ];
 
 // Havoc's Eternal Hunt: The Hunt (370965) grants Empowered Eye Beam
-// (1271144; in the buff stream since 2026-10-17, 12s: Poetry's from the
+// (1271144; in the buff stream since 2026-10-17, 12s: Havoc#13's from the
 // 4:29 Hunt on LckJC7GMhQvD6rdw ran out at 4:41), consumed by the next Eye Beam. On
-// 3Vz6Qt2RyTPXwpJn the 100th-percentile Hawkerton pressed Eye Beam 0.3–4.2s
+// 3Vz6Qt2RyTPXwpJn the 100th-percentile Havoc#6 pressed Eye Beam 0.3–4.2s
 // after every Hunt, for 1.8–2.6× an ordinary Eye Beam (median ~2.1×).
-// Mythnarra (qpZx3mWaG7gcDdYB pull 3) pressed Eye Beam just before four of
+// Havoc#10 (qpZx3mWaG7gcDdYB pull 3) pressed Eye Beam just before four of
 // his six Hunts, so the next came 15–20s later at ordinary damage
 // (WoWAnalyzer: 2 good, 4 bad); 6.7s after still counted (2.65×). An Eye
 // Beam within EMPOWERED_MS of the Hunt counts as empowered (the buff's

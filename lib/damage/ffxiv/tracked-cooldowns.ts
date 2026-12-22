@@ -108,7 +108,7 @@ function bloodfestValue(player: PlayerInfo, endMs: number): { value: number; bas
 }
 
 // Gnashing Fang: valued alone (its hit against the GCD in its slot) a lost
-// use came to 0 and was never reported (Mg4p7XG9dtrLVwBf Momo First, 8
+// use came to 0 and was never reported (Mg4p7XG9dtrLVwBf GNB, 8
 // casts, room for 21, xivanalysis 8 / 21; qjCMx4bRfgNKwX9T fight 16's 1).
 // A lost use is the combo: Gnashing Fang, Savage Claw, Wicked Talon and
 // their three Continuations, less what the cartridge buys instead (a
@@ -136,7 +136,7 @@ function gnashingFangValue(player: PlayerInfo, endMs: number): { value: number; 
 }
 
 // Inner Release: no damage of its own, so its drift was never reported
-// (L9BzKkD2nxcVgHTC Necron pull 7, Widow Shadowimage: xivanalysis 2 / 3).
+// (L9BzKkD2nxcVgHTC Necron pull 7, WAR: xivanalysis 2 / 3).
 // A lost use is its three free Fell Cleaves (sure crit and direct hit)
 // and the Primal Rend, Primal Ruination and Primal Wrath it unlocks, the
 // GCDs each against the Maim in its slot. The player's own averages (Fell
@@ -165,7 +165,7 @@ function innerReleaseValue(player: PlayerInfo, endMs: number): { value: number; 
 // Cooldowns worth what they unlock (2026-10-16): with no damage of their
 // own, a held one was never reported (on disk: Meisui, Kassatsu,
 // Delirium, Amplifier, Acceleration, Reassemble, Striking Muse, Presence
-// of Mind, Flourish; MzjZgVWBaLw7tHyT Natalie Suki's Meisui 4 / 5 on
+// of Mind, Flourish; MzjZgVWBaLw7tHyT NIN's Meisui 4 / 5 on
 // xivanalysis). A lost use is the player's averages of what it grants
 // (`plus`, each key once per use) less what those GCDs replace (`minus`).
 // A granted key never pressed in the pull counts 0, so the estimate errs
@@ -305,7 +305,7 @@ function reassembleValue(player: PlayerInfo, endMs: number): { value: number; ba
 // its drift was never reported (perUse 0). One lost use is the bonus's
 // share of what the player dealt in an average window of it, from their
 // own windows in the pull (raw: what it multiplied). Mg4p7XG9dtrLVwBf
-// (Momo First): No Mercy 0:06 ... 5:57, then 8:58 (7 uses, room for 10;
+// (GNB): No Mercy 0:06 ... 5:57, then 8:58 (7 uses, room for 10;
 // xivanalysis 7 / 10), unreported until this.
 function selfBuffValue(statusKey: string, bonus: number) {
   return (player: PlayerInfo, endMs: number): { value: number; basis: string } | undefined => {
@@ -365,7 +365,7 @@ export const TRACKED_COOLDOWNS: Record<string, TrackedCooldownSpec[]> = {
     { actions: ["SHADOWBRINGER"], firstUseOffsetMs: 20000, chargesFromLevel: 90 },
     // Its damage is Esteem's (the only Dark Knight pet). Esteem acting
     // before the first cast shows one pressed before the pull
-    // (gNBGDwLzva1JdHXA Cryptknight Myth: Esteem at 0:05.5, first cast
+    // (gNBGDwLzva1JdHXA DRK: Esteem at 0:05.5, first cast
     // 5:10; read as 2 uses, 3 lost at 401k, three runs over two casts;
     // xivanalysis 3 / 5).
     { actions: ["LIVING_SHADOW"], firstUseOffsetMs: 5000, petDamage: true,

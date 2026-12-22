@@ -3,7 +3,7 @@
 "Reclear attempt day 1", Dancing Mad kill (fight 5, the app's Pull 2;
 fight 3 is a 62s P1 wipe, the app's Pull 1), report started 2026-10-13,
 patch 7.5. Started 2026-10-13; one question from the user from the
-Dragoon's POV (Sayacissa Morsaelth). No xivanalysis page.
+Dragoon's POV (DRG). No xivanalysis page.
 
 ## Data on disk
 

@@ -75,6 +75,11 @@ Standing preferences, each learned from a real correction.
   data, offer the user: redact (preferred), push as-is, or gitignore.
   `sampledata/`, `expectations/`, `.credentials/` and `.env` are gitignored
   on purpose.
+- **Never write a character name in a tracked file** (user, 2026-12-22;
+  all were replaced that day). FFXIV: the job or slot, `DRK#2` for a second
+  one in the same passage. WoW: `<Spec>#<n>` (`Fury#9`), the same player
+  everywhere; take the next free number for a new one. The report code
+  beside it says who it was.
 
 **VOD review and rulings**
 - **Reviews arrive in batches** (a whole night's pulls in one message).

@@ -6,16 +6,16 @@
 // only damage is judged here. Wired from tank.ts (BREWMASTER_CHECKS).
 //
 // Measured on 9 Brewmaster player-pulls, all Mythic kills: the top parses
-// Fluffytail (kZnVcJYpKFRChTzb, Vashnik 100th), Melstout
-// (PCMfNtnbrVxpwYhk, Vashnik 99.7th), Bus (th1Ap4QrBPJyma23, Vashnik
-// 99.5th) and Blueregard (zpRGrxBgjJH7A3yk, Nek'zali 100th); the weaker
-// Vashnik kills on disk: Kegroit (Ftj4vwHf9RazPcqV), Lootchi
-// (a4kX1DNT27yHGvqJ), Fluffÿ (r9CX1kpRGLmKJH4M), Sinamonk
-// (zdyhBj7pxWG6A8QZ) and Qywsi (VbAHWZDdPwJBajmx, 89k/s, 21st percentile).
+// Brewmaster#3 (kZnVcJYpKFRChTzb, Vashnik 100th), Brewmaster#7
+// (PCMfNtnbrVxpwYhk, Vashnik 99.7th), Brewmaster#2 (th1Ap4QrBPJyma23, Vashnik
+// 99.5th) and Brewmaster#1 (zpRGrxBgjJH7A3yk, Nek'zali 100th); the weaker
+// Vashnik kills on disk: Brewmaster#5 (Ftj4vwHf9RazPcqV), Brewmaster#6
+// (a4kX1DNT27yHGvqJ), Brewmaster#4 (r9CX1kpRGLmKJH4M), Brewmaster#9
+// (zdyhBj7pxWG6A8QZ) and Brewmaster#8 (VbAHWZDdPwJBajmx, 89k/s, 21st percentile).
 // Spell ids are from those logs' masterData.
 //
 // Talents (casts, buffs, hit ids): seven play Shado-Pan (Flurry Strike
-// hits 451250 / 450620 / 450617), Kegroit and Qywsi Master of Harmony
+// hits 451250 / 450620 / 450617), Brewmaster#5 and Brewmaster#8 Master of Harmony
 // (Aspect of Harmony, Harmonic Surge). Everyone takes Blackout Combo
 // (228563), Exploding Keg, Invoke Niuzao, Touch of Death and the Keg Smash
 // → Breath of Fire reset; Fuel on the Fire (Exploding Keg's buff 1262035,
@@ -25,7 +25,7 @@
 // Each Keg Smash (121253) makes Breath of Fire (115181) ready: over the 9
 // player-pulls no Breath of Fire was ever pressed twice without a Keg
 // Smash between (0 of 661 presses), and the top players press one after
-// nearly every Keg Smash (Melstout 90 / 90, Kegroit 91 / 91). A Keg Smash
+// nearly every Keg Smash (Brewmaster#7 90 / 90, Brewmaster#5 91 / 91). A Keg Smash
 // pressed while the last one's Breath of Fire is still unpressed resets a
 // Breath of Fire that was already ready: one Breath of Fire lost. There's
 // no other cost on the timeline (Breath of Fire has nothing to come back).
@@ -41,13 +41,13 @@
 // a Keg Smash (BOF_FREE_MAX pairs or more) plays another build: skipped.
 //
 // Measured (lost resets / counted, value):
-// - top: Fluffytail 6 / 5 (240k; 1:21, 2:18, and 3:42 / 5:50 / 6:49
-//   around a Celestial Infusion), Melstout 1 / 1 (52k, 1:52), Bus 1 / 1 (44k,
-//   1:30), Blueregard 1 / 1 (37k, 3:45);
-// - weaker: Qywsi 28 / 15 (656k; 0:53, 2:47, 4:43, 4:59 two Keg Smashes
-//   1.0s apart), Sinamonk 14 / 13 (556k; eight are two Keg Smashes 1.0s
-//   apart, 0:15 the first), Fluffÿ 8 / 6 (285k, 0:34), Kegroit 1 / 1
-//   (43k), Lootchi 0.
+// - top: Brewmaster#3 6 / 5 (240k; 1:21, 2:18, and 3:42 / 5:50 / 6:49
+//   around a Celestial Infusion), Brewmaster#7 1 / 1 (52k, 1:52), Brewmaster#2 1 / 1 (44k,
+//   1:30), Brewmaster#1 1 / 1 (37k, 3:45);
+// - weaker: Brewmaster#8 28 / 15 (656k; 0:53, 2:47, 4:43, 4:59 two Keg Smashes
+//   1.0s apart), Brewmaster#9 14 / 13 (556k; eight are two Keg Smashes 1.0s
+//   apart, 0:15 the first), Brewmaster#4 8 / 6 (285k, 0:34), Brewmaster#5 1 / 1
+//   (43k), Brewmaster#6 0.
 // The probe of the 20th-percentile Revacholiere (PxyRY4dMkzTAj8Cv,
 // Nek'zali) shows 61 Keg Smashes against 50 Breaths of Fire.
 // WoWAnalyzer's priority list scores the same thing (Keg Smash while
@@ -63,23 +63,23 @@
 // (Wisdom of the Wall), 0.79–1.38M a use; less the GCD, a use is worth
 // 0.84–1.39M on Shado-Pan, 31–87k on Master of Harmony. No sample player
 // loses a whole use: the top press it every 95–99s; the weakest gaps are
-// Lootchi's 127s and Qywsi's 135s. The 20th-percentile Revacholiere
+// Brewmaster#6's 127s and Brewmaster#8's 135s. The 20th-percentile Revacholiere
 // (probe) pressed it twice in 5:27 (0:19, 3:27), 82s held at 120s.
 //
 // ── Measured and not built (numbers in the ledger) ─────────────────────
 // - Blackout Combo spent on Keg Smash: a Tiger Palm with it hits 2–3× one
-//   without (Melstout 127k vs 63k), Keg Smash gains nothing (78k vs 82k).
-//   Outside Niuzao, Melstout (99.7th) spends 15 on Keg Smash, the weaker
-//   Fluffÿ and Sinamonk 23; Melstout's Keg Smash-first order keeps every
+//   without (Brewmaster#7 127k vs 63k), Keg Smash gains nothing (78k vs 82k).
+//   Outside Niuzao, Brewmaster#7 (99.7th) spends 15 on Keg Smash, the weaker
+//   Brewmaster#4 and Brewmaster#9 23; Brewmaster#7's Keg Smash-first order keeps every
 //   Breath of Fire reset (90 / 90). Fires on the top as on the weak.
 // - Breath of Fire count in a Niuzao window: the 100th-percentile
-//   Fluffytail has 4–6, like the weaker Lootchi (4–6) and Fluffÿ (5);
+//   Brewmaster#3 has 4–6, like the weaker Brewmaster#6 (4–6) and Brewmaster#4 (5);
 //   what it measures is the reset above.
 // - Touch of Death: 0.43–1.43M a press, on Venoms under 15% (Vashnik);
-//   top players also leave low Venoms with it ready (Fluffytail 16
-//   stretches, Melstout 19). Not separable, as for Windwalker.
+//   top players also leave low Venoms with it ready (Brewmaster#3 16
+//   stretches, Brewmaster#7 19). Not separable, as for Windwalker.
 // - Energy: 17–25% of the top players' casts at 100, 10–28% the weaker.
-// - Chi Burst (30s): 49–111k a press against a ~74k GCD; Blueregard
+// - Chi Burst (30s): 49–111k a press against a ~74k GCD; Brewmaster#1
 //   (100th) presses it every 63s.
 
 import type { PlayerInfo } from "@/types/PlayerInfo";
