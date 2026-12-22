@@ -584,6 +584,7 @@ import type { PlayerInfo, PlayerEvent } from "@/types/PlayerInfo";
 import type { DeathEvent } from "@/types/DeathEvent";
 import type { PullError, EnemyEvent, ErrorSeverity } from "@/types/PullError";
 import type { ReportedOccurrence } from "@/lib/mechanics/occurrences";
+import { isInvulnBuffName } from "@/lib/ffxiv-kit";
 import { compassBearingOf, distanceBetween, distanceFromCenter } from "@/lib/mechanics/geometry";
 import {
   RAID_MARKER_SORT_OFFSET_MS, yd, kFmt, joinNames, playerError, rezzedAt, debuffIntervals,
@@ -638,9 +639,6 @@ const STRAY_ENTROPY        = 47935;
 const FORSAKEN_AURA        = 1005144;
 const FORSAKEN_NULL        = 47930;
 const DAMAGE_DOWN          = 1002911;
-
-// Tank invulnerabilities seen soloing the tank Fell Forces (see header).
-const INVULN_BUFFS = ["hallowed ground", "living dead", "walking dead", "superbolide", "holmgang"];
 
 // FFLogs logs the death event ~2.0s after the fatal hit (every P5 death in
 // the 29 verified pulls). A hit "killed" its target when the death event
@@ -721,8 +719,9 @@ function gotDamageDown(p: PlayerInfo, causeId: number, t: number): boolean {
     (e.causeAbilityId === undefined || e.causeAbilityId === causeId));
 }
 
+/** A tank invulnerability was up on the hit (they solo the tank Fell Forces; see header). */
 function hasInvuln(e: PlayerEvent): boolean {
-  return (e.activeBuffNames ?? []).some((n) => INVULN_BUFFS.includes(n.toLowerCase()));
+  return (e.activeBuffNames ?? []).some(isInvulnBuffName);
 }
 
 function direction(x: number, y: number): string {

@@ -33,7 +33,18 @@ for a game sit in `tools/<game>/`. Skill-generic tools (`pull-errors.js`,
 ## Now in it
 
 - `docs.py`: code and docs query tool (`python -I tools/docs.py help`).
-- `ffxiv/kit.js`: shared loader/arg helpers (not a command).
+  `docs.py kit` prints the probe API on one screen: read it instead of
+  opening `kit.js`, `probe-pulls.js`, `job-labels.js` or `player-position.ts`.
+  `docs.py check` fails when one of them exports something it doesn't list.
+- `ffxiv/kit.js`: shared loader/arg/position helpers (not a command).
+- `ffxiv/spots.js`: who stood off their usual spot when an ability resolved,
+  against the report's clean pulls. For random assignments `--slots`
+  compares with any player's spots: it shows who stood between spots or
+  shared one, not whose spot it was.
+- `.claude/skills/refine-module/tools/refine.js`: a refine session's
+  clerical work: `prepare` (pack a report), `brief` (fill the implementer
+  brief), `rule` (append rulings, dry run by default), `close` (scoped
+  check plus tsc, one verdict).
 - `ffxiv/raise-timing.js`: Weakness / Brink debuff vs the first action after a death.
 - `ffxiv/top/top-probes.js`: P2 Fire spots (`fire-spots`), P1 Program Loop Blaster trace (`blaster-trace`).
 - `ffxiv/top/omega-probes.js`: P1 tower priority and Same Tower verdicts (`tower-prio`).

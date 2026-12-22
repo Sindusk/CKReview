@@ -2,8 +2,9 @@
 
 Copy a template into the Agent call's prompt and fill every `<…>`.
 - Analyst: `subagent_type: refine-worker` (Opus, high effort).
-- Implementers: `subagent_type: refine-worker-light` (Sonnet; SKILL.md's
-  Subagent types trial).
+- Implementers: `subagent_type: refine-worker-light` (Sonnet). Fill the
+  template with `refine.js brief`, which parses this file: keep the
+  headings and the `<…>` fields it uses.
 - Don't pass `model`; the agent file sets it.
 - Keep the brief short: evidence goes by file path and question number,
   never pasted.
@@ -30,6 +31,8 @@ token you pull in is paid for again on every later request):
   Read a file directly only by offset/limit to place an Edit. Never a file
   over ~40 KB whole, never expectations/rulings.json, never the same
   range twice.
+- Send calls that don't depend on each other together in one request, and
+  open code with fn (rule prints the function), not sed or grep windows.
 - Cap output: probes and validate.js | head -c 3000 (or a tool's summary
   mode); npx tsc --noEmit 2>&1 | head -20; one line per pull or player.
 - A probe you'd run again goes in tools/<game>/<area>/ (tools/README.md),
@@ -57,32 +60,29 @@ Read first, in this order:
 3. README.md's attribution philosophy and severity definitions.
 4. The rulings for this boss and report (filtered; the user's past calls).
 
+The report is fetched, snapshotted and packed: <pack path> holds each
+pull's cutoff and candidate over-point, candidate sets, player-less
+errors, unexplained deaths, rule rates against the boss's other reports,
+prior rulings, the fight sheet's open items and where each rule is
+emitted. Print one part with python -I tools/docs.py <pack path> "Pull 7".
+Don't rebuild what it holds. More detail on one pull:
+node .claude/skills/refine-module/tools/pull-errors.js <game> <code> "<fight>" --pulls <list> --jobs [--rule <prefix>]
+
 Then:
-1. Fetch only this fight, in the background, unless
-   sampledata/<game>/<code>/ already has it:
-   node scripts/fetch-ff-report.js <code> --boss-exact "<fight>"
-   node scripts/fetch-wow-report.js <code> --boss "<fight>"
-   Work from pulls on disk while the rest download.
-2. New report (no expectations/<game>-<code>.json): snapshot first,
-   node scripts/validate.js --update sampledata/<game>/<code>
-3. node .claude/skills/refine-module/tools/pull-errors.js <game> <code> "<fight>" --summary --jobs
-   then per pull: --pulls <list> --jobs [--rule <prefix>] [--all].
-   Its output matches the app (cross-pull passes included); UNEXPLAINED
-   DEATH lines are deaths no error accounts for.
-4. For each VOD pull, fix its "pull is over" point: the first error or
-   death after which the pull can't lead to a clear (a tank death, a
-   failed tower that kills, a Damage Down followed by a called reset, the
-   detection cutoff, whichever comes first). Ask NOTHING about events
-   after it: the user dismisses those ("not worth analyzing", "the pull
-   is effectively over from an analysis standpoint", 2026-10-28). The one
-   exception: if detection's cutoff itself looks wrong (too early, too
-   late, wrong cause), ask about the cutoff only.
-5. Probes, before asking anything the log could settle:
-   scripts/analyze-report.js (timeline, window, resolutions, nokb, sweep),
-   .claude/skills/build-module/tools/probe-pulls.js from a probe in
-   <scratchpad> (only after `python -I tools/docs.py tools <area>` shows
-   no tool for it; a probe you'd reuse goes in tools/, see tools/README.md),
-   and for The Omega Protocol tools/ffxiv/top/*.js. Print jobs, never names.
+1. For each VOD pull, fix its "pull is over" point: the first error or
+   death after which the pull can't lead to a clear, by the sheet's wipe
+   conditions (else a tank death, a failed tower that kills, a Damage Down
+   then a called reset, the cutoff). A death everyone recovered from by
+   raises is not one. Ask NOTHING after it, unless detection's cutoff
+   itself looks wrong: then ask about the cutoff only.
+2. Before asking anything the log could settle, measure it:
+   tools/ffxiv/spots.js (who stood off their usual spot at a hit), the
+   fight's own tools (docs.py tools <game>/<area>), then
+   scripts/analyze-report.js (timeline, window, resolutions, nokb, sweep).
+   Write a new probe only when none fits; docs.py kit prints the API, so
+   don't open the kit's source.
+3. Run the pack's waiting-signal probes. A second sighting is worth a
+   question; add the values to the evidence.
 
 Look for the calls the module isn't sure of, before each pull's "pull is
 over" point:
@@ -101,9 +101,11 @@ Return (your final message, nothing else):
     1, 2, 3 … with no sub-letters, ordered by pull, only the VOD's
     pulls; each item "Pull X MM:SS", what detection says with the jobs
     it names, and the exact thing to look at. A question for several
-    pulls is asked once, at the first. About a dozen; prefer questions
-    whose answer would change a rule. None after a pull's "pull is over"
-    point, except about the cutoff itself.
+    pulls is asked once, at the first. About a dozen, nearly all where
+    an answer can change a rule; at most three that would only confirm a
+    call, and only for rules with no ruling. Skip what the log could
+    never use whichever way it's answered. None after a pull's "pull is
+    over" point, except about the cutoff itself.
 (ii) The path of <scratchpad>/<code>-evidence.md, which you write. It
     starts with a table: per VOD pull, its "pull is over" point (MM:SS,
     what, jobs) and the detection cutoff if different. Then per question
@@ -117,7 +119,7 @@ Return (your final message, nothing else):
 Keep (i) and the rest of your final message under ~6000 characters; the
 detail belongs in the evidence file.
 
-Budget: about 120 tool calls. If you reach it, stop and return
+Budget: about 40 requests. If you reach it, stop and return
 "OVER BUDGET" with what you've finished, the list so far, and what's
 left.
 ```
@@ -163,7 +165,10 @@ For each answer:
 - Encode it as a narrow override, with the threshold's clean and failure
   extremes in a comment citing the call ("user, <date>, Pull X MM:SS:
   ..."). Don't fit a rule to one pull: if the signal rests on one pull,
-  stop and say so instead.
+  return it under UNSETTLED with its values, for the sheet's
+  waitingSignals.
+- Name players by slot or learned order in code, never by job: players
+  change jobs.
 - A new failure kind: a rule (or a rule id when another group is
   responsible), with its exposure.
 - Update the module header's RULES IMPLEMENTED for every changed rule,
@@ -181,9 +186,9 @@ DIFF: one line per + - ~ entry: report, Pull X MM:SS, job, rule, why
   (intended / not, and what you did)
 THRESHOLDS: name = value; clean extreme; failure extreme
 NEW CALLS: VOD pulls where the change makes a call the user hasn't seen
-PINS: one JSON line per confirmed call, ready to paste into a ruling's
-  mustFlag / mustNotFlag ({"ruleId": ..., "player": "<JOB>"}), with the
-  pull
+PINS: one JSON line per ruled pull, for refine.js rule:
+  {"report","mechanic","boss","pull","mustFlag":[{"ruleId","player":"JOB"}],
+  "mustNotFlag":[...],"note","date"}; only what the user confirmed
 UNSETTLED: one line each
 
 Budget: about <60> tool calls. If you reach it, stop and return

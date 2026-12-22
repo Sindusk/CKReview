@@ -55,6 +55,11 @@ Use one AskUserQuestion with only what the header doesn't already answer.
   (FFXIV: MT by first auto, H1 pure healer, R1 physical ranged, R2
   caster, M1/M2 by roster order)?
 - **Scope** for a multi-phase fight: which phases this module owns.
+- **The fight sheet:** priorities and flex rules, spots (a diagram is
+  fine), and which deaths end the pull in each phase. Write them to
+  `sheet.ts` beside the module (`lib/mechanics/fight-sheet.ts`), by slot,
+  never by job; what you find in the logs goes in as "draft". Code follows
+  the same rule: read job facts from the kit registry, not job names.
 Then start. Anything that comes up later goes into the end-of-run
 questions, not a mid-run stop.
 

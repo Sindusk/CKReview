@@ -51,6 +51,8 @@ import { PlayerPicker } from "./MitigationPlayerPicker";
 import { AggregateDetails, HitDetails } from "./MitigationHitDetails";
 import { ffxivMitigationAt } from "@/lib/mitigation/ffxiv-catalog";
 import { levelOf } from "@/lib/damage/ffxiv/patches";
+import { isFFTankJob } from "@/lib/ffl-job-data";
+import { unsupportedNote } from "@/lib/ffxiv-kit";
 import { MitigationGameContext } from "./MitigationGameContext";
 import { withDeploymentShields } from "@/lib/mitigation/ffxiv-deployment";
 import { useFFPullSelector } from "@/hooks/useFFPullSelector";
@@ -264,7 +266,7 @@ export default function MitigationDialog({ open, onClose, pulls, currentPullId, 
   const shownGroups = focusGroup ? [focusGroup] : groups;
   const shownExpanded = focusGroup ? new Set([...expanded, focusGroup.player]) : expanded;
   // The Tanking view's picker holds only the tanks: another pick shows both.
-  const tankFocus = focusGroup && ["Paladin", "Warrior", "Dark Knight", "Gunbreaker"].includes(focusGroup.job) ? focusGroup.player : null;
+  const tankFocus = focusGroup && isFFTankJob(focusGroup.job) ? focusGroup.player : null;
 
   const notRare = aggregate.filter((r) => !r.rare);
   const rareCount = aggregate.length - notRare.length;
@@ -282,6 +284,8 @@ export default function MitigationDialog({ open, onClose, pulls, currentPullId, 
   const detailRow = allPulls ? shownRows.find((r) => r.id === selectedHitId) : undefined;
   const detailHit = !allPulls ? shownHits?.find((h) => h.id === selectedHitId) : undefined;
   const quiet = allPulls ? quietRows : quietHits;
+  // Jobs with no mitigation rules yet get no advice in any view (lib/ffxiv-kit.ts).
+  const unsupported = unsupportedNote(allPulls ? analyzable : selectedPull ? [selectedPull] : [], "mitigation");
 
   return (
     <MitigationGameContext.Provider value={game}>
@@ -339,6 +343,7 @@ export default function MitigationDialog({ open, onClose, pulls, currentPullId, 
                 Re-fetch the report to include them.
               </span>
             )}
+            {unsupported && <span className="ck-help" style={{ margin: 0 }}>{unsupported}</span>}
           </div>
 
           {view === "timeline" && <TimelineLegend aggregate={allPulls} />}

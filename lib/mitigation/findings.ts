@@ -64,7 +64,8 @@
 import type { Pull } from "@/types/Pull";
 import type { CatalogEntry, MitigationGame, MitigationHit } from "./types";
 import { aggregateMitigation, type AggregatedHit } from "./aggregate";
-import { MARGIN_OVER, MARGIN_UNDER, chargesAt, playerCasts, SNAPSHOT_SLACK_MS } from "./analyze";
+import { unsupportedPlayers } from "../ffxiv-kit";
+import { MARGIN_OVER, MARGIN_UNDER, chargesAt, fromUnsupported, playerCasts, SNAPSHOT_SLACK_MS } from "./analyze";
 import type { DebuffReach } from "./debuff-reach";
 import { aggregateAddOptions } from "./notes";
 import {
@@ -225,6 +226,8 @@ export function buildAnalysisFindings(window: FindingsWindowPull[], plan: Optimi
   const jobOf = new Map(window.flatMap((w) => w.pull.players.map((p) => [p.name, p.className] as const)));
   const anchors = rows.filter((r) => r.pulls >= PLAN_MIN_PULLS && !isTankRow(r));
   const planned = anchors.filter((r) => classifyHit(r) === "plan");
+  // Kits with no rules (lib/ffxiv-kit.ts): no finding names these players' cooldowns.
+  const unsupported = unsupportedPlayers(window.map((w) => w.pull), "mitigation");
   const letters: PlanLetter[] = (plan?.groups ?? []).map((group, i) => ({ letter: LETTERS[i] ?? String(i + 1), group }));
 
   // ── under ──
@@ -260,6 +263,7 @@ export function buildAnalysisFindings(window: FindingsWindowPull[], plan: Optimi
   const underRows = under.map((u) => planned.find((r) => r.id === u.hit.id)!);
   const unused: UnusedFinding[] = [];
   for (const player of window[window.length - 1]?.pull.players ?? []) {
+    if (unsupported.has(player.name)) continue;
     for (const entry of game.catalog) {
       // Gated entries' availability is a guess (Tempera Grassa shares Tempera Coat's cooldown).
       if (!entry.jobs.includes(player.className) || !tracked(entry) || entry.cooldownMs <= 0 || entry.gated) continue;
@@ -311,6 +315,7 @@ export function buildAnalysisFindings(window: FindingsWindowPull[], plan: Optimi
       const w = window.find((x) => x.pullNumber === pullNumber)!;
       const later = w.hits.filter((h) => h.timestampMs > hit.timestampMs && !h.tankOnly);
       for (const p of w.pull.players) {
+        if (unsupported.has(p.name)) continue;
         for (const entry of game.catalog) {
           if (!entry.jobs.includes(p.className) || !partyEligible(entry)) continue;
           if (hit.active.some((a) => a.key === entry.key && a.casters.includes(p.name))) continue;
@@ -352,7 +357,8 @@ export function buildAnalysisFindings(window: FindingsWindowPull[], plan: Optimi
   for (const r of planned) {
     if (r.verdict !== "over" || r.medianMargin < STACK_MIN_MARGIN) continue;
     const cds = r.active
-      .filter((a) => a.pulls * 2 >= r.pulls && entryOf.get(a.key) && partyEligible(entryOf.get(a.key)!))
+      .filter((a) => a.pulls * 2 >= r.pulls && entryOf.get(a.key) && partyEligible(entryOf.get(a.key)!)
+        && !r.byPull.some(({ hit }) => hit.active.some((x) => x.key === a.key && fromUnsupported(hit, x.casters))))
       .map((a) => cooldownOf(a, jobOf));
     if (cds.length < STACK_MIN_COOLDOWNS) continue;
     timing.push({
@@ -397,6 +403,7 @@ export function buildAnalysisFindings(window: FindingsWindowPull[], plan: Optimi
     const firstRaidwide = clock.hits.find((h) => !h.tankOnly)?.timestampMs ?? 0;
     const clockUnder = clock.hits.filter((h) => underIds.has(h.id));
     for (const player of clock.pull.players) {
+      if (unsupported.has(player.name)) continue;
       for (const entry of game.catalog) {
         const k = `${player.name}|${entry.key}`;
         // Gated ones only when the plan moves or adds them (Tempera Grassa).

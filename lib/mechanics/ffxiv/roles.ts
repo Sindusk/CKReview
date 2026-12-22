@@ -65,6 +65,10 @@
 // gracefully: leftover DPS spill into unfilled slots in stable order,
 // always tentative, same fallback shape the old resolveMitigationSlots used.
 //
+// Slots read PlayerInfo.role and rangeType (lib/ffl-job-data.ts), never a job
+// name, so a job added there gets its slot with no change here. A job the
+// table doesn't know counts as melee DPS and fills a melee slot.
+//
 // ── OPEN QUESTIONS (VOD needed; moved from docs/open-items.md 2026-10-15) ──
 //   - [STALE?] M1 vs M2 has no signal and is always tentative. (Contradicted
 //     above: M1/M2 now come from the Wave Cannon conga, tentative only when
@@ -85,8 +89,6 @@ export type RoleAssignment = {
   // debugging, not load-bearing for detection.
   source:     "job" | "auto-attack" | "wave-cannon" | "order" | "none";
 };
-
-const HEALER_JOBS = ["White Mage", "Astrologian", "Scholar", "Sage"];
 
 function sortKey(p: PlayerInfo): number {
   return getFFRosterSortOrder(p.className.replace(/ /g, ""));

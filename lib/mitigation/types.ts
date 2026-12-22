@@ -243,6 +243,9 @@ export type MitigationHit = {
   // counts. A vulnerable player's death is a mechanic failure.
   cleanDeaths:   number;
   verdict:       HitVerdict;
+  // Players whose kit has no rules yet (lib/ffxiv-kit.ts): what they had free
+  // or could drop isn't said. Set only when there are any.
+  unsupported?:  string[];
   droppable:     DroppableResult;  // empty unless the verdict is over
   note:          string;           // what could change (lib/mitigation/notes.ts)
 };

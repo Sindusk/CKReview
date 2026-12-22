@@ -66,6 +66,7 @@
 
 import type { Pull } from "@/types/Pull";
 import { isLandedHeal, type PlayerEvent } from "@/types/PlayerInfo";
+import { STANCE_OFF_ACTION_IDS, STANCE_ON_ACTION_IDS, STANCE_STATUS_IDS } from "../ffxiv-kit";
 import type { MitigationGame } from "./types";
 
 // Tunables: chosen by the builder from the 2026-10-19 sweep, not confirmed.
@@ -100,10 +101,6 @@ const DUAL_LEAD = 0.2;
 
 const PROVOKE = 7533;
 const SHIRK = 7537;
-// Tank stance statuses (+1000000) and the actions that turn them on / off.
-const STANCE_STATUS = new Set([1000079, 1000091, 1000743, 1001833]);
-const STANCE_ON = new Set([28, 48, 3629, 16142]);
-const STANCE_OFF = new Set([32065, 32066, 32067, 32068]);
 
 export type EnmityCause =
   | "pull"       // the first holder
@@ -220,14 +217,14 @@ export function analyzePullEnmity(pull: Pull, game: MitigationGame): PullEnmity 
   for (const p of tanks) {
     const toggles: { t: number; on: boolean }[] = [];
     for (const e of p.buffs ?? []) {
-      if (!STANCE_STATUS.has(e.abilityId)) continue;
+      if (!STANCE_STATUS_IDS.has(e.abilityId)) continue;
       if (e.buffStatus === "applied") toggles.push({ t: e.timestamp, on: true });
       else if (e.buffStatus === "removed") toggles.push({ t: e.timestamp, on: false });
     }
     // Pulls without the buffs stream: the stance actions themselves.
     if (!p.buffs) for (const e of p.casts) {
-      if (STANCE_ON.has(e.abilityId)) toggles.push({ t: e.timestamp, on: true });
-      else if (STANCE_OFF.has(e.abilityId)) toggles.push({ t: e.timestamp, on: false });
+      if (STANCE_ON_ACTION_IDS.has(e.abilityId)) toggles.push({ t: e.timestamp, on: true });
+      else if (STANCE_OFF_ACTION_IDS.has(e.abilityId)) toggles.push({ t: e.timestamp, on: false });
     }
     toggles.sort((a, b) => a.t - b.t);
     stanceAtStart.set(p.name, toggles.length ? !toggles[0].on : true);

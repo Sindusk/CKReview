@@ -11,16 +11,20 @@ Standard library only, read-only. Run from the repository root (any cwd works):
     python tools/docs.py <module|file> --grep <re>    only the lines matching a pattern (any case), with line
                                                       numbers; after a heading, only that section's lines
     python tools/docs.py fn <module|file> <name>...   a function / const / class whole with line numbers
-    python tools/docs.py rule <ruleId|prefix>         where a rule id is emitted (file:line), and the header
-                                                      lines that describe it
+    python tools/docs.py rule <ruleId|prefix>         the function that emits a rule id (file:line, line range),
+                                                      and the header lines that describe it; --where <ruleId>...
+                                                      prints only the first part, one line per exact id
     python tools/docs.py rulings [--report X] [--boss "Y"] [--mechanic Z] [--pull N] [--rule R] [--full]
                                                       expectations/rulings.json filtered, one line per ruling
                                                       (never Read that 250 KB file whole)
     python tools/docs.py pitfalls [heading|--grep re] PITFALLS.md: its Index, one section, or matching bullets
     python tools/docs.py tools [area]                 the analysis tools under tools/ (and the skills' tools),
                                                       each with its usage lines; area filters, e.g. ffxiv/top
+    python tools/docs.py kit                          the probe API on one screen: loaders, job labels, positions,
+                                                      and an example probe
     python tools/docs.py check                        every detection module has a DIGEST under its budget and
-                                                      every heading a DIGEST quotes exists in its file
+                                                      every heading a DIGEST quotes exists in its file; warns about
+                                                      helper modules beside them without one
 
 <module> is a path under lib/mechanics without .ts ("ffxiv/top/omega-mf"), its tail ("top/omega-mf") or
 its bare name ("omega-mf") when unique. Any other path is read as a file (README.md, PITFALLS.md, ...).
@@ -246,10 +250,99 @@ def cmd_fn(args):
         print_lines(lines, s, block_end(lines, i))
 
 
+FUNC_DEF = re.compile(r'^\s*(?:export\s+)?(?:default\s+)?(?:async\s+)?(?:function\*?\s+([A-Za-z_$][\w$]*)'
+                      r'|(?:const|let)\s+([A-Za-z_$][\w$]*)\b[^=]*=\s*(?:async\s*)?(?:<[^>]*>\s*)?(?:\(|[A-Za-z_$][\w$]*\s*=>))')
+CONST_ID = re.compile(r'^\s*(?:export\s+)?const\s+([A-Za-z_$][\w$]*)[^=]*=\s*["\'`]([a-z][\w-]*)["\'`]')
+MIN_FN_LINES = 15  # a shorter wrapper (`const push = ...`) isn't the function to read
+
+
+def is_comment(l):
+    return l.lstrip().startswith(('//', '*', '/*'))
+
+
+def functions(lines):
+    """[(start, end, name)] of every named function, nested ones included."""
+    res = []
+    for i, l in enumerate(lines):
+        m = FUNC_DEF.match(l)
+        if not m or is_comment(l):
+            continue
+        if m.group(2) and '=>' not in ' '.join(lines[i:i + 14]):
+            continue  # `const x = (a + b)`
+        res.append((i, block_end(lines, i), m.group(1) or m.group(2)))
+    return res
+
+
+def enclosing(fns, i):
+    """The function `fn` should open for line i: the innermost of at least MIN_FN_LINES with a unique name."""
+    around = [f for f in fns if f[0] <= i < f[1]]
+    names = [f[2] for f in fns]
+    good = [f for f in around if f[1] - f[0] >= MIN_FN_LINES and names.count(f[2]) == 1]
+    return max(good, key=lambda f: f[0]) if good else (around[0] if around else None)
+
+
+def rule_emitters(want):
+    """{rule id: [(path, line index, function tuple|None)]} for the ids `want` accepts: lines that build an
+    error with the id, straight or through a constant (its own file or an importer)."""
+    files = [(p, read_lines(p)) for p in all_modules() + [os.path.join(ROOT, 'lib', 'error-rules.ts')]
+             if os.path.isfile(p) and os.path.basename(p) not in ('rule-meta.ts', 'damage-context.ts', 'sheet.ts')]
+    consts = {}  # constant name -> rule id
+    for _, lines in files:
+        for l in lines:
+            m = CONST_ID.match(l)
+            if m and want(m.group(2)):
+                consts[m.group(1)] = m.group(2)
+    lit = re.compile(r'["\'`]([a-z][\w-]*)["\'`]')
+    word = re.compile(r'[A-Za-z_$][\w$]*')
+    found = {}
+    for path, lines in files:
+        fns = None
+        in_import = False
+        for i, l in enumerate(lines):
+            in_import = l.startswith('import') or in_import
+            if in_import:
+                in_import = not re.search(r'from\s+["\']|;\s*$', l)
+                continue
+            if is_comment(l) or CONST_ID.match(l):
+                continue
+            ids = {consts[w] for w in word.findall(l) if w in consts} | {
+                x for x in lit.findall(l) if want(x) and ('uleId' in l or re.search(r'\bid:', l))}
+            if not ids or re.search(r'[!=]==|mechanicKey|\.has\(|\.includes\(|startsWith\(', l):
+                continue
+            if fns is None:
+                fns = functions(lines)
+            for rid in ids:
+                found.setdefault(rid, []).append((path, i, enclosing(fns, i)))
+    return found
+
+
+def emitter_text(path, hits):
+    """"omega-mf.ts:1204 fn detectX (1100-1300)", hits of one function merged."""
+    by_fn = {}
+    for i, f in hits:
+        by_fn.setdefault(f, []).append(str(i + 1))
+    return '; '.join('%s:%s %s' % (rel(path), ','.join(ls), 'fn %s (%d-%d)' % (f[2], f[0] + 1, f[1]) if f else '(top level)')
+                     for f, ls in by_fn.items())
+
+
+def print_emitters(found, order):
+    for rid in order:
+        by_path = {}
+        for path, i, f in found.get(rid, []):
+            by_path.setdefault(path, []).append((i, f))
+        out('%s  %s' % (rid, '; '.join(emitter_text(p, h) for p, h in by_path.items()) or 'no emitter found'))
+
+
 def cmd_rule(args):
     if not args:
-        die('rule <ruleId|prefix>')
+        die('rule <ruleId|prefix>  |  rule --where <ruleId>...')
+    if args[0] == '--where':  # one line per exact id, no header lines (refine.js reads it)
+        ids = set(args[1:])
+        return print_emitters(rule_emitters(lambda x: x in ids), args[1:])
     rid = args[0]
+    found = rule_emitters(lambda x: x.startswith(rid))
+    out('emitted by (open with fn <file> <function>):')
+    print_emitters(found, sorted(found) or [rid])
     rx = re.compile(re.escape(rid))
     for path in all_modules():
         lines = read_lines(path)
@@ -269,15 +362,30 @@ def cmd_rule(args):
 
 def cmd_rulings(args):
     flt = {}
-    full = False
+    full = as_json = False
     it = iter(args)
     for a in it:
         if a == '--full':
             full = True
+        elif a == '--json':  # for refine.js: the whole rulings, unprinted by name filters
+            as_json = True
         elif a.startswith('--'):
             flt[a[2:]] = next(it, '')
     with open(os.path.join(ROOT, 'expectations', 'rulings.json'), encoding='utf-8') as f:
         rulings = json.load(f)['rulings']
+
+    # Older rulings carry no `boss` and existing rulings are never edited, so
+    # take it from the mechanic when every tagged ruling of it names one boss.
+    named = {}
+    for r in rulings:
+        if r.get('boss'):
+            named.setdefault(r.get('mechanic'), set()).add(r['boss'])
+    untagged = {'graven-image': 'Dancing Mad', 'wave-cannon': 'Dancing Mad',
+                'entombed-sentinels': 'Entombed Sentinels'}
+
+    def boss_of(r):
+        bosses = named.get(r.get('mechanic'), set())
+        return r.get('boss') or (next(iter(bosses)) if len(bosses) == 1 else untagged.get(r.get('mechanic'), ''))
 
     def keep(r):
         for k, v in flt.items():
@@ -288,11 +396,16 @@ def cmd_rulings(args):
             elif k == 'pull':
                 if str(r.get('pull')) != v:
                     return False
+            elif k == 'boss':
+                if boss_of(r).lower() != v.lower():
+                    return False
             elif str(r.get(k, '')).lower() != v.lower():
                 return False
         return True
 
     sel = [r for r in rulings if keep(r)]
+    if as_json:
+        return out(json.dumps(sel, ensure_ascii=False))
     out('%d ruling(s)' % len(sel))
     for r in sel:
         def spec(s):
@@ -371,8 +484,81 @@ def cmd_tools(args):
                     out('   ' + u)
 
 
+KIT = r'''Probe API (don't open these files). Reuse before writing: docs.py tools <game>/<area>; tools/ffxiv/spots.js.
+Times are ms from the pull start; coordinates in events are 1/100 yalm, arena centre 10000,10000.
+
+tools/ffxiv/kit.js (FFXIV, one report)
+  load(code, boss, Set|null) -> { ps, all, J }   chosen pulls, every pull, job labels
+  posAt(pl, player, t, windowMs=2000) -> { x, y, age } | undefined   yalms from centre, +x east, +y south
+  parseArgs(argv) -> { pos, flags:Set, limit, pulls:Set|null }; parsePullSet("1,3-5") -> Set
+  ivs(player, statusId) -> [{start,end}]; mmss(ms); requireTsFromRoot("lib/x.ts"); ROOT
+build-module/tools/probe-pulls.js (both games, several reports)
+  pulls({ game, reports: {A: code}, boss, only }) yields pl: { label "A7", n, dur, players, deaths, casts (enemy),
+    raw } + FF headMarkers, tethers, kit's positionSamples | WoW enemyBuffs, enemyBuffRemovals, friendlyNpcDamage
+  mmss, requireTsFromRoot, ROOT
+  player: name className role damageTaken healing healingReceived casts debuffs
+    hits/casts: timestamp abilityId abilityName amount source target x y | debuffs: debuffStatus applied/removed
+  deaths: player timestamp (~2s after the fatal hit) killingAbilityGameId
+refine-module/tools/job-labels.js
+  jobLabels(pulls, "ff"|"wow") -> J: J.label(name) "DRK", J.sub(text), J.map; identity: the same, unlabelled
+lib/mechanics/player-position.ts (raw coordinates; opts.positionSamples = pl.positionSamples)
+  findPlayerPosition(p, t, { windowMs, direction: "nearest"|"atOrBefore", positionSamples })
+  interpolatePlayerPosition(p, t, { windowMs, maxSpanMs, positionSamples })
+
+const { load, posAt, parseArgs, mmss } = require('../kit.js'); // from tools/ffxiv/<area>/
+const { pos: [code], pulls } = parseArgs(process.argv.slice(2));
+const { ps, J } = load(code, 'The Omega Protocol', pulls);
+for (const pl of ps) {
+  const hit = pl.casts.find((c) => c.abilityId === 31535);
+  if (!hit) continue;
+  const at = (p) => { const q = posAt(pl, p, hit.timestamp + 1000); return q ? `${q.x.toFixed(1)},${q.y.toFixed(1)}` : '-'; };
+  console.log(`Pull ${pl.n} ${mmss(hit.timestamp)} ` + pl.players.map((p) => `${J.label(p.name)} ${at(p)}`).join(' | '));
+}'''
+KIT_FILES = ('tools/ffxiv/kit.js', '.claude/skills/build-module/tools/probe-pulls.js',
+             '.claude/skills/refine-module/tools/job-labels.js', 'lib/mechanics/player-position.ts')
+
+
+def cmd_kit(_args):
+    out(KIT)
+
+
+def kit_gaps():
+    """Exports of the kit files that KIT doesn't name."""
+    gaps = []
+    for f in KIT_FILES:
+        text = '\n'.join(read_lines(os.path.join(ROOT, f)))
+        m = re.search(r'module\.exports\s*=\s*\{([^}]*)\}', text)
+        names = re.findall(r'[A-Za-z_]\w*', m.group(1)) if m else re.findall(r'^export function (\w+)', text, re.M)
+        gaps += ['%s: %s' % (f, n) for n in names if not re.search(r'\b%s\b' % n, KIT)]
+    return gaps
+
+
+def helper_warnings():
+    """Modules with exported functions beside detection modules (a DIGEST in the same folder) and no DIGEST."""
+    by_dir = {}
+    for path in all_modules():
+        by_dir.setdefault(os.path.dirname(path), []).append((path, read_lines(path)))
+    res = []
+    for files in by_dir.values():
+        if not any(digest_range(lines) for _, lines in files):
+            continue
+        for path, lines in files:
+            base = os.path.basename(path)
+            if base == 'sheet.ts' or 'replay' in base or 'damage-context' in base or digest_range(lines):
+                continue
+            fns = sum(1 for l in lines if re.match(r'export\s+(?:async\s+)?function\b', l))
+            if fns:
+                res.append('%s (%d lines, %d exported functions)' % (rel(path), len(lines), fns))
+    return res
+
+
 def cmd_check(_args):
     bad = 0
+    for g in kit_gaps():
+        out('KIT TEXT MISSES  %s' % g)
+        bad += 1
+    for w in helper_warnings():
+        out('warning: helper without a DIGEST  %s' % w)
     for path in all_modules():
         lines = read_lines(path)
         if not lines or not lines[0].startswith('//'):
@@ -417,7 +603,7 @@ def cmd_help(args):
 
 COMMANDS = {
     'help': cmd_help, 'outline': cmd_outline, 'digest': cmd_digest, 'fn': cmd_fn, 'rule': cmd_rule,
-    'rulings': cmd_rulings, 'pitfalls': cmd_pitfalls, 'tools': cmd_tools, 'check': cmd_check,
+    'rulings': cmd_rulings, 'pitfalls': cmd_pitfalls, 'tools': cmd_tools, 'kit': cmd_kit, 'check': cmd_check,
 }
 
 

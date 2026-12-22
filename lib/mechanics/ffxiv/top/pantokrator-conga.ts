@@ -1,5 +1,41 @@
 // lib/mechanics/ffxiv/top/pantokrator-conga.ts
 //
+// ── DIGEST (read first; detail in the sections it names) ─────────────────
+// What: cross-pull pass over omega.ts's TOP P1 errors. Learns the raid's
+//   priority line and each player's usual Wave Cannon bearing from the
+//   report's clean pulls, then narrows a pair omega.ts named together to the
+//   one at fault. learnPantokratorConga / applyPantokratorConga, called by
+//   lib/cross-pull-passes.ts. synergy-order.ts borrows the conga for P2.
+// Rules (emits none of its own; rewrites omega.ts errors, ruleId: use):
+//   ffxiv-top1-line         "Didn't Cross": the pair member whose conga side is
+//     the other group keeps it (applySplits)
+//   ffxiv-top1-blaster      "Wrong Tether Spot": the holder over HOLDER_SPOT_DEG
+//     off their priority cardinal (applyLoopPriority); "Took Another's Tether":
+//     by the hand-off pairing (applyTetherPairing), or by who owed the tether
+//     left behind (applyKeptTether)
+//   ffxiv-top1-tower        "Wrong Tower": the one whose priority tower stayed
+//     empty (applyTowerPriority)
+//   ffxiv-top1-wave-cannon  the mover of a two-player overlap; Major when that
+//     vulnerability then killed them (applyWaveMover)
+// Cutoffs: none.
+// Key thresholds: MIN_PULLS 5, MIN_FIT 0.9, MIN_LOOP_ROUNDS 10, MAX_ORDERS 500
+//   (past it the order isn't pinned). HOLDER_SPOT_DEG 30. Fits: groups 28/28
+//   (2qgaAkxVypGWv9CN), holders 154/160, towers 129/129 (KCX2qW4khczmZ9T1).
+//   Wave mover: WAVE_OFF_MIN 10 deg outside the range (WtGX1fYHyJMx3Pr7 Pull 21:
+//   13), partner at most WAVE_ON_MAX 12 and WAVE_GAP_MIN 10 less, from
+//   WAVE_MIN_CLEAN 6 clean volleys.
+// Strategy/assumptions: one line decides groups, tethers and towers; holders
+//   and towers scan clockwise from north over the REVERSED line. A mirrored
+//   order counts as the same one. No order, or tied orders that disagree on the
+//   pair: both stay named. The user's static by slot: sheet.ts TOP_CONGA.
+// Sections (Grep the heading text):
+//   the numbered list below (1 Pantokrator, 2 Program Loop, 3 towers, 4 Wave
+//   Cannon), "OPEN QUESTIONS (VOD needed", (code) "Wave Cannon Kyrios: who moved"
+// Open items: b9FcR6vxAPd3zhkH Pulls 46 and 55 1:21 (settled by the conga, not
+//   seen on VOD; that report is no longer on disk). 2qgaAkxVypGWv9CN Pull 12
+//   0:38.2 keeps both named.
+// ── END DIGEST ───────────────────────────────────────────────────────────
+//
 // Cross-pull: the raid's priority line in The Omega Protocol's Phase 1,
 // learned from the report's own clean resolutions, then used to name the
 // one player of a pair who stood on the wrong side. Three uses:

@@ -20,7 +20,9 @@ sampling it.
 | Researching a boss/mechanic model | the `/research-boss` skill, which follows [lib/mechanics/MODEL-RESEARCH-GUIDE.md](lib/mechanics/MODEL-RESEARCH-GUIDE.md) |
 | Building or changing mechanic detection (**mandatory reading**: severity definitions, attribution philosophy, log semantics) | [lib/mechanics/README.md](lib/mechanics/README.md) and [lib/mechanics/PITFALLS.md](lib/mechanics/PITFALLS.md), then the module's own header comment, which is the authoritative model for that mechanic |
 | Building a boss module from its research model and logs | the `/build-module` skill |
-| Refining a module with a reviewed log / VOD answers | the `/refine-module` skill |
+| Refining a module with a reviewed log / VOD answers | the `/refine-module` skill; why it's shaped that way and what's next, Evercold included: [docs/refine-process-plan.md](docs/refine-process-plan.md) |
+| A static's priorities, wipe conditions and signals waiting for a second sighting, per fight | `sheet.ts` beside the fight's modules; types in `lib/mechanics/fight-sheet.ts` |
+| FFXIV jobs, invulns, stances and raises; Reborn / Evolved mode (Evercold) | Header of `lib/ffxiv-kit.ts`; test `node scripts/check-ffxiv-kit.js` |
 | A damage case study of a kill against xivanalysis / WoWAnalyzer feedback | the `/damage-analysis` skill; unfinished studies resume from [docs/damage-case-studies/](docs/damage-case-studies/) |
 | A boss's damage context (pools, checks, holds) | the `/build-fight-context` skill |
 | A fight's top-down replay visuals (one phase or boss at a time) | the `/build-replay` skill; the per-fight contract is the header of `lib/replay/fight-spec.ts` |
@@ -146,6 +148,10 @@ Standing preferences, each learned from a real correction.
   `node scripts/fetch-{ff,wow}-report.js <code-or-URL>`; setup is in
   docs/dev-tooling.md. `--meta-only` prints a report's title and fights
   without fetching pulls: identify the boss by fight name, not title.
+- **Never refetch a removed log to check rulings, and don't propose it**
+  (user, 2026-12-22). Logs are deleted to save disk space. `validate.js`
+  skips rulings whose report isn't on disk; that's accepted. Keep those
+  rulings: they still record how the user called it.
 - **Per-boss pull view:** `.claude/skills/refine-module/tools/pull-errors.js`
   (matches the app; `--jobs` prints jobs, not names); fight probes in
   `tools/<game>/<area>/` (list: `python -I tools/docs.py tools [area]`; check it

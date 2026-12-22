@@ -786,6 +786,10 @@ function detectFloodOfNaughtErrors(players: PlayerInfo[]): PullError[] {
 // that a Raid error must not assert "the raid wiped" (a raid can rez and
 // keep pushing).
 //
+// Narrowed 2026-11-25 (user, 6GDBJ1WY8br7zCHk Pull 3 13:52): a death after
+// the donut has gone off, with only circles left, is survivable and doesn't
+// stop the analysis.
+//
 // The marker is anchored on the LETHAL HIT (the damage event that took a
 // player to 0 HP), NOT on the DeathEvent. FFLogs records the death event
 // ~2s after the killing blow, which would sort the marker AFTER the

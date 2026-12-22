@@ -1592,21 +1592,11 @@ const CONFETTI_FINAL_QUADRANT_TOLERANCE_DEG = 45;
 // guessed at — see interpolatePlayerPosition's `maxSpanMs`.
 const CONFETTI_FINAL_MAX_BRACKET_SPAN_MS = 3000;
 
-// Tank stance per job — the thing the OT needs active for their post-
-// provoke enmity lead to hold through Revolting Ruin III's second hit (see
-// module header). Not currently read by detection (a pure outcome check —
-// did hit 2 land on the same tank as hit 1 — proved sufficient and more
-// robust than checking stance directly), kept here per the user's own
-// breakdown for future mitigation-tracking use. Iron Will/Defiance are
-// UNCONFIRMED — no sampled report has a Paladin or Warrior tank to verify
-// their buff IDs against; only Grit and Royal Guard are confirmed (via
-// this report's own debuffs stream).
-const TANK_STANCE_BUFF_ID_BY_CLASS_NAME: Readonly<Record<string, number>> = {
-  "Dark Knight": 1000743, // Grit
-  "Gunbreaker":  1001833, // Royal Guard
-  // "Paladin":  <unconfirmed>, // Iron Will
-  // "Warrior":  <unconfirmed>, // Defiance
-};
+// Tank stance (what the OT needs for their post-provoke enmity lead to hold
+// through Revolting Ruin III's second hit, see module header) isn't read by
+// detection: a pure outcome check (did hit 2 land on the same tank as hit 1)
+// proved sufficient and more robust. The ids are in lib/ffxiv-kit.ts
+// (JobKit.stance), all four tanks'.
 
 // Everything a Mystery Magic death can be credited to — the two confirmed
 // raid-wide resolution tick flavors (Flagrant Fire III, Thrumming Thunder

@@ -69,7 +69,7 @@ async function loadFFReferenceClear(input: ReferenceInput): Promise<{ pull: Pull
         : kills[kills.length - 1];
       if (data) {
         const abilityMap = buildFFLAbilityMap(payload.report.masterData.abilities);
-        return { pull: transformFFightToPull(data, abilityMap, input.code), source: "sample" };
+        return { pull: { ...transformFFightToPull(data, abilityMap, input.code), reportStartedAt: payload.report.startTime }, source: "sample" };
       }
     }
   }
@@ -82,5 +82,5 @@ async function loadFFReferenceClear(input: ReferenceInput): Promise<{ pull: Pull
   if (!fight) throw new Error(input.fightId !== undefined ? `Fight ${input.fightId} isn't in ${input.code}.` : `${input.code} has no kill.`);
   const data = await fetchFFightData(input.code, fight, report.masterData.actors, undefined, true);
   const abilityMap = buildFFLAbilityMap(report.masterData.abilities);
-  return { pull: transformFFightToPull(data, abilityMap, report.code), source: "live" };
+  return { pull: { ...transformFFightToPull(data, abilityMap, report.code), reportStartedAt: report.startTime }, source: "live" };
 }

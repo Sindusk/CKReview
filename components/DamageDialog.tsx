@@ -29,6 +29,7 @@ import { aggregateDamage, type PlayerDamageAggregate } from "@/lib/damage/aggreg
 import { getDamageContext } from "@/lib/damage/contexts";
 import { moduleNamesFor } from "@/lib/mechanics/module-names";
 import { FFXIV_DAMAGE, GUARANTEED_HIT_STATUS_IDS } from "@/lib/damage/ffxiv/game";
+import { unsupportedNote, unsupportedPlayers } from "@/lib/ffxiv-kit";
 import { MIN_ESTIMATE_HITS, playerHitRates, reliableRates, sameSyncPlayers } from "@/lib/damage/crit-rates";
 import { critLuck } from "@/lib/damage/crit-luck";
 import { WOW_DAMAGE } from "@/lib/damage/wow/game";
@@ -185,6 +186,9 @@ export default function DamageDialog({ open, onClose, pulls, currentPullId, onSe
   const patchAnalysis = contextPull ? analyses.get(contextPull.id) : undefined;
 
   const playerNames = allPulls ? aggregate.map((a) => a.player) : analysis?.players.map((p) => p.player) ?? [];
+  // Players whose job has no damage rules yet get no job advice (lib/ffxiv-kit.ts).
+  const shownPulls = allPulls ? gamePulls : selectedPull ? [selectedPull] : [];
+  const unsupported = unsupportedPlayers(shownPulls, "damage");
   const activePlayer = selectedPlayer && playerNames.includes(selectedPlayer) ? selectedPlayer : playerNames[0] ?? null;
 
   return (
@@ -238,6 +242,7 @@ export default function DamageDialog({ open, onClose, pulls, currentPullId, onSe
                   : `${needRefetch} of ${gamePulls.length} pulls were fetched before the damage data existed; re-fetch the report for the full analysis.`}
               </span>
             ) : null}
+            {unsupported.size > 0 && <span className="ck-help" style={{ margin: 0 }}>{unsupportedNote(shownPulls, "damage")}</span>}
             {/* Right: Phases, the fight context and patch badges, the accuracy
                 note (user, 2026-10-14). Green = loaded, red = missing. */}
             <span style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 6 }}>
@@ -261,7 +266,10 @@ export default function DamageDialog({ open, onClose, pulls, currentPullId, onSe
                   trigger={<span className="ck-badge" style={{ color: BADGE_BAD, fontSize: 11 }}>None</span>} />
               ))}
               {/* FFXIV only: WoW has no patch table yet and judges by current rules. */}
-              {!isWow && patchAnalysis && (patchAnalysis.patch ? (
+              {!isWow && patchAnalysis && (patchAnalysis.patch && contextPull?.players.every((p) => unsupported.has(p.name)) ? (
+                <InfoTip label="This patch is not supported yet." content="This patch is not supported yet: no job advice is given."
+                  trigger={<span className="ck-badge" style={{ color: BADGE_BAD, fontSize: 11 }}>Patch {patchAnalysis.patch}</span>} />
+              ) : patchAnalysis.patch ? (
                 <InfoTip label="Patch rules loaded." content="Patch rules loaded."
                   trigger={<span className="ck-badge" style={{ color: BADGE_GOOD, fontSize: 11 }}>Patch {patchAnalysis.patch}</span>} />
               ) : (
@@ -297,7 +305,7 @@ export default function DamageDialog({ open, onClose, pulls, currentPullId, onSe
               {allPulls
                 ? aggregate.map((a) => (
                   <PlayerCard key={a.player} name={a.player} job={a.job} color={colorFor(a.player, a.job)} icon={iconFor(a.player, a.job)}
-                    lost={a.lostPerPull} forced={a.forcedPerPull} movement={a.movementPerPull} uptime={a.gcdUptime}
+                    lost={a.lostPerPull} forced={a.forcedPerPull} movement={a.movementPerPull} uptime={a.gcdUptime} unsupported={unsupported.has(a.player)}
                     showMovement={aggregate.some((x) => x.movementPerPull >= 1)}
                     dealt={a.damagePerPull} dealtLabel={`dealt / ${a.pulls} pull${a.pulls === 1 ? "" : "s"}`}
                     themeLoss={themeLoss(recurringItems(a.recurring), a.pulls)} maxLost={aggregate[0]?.lostPerPull ?? 0}
@@ -305,7 +313,7 @@ export default function DamageDialog({ open, onClose, pulls, currentPullId, onSe
                 ))
                 : analysis?.players.map((p) => (
                   <PlayerCard key={p.player} name={p.player} job={p.job} color={colorFor(p.player, p.job)} icon={iconFor(p.player, p.job)}
-                    lost={p.lostDamage} forced={p.forcedDamage} movement={p.movementDamage ?? 0} uptime={p.gcdUptime.pct}
+                    lost={p.lostDamage} forced={p.forcedDamage} movement={p.movementDamage ?? 0} uptime={p.gcdUptime.pct} unsupported={unsupported.has(p.player)}
                     showMovement={analysis.players.some((x) => (x.movementDamage ?? 0) >= 1)}
                     dealt={p.damage} dealtLabel="dealt"
                     themeLoss={themeLoss(findingItems(p.findings), 1)} maxLost={Math.max(0, ...analysis.players.map((x) => x.lostDamage))}
@@ -316,7 +324,7 @@ export default function DamageDialog({ open, onClose, pulls, currentPullId, onSe
             <div style={{ minHeight: 0, overflowY: "auto", border: "1px solid var(--ck-line-2)", borderRadius: 3, padding: 12 }}>
               {allPulls ? (
                 <AggregateDetail agg={aggregate.find((a) => a.player === activePlayer)} totalPulls={gamePulls.length} colorFor={colorFor} iconFor={iconFor}
-                  pulls={gamePulls} />
+                  pulls={gamePulls} unsupported={!!activePlayer && unsupported.has(activePlayer)} />
               ) : analysis && activePlayer ? (
                 <PlayerDetail
                   key={`${selectedPull?.id}-${activePlayer}`}
@@ -326,6 +334,7 @@ export default function DamageDialog({ open, onClose, pulls, currentPullId, onSe
                   iconFor={iconFor}
                   pull={selectedPull}
                   pulls={gamePulls}
+                  unsupported={unsupported.has(activePlayer)}
                   onSeek={onSeek && selectedPull ? (ms) => onSeek(selectedPull.id, ms) : undefined}
                 />
               ) : (
@@ -429,11 +438,11 @@ const THEME_ORDER = Object.keys(THEME_NAME) as CoachingTheme[];
 
 // Icon | name (job colour) over job · uptime | damage dealt | loss over forced,
 // then a bar of the loss by theme, against the biggest loss in the list.
-function PlayerCard({ name, job, color, icon, lost, forced, movement, showMovement, uptime, dealt, dealtLabel, themeLoss, maxLost, selected, onClick }: {
+function PlayerCard({ name, job, color, icon, lost, forced, movement, showMovement, uptime, unsupported, dealt, dealtLabel, themeLoss, maxLost, selected, onClick }: {
   name: string; job: string; color: string; icon: string; lost: number; forced: number; movement: number;
   // Any card in the list has movement: every card shows its (possibly 0k)
   // movement number so the columns line up.
-  showMovement: boolean; uptime: number;
+  showMovement: boolean; uptime: number; unsupported: boolean;
   dealt: number; dealtLabel: string; themeLoss: ThemeLoss; maxLost: number; selected: boolean; onClick: () => void;
 }) {
   // Two lines always: long text is cut with an ellipsis, never wrapped.
@@ -454,7 +463,7 @@ function PlayerCard({ name, job, color, icon, lost, forced, movement, showMoveme
         {/* The job shrinks first; the uptime always shows whole. */}
         <div style={{ ...small, display: "flex", minWidth: 0 }} title={`${job} · GCD uptime while alive and the boss was targetable`}>
           <span style={{ overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>{job}</span>
-          <span style={{ flexShrink: 0 }}>&nbsp;· <span className="ck-num">{fmtUptime(uptime)}</span></span>
+          <span style={{ flexShrink: 0 }}>&nbsp;· {unsupported ? "not supported yet" : <span className="ck-num">{fmtUptime(uptime)}</span>}</span>
         </div>
       </div>
       <div style={{ textAlign: "center" }}>
@@ -492,8 +501,8 @@ const WIN_SLOTS = 3;
 const WIN_CARD_H = 56;
 // The % is the theme's loss over what the player dealt (user, 2026-10-14),
 // one decimal; the bar along the bottom stays its share of the counted loss.
-function BiggestWins({ items, perPull, dealt, icons, onPick }: {
-  items: CoachingItem[]; perPull?: number; dealt: number; icons: AbilityIcons; onPick?: (f: DamageFinding) => void;
+function BiggestWins({ items, perPull, dealt, icons, unsupported, onPick }: {
+  items: CoachingItem[]; unsupported: boolean; perPull?: number; dealt: number; icons: AbilityIcons; onPick?: (f: DamageFinding) => void;
 }) {
   const wins = biggestWins(items, WIN_SLOTS);
   const div = perPull ?? 1;
@@ -510,7 +519,7 @@ function BiggestWins({ items, perPull, dealt, icons, onPick }: {
                 boxSizing: "border-box", height: WIN_CARD_H, border: "1px dashed var(--ck-line-2)", borderRadius: 3, display: "flex", alignItems: "center",
                 justifyContent: "center", color: "var(--ck-text-3)", fontSize: 11.5,
               }}>
-                {i === 0 ? "No counted loss" : ""}
+                {i === 0 ? (unsupported ? "Job not supported yet" : "No counted loss") : ""}
               </div>
             );
           }
@@ -543,8 +552,8 @@ function BiggestWins({ items, perPull, dealt, icons, onPick }: {
   );
 }
 
-function PlayerDetail({ summary, analysis, colorFor, iconFor, pull, pulls, onSeek }: {
-  summary: PlayerDamageSummary; analysis: PullDamageAnalysis; colorFor: ColorFor; iconFor: ColorFor; pull?: Pull; pulls: Pull[];
+function PlayerDetail({ summary, analysis, colorFor, iconFor, pull, pulls, unsupported, onSeek }: {
+  summary: PlayerDamageSummary; unsupported: boolean; analysis: PullDamageAnalysis; colorFor: ColorFor; iconFor: ColorFor; pull?: Pull; pulls: Pull[];
   onSeek?: (ms: number) => void;
 }) {
   const shown = summary.findings.filter((f) => f.lostDamage >= 1 || NO_VALUE_KINDS.has(f.kind));
@@ -570,7 +579,7 @@ function PlayerDetail({ summary, analysis, colorFor, iconFor, pull, pulls, onSee
   // Crit luck (FFXIV): the player's rates from their hits in every loaded
   // pull, then this pull against what its rotation averages.
   const luck = useMemo(() => {
-    if (!pull || pull.game !== "ffxiv") return undefined;
+    if (!pull || pull.game !== "ffxiv" || unsupported) return undefined;
     const player = pull.players.find((p) => p.name === summary.player);
     // Only pulls at this pull's sync level (a level-90 ultimate in the same
     // report has other rates).
@@ -583,7 +592,7 @@ function PlayerDetail({ summary, analysis, colorFor, iconFor, pull, pulls, onSee
     if (rates.source === "estimate" && same.length < 2) return { thin: true as const, rates, pulls: same.length };
     const result = critLuck(player, analysis.endMs, rates, FFXIV_DAMAGE, GUARANTEED_HIT_STATUS_IDS);
     return result ? { thin: false as const, rough: !reliableRates(rates), ...result, rates, pulls: same.length } : undefined;
-  }, [pull, pulls, summary.player, analysis.endMs]);
+  }, [pull, pulls, summary.player, analysis.endMs, unsupported]);
   const rolled = luck && "percentile" in luck ? luck : undefined;
   const ratesNote = luck?.rates.source === "stats"
     ? `Rates from this player's gear in the log (they recorded it): crit ${(luck.rates.crit * 100).toFixed(1)}% ×${luck.rates.critMult.toFixed(3)}, direct hit ${(luck.rates.directHit * 100).toFixed(1)}%.`
@@ -598,11 +607,11 @@ function PlayerDetail({ summary, analysis, colorFor, iconFor, pull, pulls, onSee
           onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} />
         <span style={{ color: colorFor(summary.player, summary.job), fontSize: 16, fontWeight: 600 }}>{summary.player}</span>
         <span style={{ color: "var(--ck-text-3)", fontSize: 12 }}>
-          {summary.job} · <span className="ck-num">{(summary.baseGcdMs / 1000).toFixed(2)}s</span> GCD
+          {summary.job}{unsupported ? " · not supported yet" : <> · <span className="ck-num">{(summary.baseGcdMs / 1000).toFixed(2)}s</span> GCD</>}
         </span>
       </div>
       <StatStrip stats={[
-          { label: "GCD uptime", value: fmtUptime(summary.gcdUptime.pct),
+          unsupported ? UNSUPPORTED_UPTIME : { label: "GCD uptime", value: fmtUptime(summary.gcdUptime.pct),
             sub: `of ${fmtTime(summary.gcdUptime.eligibleMs)} active`,
             tone: summary.gcdUptime.pct >= UPTIME_GOOD ? "good" : summary.gcdUptime.pct < UPTIME_POOR ? "bad" : undefined,
             title: `GCD locks over ${fmtTime(summary.gcdUptime.eligibleMs)} alive and targetable (deaths, untargetable time and limit breaks excluded); ${summary.gcds} GCDs` },
@@ -633,10 +642,10 @@ function PlayerDetail({ summary, analysis, colorFor, iconFor, pull, pulls, onSee
               `${ratesNote} DoT ticks don't count (FFLogs logs them at their average).`,
           }] : []),
       ]} />
-      <BiggestWins items={items} dealt={summary.damage} icons={icons} onPick={pick} />
+      <BiggestWins items={items} dealt={summary.damage} icons={icons} unsupported={unsupported} onPick={pick} />
       <DamageTimeline summary={summary} analysis={analysis} highlight={hovered ?? picked} onPick={pick} onSeek={onSeek} />
       {shown.length === 0 ? (
-        <p className="ck-dialog-text" style={{ marginTop: 12 }}>Nothing found for this player.</p>
+        <p className="ck-dialog-text" style={{ marginTop: 12 }}>{unsupported ? "This job is not supported yet: only deaths and damage penalties are listed here." : "Nothing found for this player."}</p>
       ) : (
         <FindingGroups findings={shown} icons={icons} open={openKinds} onOpenChange={setOpenKinds}
           picked={picked} onHover={setHovered} />
@@ -665,6 +674,8 @@ type Stat = {
 // Uptime 95%+ reads good, under 90% poor. Crit luck stays uncoloured: it's
 // luck, not something to fix.
 const UPTIME_GOOD = 0.95, UPTIME_POOR = 0.9;
+// A job with no action table (lib/ffxiv-kit.ts): which presses are GCDs isn't known.
+const UNSUPPORTED_UPTIME: Stat = { label: "GCD uptime", value: "—", sub: "not supported yet", title: "The app has no rules for this job yet" };
 // A rough value (crit luck from too few hits): the Minor amber, faint.
 const CAUTION_BG = "rgba(227, 195, 74, 0.10)", CAUTION_EDGE = "rgba(227, 195, 74, 0.45)";
 const TONE: Record<NonNullable<Stat["tone"]>, string> = { good: "var(--ck-arcane-text)", bad: LOSS_COLOR };
@@ -815,8 +826,8 @@ function FindingRow({ f, icons, maxLost, picked, onHover }: {
   );
 }
 
-function AggregateDetail({ agg, totalPulls, colorFor, iconFor, pulls }: {
-  agg: PlayerDamageAggregate | undefined; totalPulls: number; colorFor: ColorFor; iconFor: ColorFor; pulls: Pull[];
+function AggregateDetail({ agg, totalPulls, colorFor, iconFor, pulls, unsupported }: {
+  agg: PlayerDamageAggregate | undefined; unsupported: boolean; totalPulls: number; colorFor: ColorFor; iconFor: ColorFor; pulls: Pull[];
 }) {
   const player = agg?.player;
   const icons = useMemo(() => abilityIconsOf(player ? pulls : [], player ?? ""), [pulls, player]);
@@ -832,14 +843,14 @@ function AggregateDetail({ agg, totalPulls, colorFor, iconFor, pulls }: {
       </div>
       <StatStrip stats={[
         { label: "Pulls", value: String(agg.pulls), sub: `of ${totalPulls} loaded` },
-        { label: "GCD uptime", value: fmtUptime(agg.gcdUptime),
+        unsupported ? UNSUPPORTED_UPTIME : { label: "GCD uptime", value: fmtUptime(agg.gcdUptime),
           tone: agg.gcdUptime >= UPTIME_GOOD ? "good" : agg.gcdUptime < UPTIME_POOR ? "bad" : undefined,
           title: "GCD locks over the time this player was alive and the boss was targetable, all pulls together" },
         { label: "Dealt per pull", value: fmtDamage(agg.damagePerPull) },
         { label: "Lost per pull", value: fmtDamage(agg.lostPerPull), sub: `forced ${fmtDamage(agg.forcedPerPull)}`,
           tone: agg.lostPerPull > 0 ? "bad" : undefined },
       ]} />
-      <BiggestWins items={recurringItems(agg.recurring)} perPull={agg.pulls} dealt={agg.damagePerPull} icons={icons} />
+      <BiggestWins items={recurringItems(agg.recurring)} perPull={agg.pulls} dealt={agg.damagePerPull} icons={icons} unsupported={unsupported} />
       <div className="ck-table-wrap">
         <table className="ck-table" style={{ fontSize: 12 }}>
           <thead>

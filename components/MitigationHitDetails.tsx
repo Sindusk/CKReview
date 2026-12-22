@@ -14,7 +14,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { HitTarget, MitigationHit } from "@/lib/mitigation/types";
 import type { AggregatedHit } from "@/lib/mitigation/aggregate";
 import { MARGIN_UNDER, judged } from "@/lib/mitigation/analyze";
-import { addOptions, aggregateAddOptions, type AddOption } from "@/lib/mitigation/notes";
+import { addOptions, aggregateAddOptions, UNSUPPORTED_NOTE, type AddOption } from "@/lib/mitigation/notes";
 import type { DebuffReach } from "@/lib/mitigation/debuff-reach";
 import { useMitigationGame } from "./MitigationGameContext";
 import { FULL_HEALTH, MechanicLabel, VERDICT_STYLE, afterColor, fmtTime, pctHp } from "./MitigationTimeline";
@@ -64,7 +64,8 @@ function DamageRows({ raw, taken, absorbed }: { raw?: number; taken: number; abs
   );
 }
 
-function Options({ options, perPull }: { options: AddOption[]; perPull?: number }) {
+function Options({ options, perPull, unsupported }: { options: AddOption[]; perPull?: number; unsupported?: boolean }) {
+  if (!options.length && unsupported) return <div style={line}>{UNSUPPORTED_NOTE}: what those players had free isn&apos;t known.</div>;
   if (!options.length) return <div style={line}>Nothing else {perPull ? "usually " : ""}free reaches this hit.</div>;
   return (
     <>
@@ -82,8 +83,9 @@ function Options({ options, perPull }: { options: AddOption[]; perPull?: number 
   );
 }
 
-function Droppable({ hit }: { hit: { droppable: MitigationHit["droppable"] } }) {
+function Droppable({ hit, unsupported }: { hit: { droppable: MitigationHit["droppable"] }; unsupported?: boolean }) {
   const d = hit.droppable;
+  if (d.candidates === 0 && unsupported) return <div style={line}>{UNSUPPORTED_NOTE}: no call on what could go.</div>;
   if (d.candidates === 0) return <div style={line}>No planned mitigation on it: it didn&apos;t need any.</div>;
   if (!d.names.length) return <div style={line}>Nothing could go without dropping it below Good.</div>;
   const list = d.names.length === 1 && d.alternatives.length > 1 ? `one of ${d.alternatives.join(", ")}` : d.names.join(" + ");
@@ -145,9 +147,9 @@ export function HitDetails({ hit, reach, onClose }: { hit: MitigationHit; reach?
       ))}
 
       <div style={heading}>What could change</div>
-      {hit.verdict === "over" ? <Droppable hit={hit} />
+      {hit.verdict === "over" ? <Droppable hit={hit} unsupported={!!hit.unsupported?.length} />
         : hit.verdict === "good" ? <div style={line}>Nothing: it landed Good.</div>
-        : <Options options={addOptions(hit, game, reach)} />}
+        : <Options options={addOptions(hit, game, reach)} unsupported={!!hit.unsupported?.length} />}
     </Panel>
   );
 }
@@ -178,9 +180,9 @@ export function AggregateDetails({ row, reach, onClose }: { row: AggregatedHit; 
       ))}
 
       <div style={heading}>What could change</div>
-      {row.verdict === "over" ? <Droppable hit={row} />
+      {row.verdict === "over" ? <Droppable hit={row} unsupported={row.byPull.some((b) => b.hit.unsupported?.length)} />
         : row.verdict === "good" ? <div style={line}>Nothing on the median{row.worstMargin < MARGIN_UNDER ? "; the worst pull is worth a look" : ""}.</div>
-        : <Options options={aggregateAddOptions(row, game, reach)} perPull={row.pulls} />}
+        : <Options options={aggregateAddOptions(row, game, reach)} perPull={row.pulls} unsupported={row.byPull.some((b) => b.hit.unsupported?.length)} />}
 
       <div style={heading}>Per pull</div>
       {row.byPull.map(({ pullNumber, hit }) => {

@@ -6,210 +6,133 @@ argument-hint: <report URL or code> [boss / fight name] [pull numbers]
 
 # Refine a boss module with a reviewed log
 
-The loop:
-1. An analyst subagent runs the module on the report and writes the VOD
-   questions plus the evidence behind them.
-2. The main thread asks; the user answers a whole batch.
-3. Implementer subagents turn the answers into narrow fixes.
-4. The main thread writes rulings, validates, commits, follows up.
+`refine.js prepare` packs the facts → an analyst writes questions and
+evidence → the user answers a batch → implementers make narrow fixes →
+main reviews, rules, validates, commits, follows up.
 
-**Why subagents:** a session's cost is requests × context. Module
-headers, PITFALLS, tool output and probes stay in the subagents; the main
-thread holds only the question list, the evidence file, the answers and
-the implementers' diff summaries.
+**Main stays small.** Cost is requests × context, and main starts at ~79k
+tokens against a worker's ~14k: it was 40% of the last four sessions
+(docs/refine-process-plan.md). So main never reads headers, PITFALLS,
+modules or raw tool dumps, leaves clerical work to `refine.js`, and puts
+independent calls in one request. Target: under 30 requests.
+
+`R` below is `node .claude/skills/refine-module/tools/refine.js`.
 
 **The user's review is ground truth** (README philosophy 6). CLAUDE.md
-applies throughout:
-- times as MM:SS, pulls as "Pull X" (no report letters, no +SSS);
-- the user writes up a whole batch, so take it all;
-- rulings only from a VOD review, written by hand, never by `--update`;
-  never edit an existing ruling;
-- scope `--check` to the boss's reports (CLAUDE.md's Validation fact);
-- commit and push without asking; never deploy;
-- no character names in code or docs: use jobs (`--jobs` on the tools).
+applies throughout; the parts that bite here: MM:SS and "Pull X"; no
+character names in code or docs (`--jobs`); rulings only from a VOD
+review, new ones only, never edited; commit and push without asking,
+never deploy; never refetch a removed log to check rulings.
 
-**Subagent types** (user, 2026-10-30). Both have only
-Read/Edit/Write/Bash/Grep/Glob and a short system prompt, so each starts
-far below a `general-purpose` agent's ~56k tokens:
-- **Analyst:** `subagent_type: refine-worker` (Opus, high effort).
-- **Implementers:** `subagent_type: refine-worker-light` (Sonnet), every
-  group, as a trial. Judge it at the end of the session: did each fix
-  match the user's answers on the first try (no send-back, no wrong
-  verdict in step 5.1)? Log the verdict with the cost. If a Sonnet fix is
-  wrong, the next session sends that kind of group to `refine-worker`.
+**Agents:** analyst `refine-worker` (Opus), implementers
+`refine-worker-light` (Sonnet). Don't pass `model`. A group whose Sonnet
+fix came back wrong goes to `refine-worker` next time. A Haiku agent only
+for clerical reading (tables, lookups), never for who was at fault. No
+Workflow tool unless the user asks. Briefs: [briefs.md](briefs.md).
 
-Don't pass `model`: the per-call value overrides the agent file. Haiku
-(`Explore`) only for a lookup that needs more than one Grep across files
-nobody will edit. Never the Workflow tool unless the user asks for it.
+## 0. Identify the boss
 
-**What agents read** (the briefs say it; check yours do): everything
-through `python -I tools/docs.py` (`help` lists it). It prints a module's
-DIGEST, one header section by heading, a function, where a rule id is
-emitted, filtered rulings, a PITFALLS section, and the fight's tools.
-Never a whole file over ~40 KB, never `expectations/rulings.json` whole.
-A module with no DIGEST gets one before its first refine (`docs.py
-check` lists them).
+- Fight names decide the boss, never the title: `meta.json` if on disk,
+  else `node scripts/fetch-<ff|wow>-report.js <code> --meta-only`.
+- Module paths: the tree at the top of
+  [lib/mechanics/README.md](../../../lib/mechanics/README.md), or
+  `wow/registry.ts`.
+- Unknown which pulls the VOD covers? Ask now.
+- **No `sheet.ts` beside the module** (lib/mechanics/fight-sheet.ts)?
+  Ask once, with step 2's questions, for the priorities and flex rules,
+  the spots (a diagram is fine) and which deaths end the pull per phase.
+  Write the sheet from the answers, by slot. Most past corrections were
+  "off their spot" or "should have flexed", learned one wrong call at a
+  time.
 
-**What agents run:** the fight's tools first (`docs.py tools
-<game>/<area>`; tools/ mirrors lib/mechanics, see tools/README.md). A
-probe worth running again goes into tools/, not the scratchpad (user,
-2026-10-30). Output is capped: probes and `validate.js` through `| head
--c 3000`, `tsc` through `| head -20`.
+## 1. Prepare and analyze
 
-Brief templates: [briefs.md](briefs.md). Fill every `<…>`; a subagent
-knows only its brief.
+1. Fetch only this fight if needed, in the background; snapshot a new
+   report with `node scripts/validate.js --update sampledata/<game>/<code>`.
+2. `R prepare <game> <code> "<fight>" --out <scratchpad>/<code>-pack.md`
+3. Send briefs.md's **Analyst** brief with the pack's path. It returns the
+   question list and an evidence file. Read the list, not the evidence.
 
-## 0. Identify the boss (main thread)
-
-- If `sampledata/<game>/<code>/meta.json` exists, read the fight names
-  from it. Otherwise run `node scripts/fetch-<ff|wow>-report.js <code>
-  --meta-only`: one call, no pulls fetched, prints the title and the
-  fights by name. **The fight names decide the boss, never the title**
-  (a report titled "TOP Day 3" was once taken for Dancing Mad).
-- Find the module's path: the tree at the top of
-  [lib/mechanics/README.md](../../../lib/mechanics/README.md); WoW modules
-  are also in `wow/registry.ts`. Don't read the header here.
-- If you don't know which VOD the user has loaded (which pulls it
-  covers), ask now.
-
-## 1. Analyst (one `refine-worker` subagent)
-
-Send briefs.md's **Analyst** brief. It reads the module DIGEST(s) and the
-sections they name, the PITFALLS index plus the relevant sections, and
-the boss's prior rulings (filtered); fetches; snapshots a new report;
-runs the tools; probes. **It first fixes each pull's "pull is over"
-point** (below) and asks nothing about later events. It returns:
-1. the numbered VOD question list, in CLAUDE.md's format, for the loaded
-   VOD's pulls only;
-2. the path of the evidence file it wrote in the session scratchpad,
-   which starts with each pull's "pull is over" point.
-
-Read only those two. If it returns OVER BUDGET, decide from its progress
-whether to continue it (SendMessage) or ask what it has.
-
-**Stop at the first unrecoverable failure.** A pull is over at the first
-error or death after which it can't lead to a clear: a tank death, a
-failed tower that kills, a Damage Down followed by a called reset, the
-detection cutoff. Events after it aren't worth a question: on
-2026-10-28, 3 of 15 questions were about such events and the user
-dismissed them ("not worth analyzing", "the pull is effectively over
-from an analysis standpoint"). The one exception: when detection's
-cutoff itself looks wrong (too early, too late, or the wrong cause), ask
-about the cutoff only.
+**A pull is over** at the first error or death after which it can't lead
+to a clear (the sheet's wipe conditions; a tank death; a failed tower
+that kills; a Damage Down then a called reset; the cutoff). Nothing after
+it is worth a question, unless the cutoff itself looks wrong.
 
 ## 2. Ask
 
-Check the list against CLAUDE.md's VOD format before sending: one list,
-1, 2, 3 … with no sub-letters, ordered by pull; each item gives "Pull X
-MM:SS", what detection says with the players it names, and the exact
-thing to look at; a question for several pulls asked once, at the first.
-About a dozen, preferring questions whose answer would change a rule.
-Drop any item that falls after its pull's "pull is over" point (unless
-it questions the cutoff itself).
+CLAUDE.md's VOD format: one list, 1, 2, 3 …, by pull; each item "Pull X
+MM:SS", what detection says with its players, the exact thing to look at.
+About a dozen, spent where an answer can change a rule:
+- first, calls whose answer changes detection, or tests a waiting signal
+  or draft sheet item;
+- at most three confirmations, only of rules with no ruling yet (30% of
+  past questions just confirmed a call);
+- none the log can't use either way (18% ended "can't tell").
 
 ## 3. Check the answers before encoding them
 
-**Roster first.** Before reading the answers, run
-`node .claude/skills/refine-module/tools/pull-errors.js <game> <code> "<fight>" --roster`
-(character name → the `--jobs` label, from the sample data, no fetch).
-Map every name in the user's answers to a job from its output, not from
-memory: a character name was once mis-mapped to the wrong job. Briefs
-carry the verified jobs, never names. The roster output is the only
-place names are printed; keep it out of files.
+1. Map names with `node .claude/skills/refine-module/tools/pull-errors.js
+   <game> <code> "<fight>" --roster`, never from memory. Save the answers,
+   names replaced by jobs, to `<scratchpad>/<code>-answers.md`, numbered.
+2. Compare each with its evidence
+   (`python -I tools/docs.py <evidence> "Q<n>"`):
+   - **Agree:** encode.
+   - **Disagree** on who or where: pin the confirmed part, ask the rest.
+   - **Hedged or contradictory** ("counts as a wipe, but we got further",
+     "I guess"), or against the analyst's reading: **say back in one line
+     what you'll encode, with the time, and wait.** An answer like that
+     became a wrong ruling on 2026-11-25. Hold only that item.
+   - **Can't settle:** keep the behavior, leave it unruled.
+   - **One pull only:** no rule. Add it to the sheet's `waitingSignals`
+     with its values.
+3. A general statement ("that always ends the pull", "the taker moves")
+   goes into the sheet as confirmed, with the date.
 
-Take the whole batch. For each answer, compare the user's account with
-the evidence file (and the log, when the file doesn't cover it):
-- **They agree:** encode it.
-- **They disagree** (a job named in the answer isn't the one the log
-  shows there; a Spotlight call the row positions contradict): pin only
-  the confirmed part, and ask about the rest in the next round.
-- **The user says the log can't settle it,** or nothing separates it:
-  keep the current behavior, leave it unruled, note it in the header.
+Confirmed as detected: a ruling only. Anything else: an implementer.
 
-Don't build a rule fitted to one pull and then remove it: if the
-evidence has a single pull for a signal, ask or wait for more.
+## 4. Implementers
 
-Sort the encodable answers:
-- **Confirmed as detected:** a ruling only (step 5).
-- **Wrong player or severity, or a new failure kind:** an implementer.
+- One per mechanic group, **at most three detection-changing answers
+  each**: past 60 requests an agent rereads 130k of context every step.
+  Two for one file run one after the other. Merge one-answer groups.
+- `R brief <evidence> --questions … --answers <answers file> …` prints
+  the brief; add only what the tool can't know.
+- **Waves:** a fix to shared code (`common.ts`, `player-position`,
+  `error-rules`) runs first and alone; review, check and `--update` it
+  before the next wave. In a wave, parallel only when files don't overlap.
+- They never edit rulings, `--update` or commit.
 
-## 4. Implementers (one per mechanic group)
+## 5. Validate and record
 
-Group the answers by the files the fix would touch. **Merge tiny groups**
-(one answer each) into one implementer when their files don't need
-separate review; every implementer pays its startup and its reading. One
-implementer per group (`refine-worker-light`, Sonnet; see Subagent
-types). Send briefs.md's **Implementer** brief with the user's answers
-for that group **verbatim** (names mapped to jobs from `--roster`).
-**Brief by reference:** give the evidence file's path and the question
-numbers, not pasted evidence; the implementer reads them itself, and
-input costs less than the main thread writing it.
-
-**Waves, so each `--check` shows only its own diff** (2026-10-30: a
-shared-helper change running beside two module fixes made both explain
-diffs that weren't theirs and cost a send-back):
-- A fix that touches a shared helper (a `common.ts`, `player-position`,
-  `error-rules`, anything several modules import) runs **first and
-  alone**.
-- After each wave, review its summaries (step 5.1), run its scoped
-  `--check`, and `--update` those folders, so the next wave starts from
-  a clean baseline. Rulings still wait for step 5.3.
-- Within a wave, run implementers in parallel only when their files
-  don't overlap and none of them touches shared code.
-
-Implementers never edit `expectations/rulings.json`, never run
-`--update`, never commit. Each returns briefs.md's short report: its
-diff summary (every `+ - ~` line explained), the thresholds it used, and
-the ruling pins as JSON lines.
-
-## 5. Validate and record (main thread)
-
-1. Read each summary. Every diff line must be an intended consequence
-   on every one of the boss's reports, not just this one. Send anything
-   unexpected back to its implementer.
-2. Run the scoped cross-report check yourself:
-   `node scripts/validate.js --check <mechanic(s)> <the boss's
-   sampledata folders> --diff-only` (all of a game for cross-boss code).
-3. Write the rulings **by hand** into `expectations/rulings.json`, now
-   that detection has settled. Follow its `_doc` schema: `{ report,
-   mechanic, boss, pull, mustFlag, mustNotFlag, note, date }`.
-   - Pin ruleId + player; add `name` or `t` only when the same rule fires
-     on that player for something else in the pull.
-   - Only what the VOD review confirmed; nothing the user couldn't settle.
-   - New rulings only. An on-disk ruling a change breaks is reported to
-     the user, not rewritten.
-4. `--check` again (rulings must pass), then `--update` the folders whose
-   diff you reviewed, then `npx tsc --noEmit`.
-5. Module header: a "VOD review <date> (user): Pulls …, rulings in
-   expectations/rulings.json" line; check the implementers updated RULES
-   IMPLEMENTED, VERIFIED and the DIGEST (rules, thresholds, open items).
-   Add anything that generalizes to
-   [PITFALLS.md](../../../lib/mechanics/PITFALLS.md), under its section.
-6. Commit (CLAUDE.md's co-author trailer) and push. Say it's ready to
-   deploy.
+1. Every diff line in each summary must be an intended consequence, on
+   every report of the boss. Send back anything else.
+2. `R close <game> "<fight>" <mechanic…>`: scoped `--check` plus tsc.
+   Cross-boss code: `--game <ff|wow>` instead.
+3. Rulings: put the reviewed PINS in a `.jsonl`, `R rule <file>` (dry
+   run), read them, `--write`. Pin ruleId + player; `name` or `t` only
+   when the rule fires twice on that player. Only what the VOD confirmed.
+   A broken existing ruling is reported, not rewritten.
+4. `R close` again, then `--update` the reviewed folders.
+5. Implementers update RULES IMPLEMENTED, VERIFIED and the DIGEST; check
+   that they did, and add the "VOD review <date>" line. What generalizes
+   goes into [PITFALLS.md](../../../lib/mechanics/PITFALLS.md), replacing
+   an entry where it can.
+6. Commit with the co-author trailer, push, say it's ready to deploy.
 
 ## 6. Follow up
 
-Reply with what changed per answer and which pulls' cutoffs moved. Then
-send a short numbered follow-up list in the same format, about the pulls
-in the same VOD where the new rules made a call the user hasn't seen yet
-(the implementers' summaries name them). Check each item against the
-evidence file's "pull is over" table before sending: on 2026-10-30 a
-follow-up about Pull 20 5:40 fell after that pull's 4:56 over point and
-the user dismissed it. Stop when the user says to.
+Say what changed per answer and which cutoffs moved, and give the count
+of unreviewed calls that moved in older reports with the one or two
+riskiest. Then a short list, same format, only of new calls this VOD can
+check that fall before their pull was over. Stop when the user says so.
 
 ## Cost
 
-At the end of the session (after the commit), measure it from Git Bash:
+After the commit:
 
-    python -I ~/Documents/CCT/cost-analysis/session_costs.py --session <session id prefix>
+    python -I ~/Documents/CCT/cost-analysis/session_costs.py --session <id prefix> --no-splitrail
 
-The user's cost-analysis scripts live outside the repo; `--session`
-finds the session under `~/.claude/projects/`, dedupes by `message.id`
-and prints one row per agent (requests, tokens, first and average
-context, cost) plus the total, and Splitrail's figure once Splitrail has
-scanned the session. Append one line to [cost-log.md](cost-log.md):
-date, boss, questions asked, answers encoded, implementers (and
-send-backs), total cost, cost per answer, main/analyst/implementer split,
-and the Sonnet implementer trial's verdict. Compare per answer with earlier lines before
-changing this skill's procedure.
+Add one line to [cost-log.md](cost-log.md): questions, how many changed
+detection / confirmed / unsettled, send-backs, total, per question,
+main / analyst / implementers. Compare before changing this procedure.
+**A rule added here replaces one:** this file is read every session.

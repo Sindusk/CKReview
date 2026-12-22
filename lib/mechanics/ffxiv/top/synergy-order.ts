@@ -1,5 +1,39 @@
 // lib/mechanics/ffxiv/top/synergy-order.ts
 //
+// ── DIGEST (read first; detail in the sections it names) ─────────────────
+// What: cross-pull pass over omega-mf.ts's Party Synergy errors (TOP P2).
+//   Learns which partner of a symbol pair takes which side of the eye, and the
+//   raid's own Fire spots, from the report's clean Fires, then narrows a named
+//   pair to the one out of place. learnSynergyOrder / applySynergyOrder, called
+//   by lib/cross-pull-passes.ts after pantokrator-conga.ts, whose conga breaks
+//   ties between orders.
+// Rules (emits none of its own; rewrites omega-mf.ts errors, ruleId: use):
+//   ffxiv-top2-glitch  the partner in the wrong row, or far off their Fire slot
+//     with the other near theirs; "Didn't Flex" when both stood on one side
+//   ffxiv-top2-fire    the ones on the wrong side for their row; else the ones
+//     who moved toward the others from their own spot
+//   ffxiv-top2-stack   the pair member outside their expected Spotlight stack
+// Cutoffs: none.
+// Key thresholds: MIN_PAIRS 12, MIN_FIT 0.9, MAX_ORDERS 500. OFF_SPOT_MIN 900
+//   (9y; off-slot partners 9.5-31y) with the partner within
+//   OFF_SPOT_PARTNER_MAX 700 (theirs 1.9-6.7y; clean players within 10y).
+//   OVERLAP_MOVED 150 / OVERLAP_STILL 100 (movers 1.9-7.3y toward, stayers
+//   -1.4..0.9y). SLOT_MIN_CLEAN 5 clean players to learn a spot; clean ones
+//   stand within 3.6y of it (90th percentile, 91 players).
+// Strategy/assumptions: the earlier player goes left of the eye, the later
+//   right. Both marks in one row: the mark nearer the eye trades rows with
+//   their partner (10 of 10 clean swaps, one other static). Remote reverses the
+//   right row. Another static's order differs from its conga, so it is learned,
+//   not assumed. The user's static by slot: sheet.ts TOP_CONGA.
+// Sections (Grep the heading text):
+//   the text below (order, swap rule, evidence); (code) "the raid's own Fire
+//   spots" (slots, overlap movers)
+// Open items: both partners near their slots (B5, C27; nbKLdqJkapxmNfzt Pull
+//   19) or one late (KCX2qW4khczmZ9T1 Pulls 10, 18) stay both named; who swapped
+//   wrongly at Spotlight in hjgk42MDf81arFVY Pull 32 (stacks aren't placed after
+//   the knockback).
+// ── END DIGEST ───────────────────────────────────────────────────────────
+//
 // Cross-pull: the order that decides which row each player takes in The
 // Omega Protocol's Party Synergy, learned from the report's own clean
 // Fire spreads, then used to name the one player of a glitch pair who

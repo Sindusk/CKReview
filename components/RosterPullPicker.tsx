@@ -39,7 +39,8 @@ function Roster({ players }: { players: PlayerInfo[] }) {
       {partyOrder(players).map((p) => (
         <span key={p.name} title={`${p.name} (${p.className})`} style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={getFFJobIcon(p.className)} alt={p.className} width={14} height={14} />
+          <img src={getFFJobIcon(p.className)} alt={p.className} width={14} height={14}
+            onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} />
           <span style={{ color: getClassColor("ffxiv", p.className) }}>{p.name.split(" ")[0]}</span>
         </span>
       ))}

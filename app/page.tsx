@@ -1175,7 +1175,8 @@ export default function Home() {
       (fight) => fetchFFightData(reportCode, fight, report.masterData.actors, fightLogLabels.get(fight.id))
     );
 
-    let appended = newFightData.map(data => transformFFightToPull(data, abilityMap, report.code));
+    // Dated like the full import: patch- and expansion-gated advice reads it.
+    let appended: Pull[] = newFightData.map(data => ({ ...transformFFightToPull(data, abilityMap, report.code), reportStartedAt: report.startTime }));
     appended = applyPendingWipeCalls(appended, pendingWipeCallsRef.current);
     appended = applyPendingManualErrors(appended, pendingManualErrorsRef.current);
 

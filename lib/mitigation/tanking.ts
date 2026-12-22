@@ -88,6 +88,7 @@
 import type { Pull } from "@/types/Pull";
 import type { PlayerEvent, PlayerInfo } from "@/types/PlayerInfo";
 import type { HitVerdict, MitigationGame, MitigationHit } from "./types";
+import { unsupportedKit } from "../ffxiv-kit";
 import { firstActivityAfter, rawOf, trailingInvulnAt } from "./analyze";
 import { busterLabel } from "./buster-kinds";
 import { RARE_SHARE } from "./aggregate";
@@ -206,7 +207,8 @@ export function analyzePullTanking(pull: Pull, hits: MitigationHit[], game: Miti
     tanking: tankingSpans(tanks, playerNames, game),
     enmity: analyzePullEnmity(pull, game),
     busters: busterHits.map((h) => buildBuster(pull, h, streams)),
-    unused: tanks.flatMap((p) => unusedShortCooldowns(pull, p, streams, game)),
+    // None for a tank whose kit has no rules yet: their recasts aren't known.
+    unused: tanks.filter((p) => !unsupportedKit(pull, p, "mitigation")).flatMap((p) => unusedShortCooldowns(pull, p, streams, game)),
   };
 }
 

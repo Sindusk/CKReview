@@ -20,6 +20,7 @@ import { FFXIV_DAMAGE } from "@/lib/damage/ffxiv/game";
 import { WOW_DAMAGE } from "@/lib/damage/wow/game";
 import { loadReferenceClear, parseReferenceInput } from "@/lib/damage/reference-clears";
 import type { PullDamageAnalysis } from "@/lib/damage/types";
+import { unsupportedKit, unsupportedNote } from "@/lib/ffxiv-kit";
 import { getClassColor } from "@/lib/player-display";
 import { SEVERITY_COLOR } from "./SeverityIcon";
 
@@ -80,6 +81,9 @@ export default function DamageCompare({ ownPulls, analyses, refs, onRefsChange, 
     });
     return compareWithReferences(own, gameRefs, game, getDamageContext(bossName ?? ""));
   }, [gameRefs, ownPulls, analyses, bossName, game]);
+  // Jobs with no damage rules yet (lib/ffxiv-kit.ts): no GCD or loss numbers.
+  const comparedPulls = [...ownPulls, ...gameRefs.map((r) => r.pull)];
+  const unsupportedJobs = new Set(comparedPulls.flatMap((pull) => pull.players.filter((p) => unsupportedKit(pull, p, "damage")).map((p) => p.className)));
   const color = (player: string, job: string) => colorFor?.(player, job) ?? getClassColor(isWow ? "wow" : "ffxiv", job);
 
   return (
@@ -176,17 +180,17 @@ export default function DamageCompare({ ownPulls, analyses, refs, onRefsChange, 
                     <td style={{ textAlign: "right" }}><Delta value={p.rdps} base={p.ref?.rdps} /></td>
                     <td className="ck-num" style={{ textAlign: "right" }}>{k(p.ownDps)} / {k(p.ref?.ownDps)}</td>
                     <td className="ck-num" style={{ textAlign: "right" }}>{k(p.givenDps)} / {k(p.ref?.givenDps)}</td>
-                    <td className="ck-num" style={{ textAlign: "right" }}>{rate(p.gcdsPerMin)} / {rate(p.ref?.gcdsPerMin)}</td>
+                    <td className="ck-num" style={{ textAlign: "right" }}>{unsupportedJobs.has(p.job) ? "—" : `${rate(p.gcdsPerMin)} / ${rate(p.ref?.gcdsPerMin)}`}</td>
                     <td className="ck-num" style={{ textAlign: "right" }}>
                       {p.healGcdsPerMin || p.ref?.healGcdsPerMin ? `${rate(p.healGcdsPerMin)} / ${rate(p.ref?.healGcdsPerMin)}` : "—"}
                     </td>
-                    <td className="ck-num" style={{ textAlign: "right" }}>{k(p.lostDps)} / {k(p.ref?.lostDps)}</td>
+                    <td className="ck-num" style={{ textAlign: "right" }}>{unsupportedJobs.has(p.job) ? "—" : `${k(p.lostDps)} / ${k(p.ref?.lostDps)}`}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="ck-help" style={{ margin: 0 }}>Pairs read <em>yours / the clears&apos;</em>. A {isWow ? "spec" : "job"} with no clear player shows —.</p>
+          <p className="ck-help" style={{ margin: 0 }}>Pairs read <em>yours / the clears&apos;</em>. A {isWow ? "spec" : "job"} with no clear player shows —.{unsupportedNote(comparedPulls, "damage") ? ` ${unsupportedNote(comparedPulls, "damage")}` : ""}</p>
         </>
       )}
     </div>

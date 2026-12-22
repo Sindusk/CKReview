@@ -114,6 +114,10 @@ export function aggregateAddOptions(row: AggregatedHit, game: MitigationGame, re
     .sort(byEstimate);
 }
 
+// No option found, but some players' kits have no rules (lib/ffxiv-kit.ts),
+// so what they had free isn't known.
+export const UNSUPPORTED_NOTE = "Not every job here is supported yet";
+
 const enoughAlone = (o: AddOption) => o.est !== undefined && o.est >= MARGIN_UNDER;
 
 function addText(options: AddOption[], none: string): string {
@@ -142,7 +146,7 @@ export function hitNote(hit: MitigationHit, game: MitigationGame, reach?: Debuff
     return dropText(hit.droppable, casters);
   }
 
-  const add = addText(addOptions(hit, game, reach), "Nothing else available");
+  const add = addText(addOptions(hit, game, reach), hit.unsupported?.length ? UNSUPPORTED_NOTE : "Nothing else available");
 
   if (hit.verdict === "fail") {
     const dead = hit.targets.filter((t) => t.died && !t.vulnerable);
@@ -161,5 +165,6 @@ export function aggregateNote(row: AggregatedHit, game: MitigationGame, reach?: 
     ]));
     return (deaths + dropText(row.droppable, casters)).trim();
   }
-  return deaths + addText(aggregateAddOptions(row, game, reach), "Nothing else usually free");
+  return deaths + addText(aggregateAddOptions(row, game, reach),
+    row.byPull.some((b) => b.hit.unsupported?.length) ? UNSUPPORTED_NOTE : "Nothing else usually free");
 }

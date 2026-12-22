@@ -12,6 +12,7 @@
 
 import type { CSSProperties } from "react";
 import type { PlayerGroup } from "./MitigationTimeline";
+import { isFFTankJob } from "@/lib/ffl-job-data";
 import { getClassColor, getPlayerClassIcon } from "@/lib/player-display";
 
 const GRID_ORDER = ["MT", "H1", "M1", "R1", "OT", "H2", "M2", "R2"];
@@ -24,8 +25,6 @@ const cell = (active: boolean): CSSProperties => ({
   background: active ? "rgba(212, 175, 55, 0.12)" : "transparent",
 });
 
-const TANK_JOBS = ["Paladin", "Warrior", "Dark Knight", "Gunbreaker"];
-
 export function PlayerPicker({ groups, focus, onPick, tanksOnly }: {
   groups: PlayerGroup[];
   focus:  string | null;
@@ -36,7 +35,7 @@ export function PlayerPicker({ groups, focus, onPick, tanksOnly }: {
 }) {
   let cells: (PlayerGroup | null)[];
   if (tanksOnly) {
-    cells = groups.filter((g) => TANK_JOBS.includes(g.job))
+    cells = groups.filter((g) => isFFTankJob(g.job))
       .sort((a, b) => (a.slot === "MT" ? -1 : b.slot === "MT" ? 1 : 0));
   } else {
     cells = GRID_ORDER.map((slot) => groups.find((g) => g.slot === slot) ?? null);
@@ -53,7 +52,8 @@ export function PlayerPicker({ groups, focus, onPick, tanksOnly }: {
           <button key={g.player} style={cell(focus === g.player)} title={`${g.player} (${g.job})`}
             onClick={() => onPick(focus === g.player ? null : g.player)}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={getPlayerClassIcon("ffxiv", g.job)} alt={g.job} width={16} height={16} style={{ flex: "0 0 auto" }} />
+            <img src={getPlayerClassIcon("ffxiv", g.job)} alt={g.job} width={16} height={16} style={{ flex: "0 0 auto" }}
+              onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} />
             <span style={{ color: getClassColor("ffxiv", g.job), overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: "1 1 auto" }}>
               {g.player}
             </span>

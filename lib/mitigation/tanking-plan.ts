@@ -43,6 +43,8 @@
 // aren't re-planned around invulns yet), and only by a tank who is under
 // TANK_MARGIN_UNDER on it in some window pull: another tank's invuln just
 // hides damage the healers then have to heal (Living Dead leaves 1 HP).
+// Nothing of a tank whose kit has no rules (lib/ffxiv-kit.ts) is planned,
+// and no heavy autos of theirs become an anchor; their busters still count.
 //
 // ── Window ─────────────────────────────────────────────────────────────
 // plan.ts planWindow over the pulls whose tanks played the latest pull's
@@ -103,6 +105,7 @@ import type { PlayerInfo, PlayerEvent } from "@/types/PlayerInfo";
 import type {
   ActiveMitigation, CatalogEntry, HitPart, HitTarget, MitigationGame, MitigationHit,
 } from "./types";
+import { unsupportedPlayers } from "../ffxiv-kit";
 import { DROP_MIN_COOLDOWN_MS, SNAPSHOT_SLACK_MS, judged, playerCasts } from "./analyze";
 import {
   CAST_LEAD_MS, evaluatePlan, groupChanges, prepareProblem, searchPlan,
@@ -408,7 +411,8 @@ export function tankSetup(window: TankWindowPull[], game: MitigationGame,
   only?: (entry: CatalogEntry, player: PlayerInfo) => boolean): TankSetup {
   const rows = aggregateBusters(window.map((w) => ({ pullId: w.pullId, pullNumber: w.pullNumber, durationMs: w.durationMs, tanking: w.tanking })));
   const busters = rows.filter((r) => !r.rare);
-  const heavy = heavyWindows(window, rows, game);
+  const unsupported = unsupportedPlayers(window.map((w) => w.pull), "mitigation");
+  const heavy = heavyWindows(window, rows, game).filter((w) => !unsupported.has(w.tank));
 
   const refs = new Map<string, AnchorRef>();
   for (const r of busters) refs.set(r.id, { id: r.id, kind: "buster", name: `${r.abilityName} #${r.occurrence}`, medianMs: r.medianMs, busterKind: r.kind });
@@ -450,7 +454,7 @@ export function tankSetup(window: TankWindowPull[], game: MitigationGame,
 
   const problem: OptimizerProblem = {
     game, window: engineWindow, anchors, shieldSizes: new Map(), maxChanges: PLAN_MAX_CHANGES, freeShifts: false, coverParts: true,
-    eligible: (entry, player) => tankEligible(entry) && (!only || only(entry, player)),
+    eligible: (entry, player) => tankEligible(entry) && !unsupported.has(player.name) && (!only || only(entry, player)),
     canAdd:   (entry) => !entry.statuses.some((s) => s.shield) || entry.shieldPctMaxHp !== undefined || entry.kind === "invuln",
     allowChange: (ch) => {
       const entry = entryOf.get(ch.key)!;

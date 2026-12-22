@@ -31,7 +31,8 @@
 // ffxiv-deployment.ts (user, 2026-10-15; check:
 // node scripts/check-deployment-shields.js). A shield never seen absorbing has no
 // size estimate: it may be moved, never added. Boss debuffs count only on
-// attacks their reach evidence allows (debuff-reach.ts).
+// attacks their reach evidence allows (debuff-reach.ts). A player whose kit
+// has no rules in any window pull (lib/ffxiv-kit.ts) is never moved or added.
 //
 // ── Objective, first difference wins (user, 2026-10-11) ────────────────
 //   1. fewer failing hits (median fail or under); ties: higher sum of
@@ -84,6 +85,7 @@ import type { Pull } from "@/types/Pull";
 import type { PlayerInfo } from "@/types/PlayerInfo";
 import type { CatalogEntry, HitVerdict, MitigationGame, MitigationHit } from "./types";
 import { aggregateMitigation, type AggregatedHit } from "./aggregate";
+import { unsupportedPlayers } from "../ffxiv-kit";
 import { DROP_MIN_COOLDOWN_MS, MARGIN_UNDER, SEQUENCE_FLOOR } from "./analyze";
 import type { DebuffReach } from "./debuff-reach";
 import {
@@ -183,6 +185,7 @@ export function partySetup(window: WindowPull[], allHits: MitigationHit[][], gam
   const classes = new Map(anchors.map((r) => [r.id, classifyHit(r)]));
   const planned = (id: string) => classes.get(id) === "plan";
   const shieldSizes = medianShieldSizes(allHits, game);
+  const unsupported = unsupportedPlayers(window.map((w) => w.pull), "mitigation");
   const cap = (x: number) => Math.min(x, MARGIN_UNDER);
   let freeMode = false;
   let baseEv: PlanEvaluation | undefined;
@@ -199,7 +202,7 @@ export function partySetup(window: WindowPull[], allHits: MitigationHit[][], gam
   };
   const problem: OptimizerProblem = {
     game, reach, window, anchors, shieldSizes, maxChanges: PLAN_MAX_CHANGES, freeShifts: false,
-    eligible: (entry, player) => partyEligible(entry) && (!only || only(entry, player)),
+    eligible: (entry, player) => partyEligible(entry) && !unsupported.has(player.name) && (!only || only(entry, player)),
     canAdd:   (entry) => !entry.statuses.some((s) => s.shield) || shieldSizes.has(entry.key),
     objective: (ev) => {
       let fail = 0, failSum = 0, tight = 0, tightSum = 0;

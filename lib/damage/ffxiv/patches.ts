@@ -10,6 +10,8 @@
 // Global release dates, from xivanalysis src/data/PATCHES/patches.ts
 // (GameEdition.GLOBAL). Korean and Chinese servers ran some patches later;
 // logs from them would read as a later patch than they were played on.
+// Evercold's date is the announced one, not xivanalysis's. No job rules exist
+// for it yet: lib/ffxiv-kit.ts withholds job advice from that date on.
 //
 //   Copyright (c) 2018 Saxon Landers & contributors
 //   MIT License; full text in THIRD_PARTY_NOTICES.md.
@@ -26,7 +28,20 @@ const PATCHES: [patch: string, startsSec: number][] = [
   ["7.3", 1754380800],  // 05/08/25
   ["7.4", 1765872000],  // 16/12/25
   ["7.5", 1777363200],  // 28/04/26
+  // Evercold, announced for 23/02/27. The exact hour isn't known (and an
+  // early-access start, if there is one, would be earlier): 00:00 UTC of
+  // that day until the maintenance end time is published.
+  ["8.0", 1803340800],
 ];
+
+/** The first Evercold patch: jobs have a Reborn and an Evolved mode from here (lib/ffxiv-kit.ts). */
+export const EVERCOLD_PATCH = "8.0";
+const EVERCOLD_START_MS = PATCHES.find(([patch]) => patch === EVERCOLD_PATCH)![1] * 1000;
+
+/** The log started on or after Evercold's launch. A pull with no date counts as before it. */
+export function isEvercold(pull: Pick<Pull, "reportStartedAt">): boolean {
+  return (pull.reportStartedAt ?? 0) >= EVERCOLD_START_MS;
+}
 
 // Older ultimates sync players below the cap: skills learned above it
 // can't be pressed there (Black Mage's Amplifier, level 86, in TEA).

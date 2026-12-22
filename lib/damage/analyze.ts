@@ -13,6 +13,13 @@
 // Findings inside them are shown but not counted against the player.
 // Without a DamageContext the analysis still runs on the log-inferred
 // downtime alone, and `context` is left undefined so the dialog can say so.
+//
+// A player whose FFXIV kit has no rules (an unknown job, or any job from
+// Evercold on until its kit is filled in: lib/ffxiv-kit.ts unsupportedKit)
+// gets only what the log says by itself: damage dealt, deaths, the penalty
+// debuffs, buffs, and every press on the timeline. Everything that needs the
+// job's action table is left out, not judged by another kit's: gaps, drift,
+// procs, combos, positionals, gauges, pace, GCD uptime (0 of 0) and counts.
 
 import type { Pull } from "@/types/Pull";
 import type {
@@ -29,6 +36,7 @@ import {
   speedProfile, statusWindows, wipeCollapseMs, type GcdKind, type GcdUse, type Window,
 } from "./timeline";
 import { buildBuffLedger, checkBuffCoverage } from "./buffs";
+import { unsupportedPlayers } from "../ffxiv-kit";
 
 // A mechanic occurrence labels a gap when it starts this long before the
 // gap, or inside it.
@@ -98,13 +106,15 @@ export function analyzePullDamage(
   const players: PlayerDamageSummary[] = [];
   const usesOf = new Map(pull.players.map((p) => [p.name, gcdUses(p, game)]));
   const speedModels = game.speedModels?.(pull, usesOf, endMs);
+  const unsupported = unsupportedPlayers([pull], "damage");
   // Healers' pace follows the healing needed, not their hands: no pace.
   const paces = new Map(pull.players.map((p) =>
-    [p.name, p.role === "Healer" ? undefined : paceOf(p.name, game.jobOf?.(p) ?? p.className, speedModels?.get(p.name), p.hasteRating)]));
+    [p.name, p.role === "Healer" || unsupported.has(p.name) ? undefined : paceOf(p.name, game.jobOf?.(p) ?? p.className, speedModels?.get(p.name), p.hasteRating)]));
   const pacePeers = [...[...paces.values()].filter((x): x is PacePeer => !!x), ...(opts?.pacePeers ?? [])];
   for (const player of pull.players) {
     const dead = deadWindows(player, pull, endMs);
-    const uses = usesOf.get(player.name)!;
+    const supported = !unsupported.has(player.name);
+    const uses = supported ? usesOf.get(player.name)! : [];
     const forced: ForcedWindow[] = [
       ...downtime,
       ...dead.map((w) => ({ ...w, cause: "dead" })),
@@ -131,7 +141,7 @@ export function analyzePullDamage(
       patch,
       level,
     };
-    const findings: DamageFinding[] = [
+    const findings: DamageFinding[] = (!supported ? [...checkDeaths(ctx), ...checkPenalties(ctx)] : [
       ...checkGcdGaps(ctx),
       ...checkCooldownDrift(ctx),
       ...checkDeaths(ctx),
@@ -144,7 +154,7 @@ export function analyzePullDamage(
       ...checkBuffCoverage(ctx),
       ...checkSameSpecPace(ctx, paces.get(player.name), pacePeers, model?.hasteAt),
       ...game.jobChecks(job).flatMap((check) => check(ctx)),
-    ].sort((a, b) => Number(a.forced) - Number(b.forced) || b.lostDamage - a.lostDamage);
+    ]).sort((a, b) => Number(a.forced) - Number(b.forced) || b.lostDamage - a.lostDamage);
     for (const f of findings) f.target ??= targetAround(player, f);
 
     const kinds = gcdKinds(player, pull, uses);
@@ -159,18 +169,19 @@ export function analyzePullDamage(
       gcds: uses.filter((u) => u.startMs < endMs).length,
       baseGcdMs: ctx.baseGcdMs,
       pace: paces.get(player.name),
-      gcdUptime: gcdUptime(uses, speed.at, [...downtime, ...dead, ...limitBreakWindows(uses)], endMs),
+      gcdUptime: supported ? gcdUptime(uses, speed.at, [...downtime, ...dead, ...limitBreakWindows(uses)], endMs)
+        : { pct: 0, activeMs: 0, eligibleMs: 0 },
       gcdSplit,
       buffs: ledger.contributions.get(player.name) ?? { given: 0, received: 0, approximate: false },
       findings,
       timeline: {
         gcdStarts: uses.filter((u) => u.startMs < endMs).map((u) => u.startMs),
         healGcdStarts: uses.filter((u) => u.startMs < endMs && kinds.get(u.action.id) === "heal").map((u) => u.startMs),
-        gcds: timelineGcds(player, game, uses, kinds, speed.at, endMs),
+        gcds: supported ? timelineGcds(player, game, uses, kinds, speed.at, endMs) : timelinePresses(player, endMs),
         buffWindows,
         forced: forced.filter((w) => w.startMs < endMs),
         movement,
-        gauges: (game.jobGauges?.(job) ?? []).flatMap((g) => g(ctx)),
+        gauges: supported ? (game.jobGauges?.(job) ?? []).flatMap((g) => g(ctx)) : [],
         potWindows: game.potWindows?.(player, endMs).filter((w) => w.startMs < endMs),
         raidBuffs: raidBuffSpans(player, pull, game, endMs),
       },
@@ -238,6 +249,19 @@ function timelineGcds(
       name: u.abilityName, icon: icons.get(u.action.id), heal: kinds.get(u.action.id) === "heal", weaves,
     };
   });
+}
+
+// Every press of a player whose kit has no action table (which are GCDs is
+// unknown): a mark per press, its lock run to the next one so the timeline
+// reads no idle time into it.
+function timelinePresses(player: Pull["players"][number], endMs: number): TimelineGcd[] {
+  const presses = player.casts
+    .filter((c) => !c.fake && c.timestamp < endMs && !AUTO_ATTACK_NAME.test(c.abilityName))
+    .sort((a, b) => a.timestamp - b.timestamp);
+  return presses.map((c, i) => ({
+    startMs: c.timestamp, castMs: 0, lockMs: (presses[i + 1]?.timestamp ?? c.timestamp) - c.timestamp,
+    name: c.abilityName, icon: c.abilityIcon, heal: false, weaves: [],
+  }));
 }
 
 /** HP of the enemy the raid was hitting hardest in the last 5s before `atMs`. */

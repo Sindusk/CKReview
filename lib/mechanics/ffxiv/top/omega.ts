@@ -599,6 +599,7 @@ import type { DeathEvent } from "@/types/DeathEvent";
 import type { PullError, EnemyEvent } from "@/types/PullError";
 import type { ReportedOccurrence } from "@/lib/mechanics/occurrences";
 import type { Tether } from "@/types/Pull";
+import { INVULN_BY_ACTION } from "@/lib/ffxiv-kit";
 import { interpolatePlayerPosition } from "@/lib/mechanics/player-position";
 import { kFmt, yd, joinNames, playerError, raidMarker, clusterByGap, RAID_MARKER_SORT_OFFSET_MS } from "@/lib/mechanics/wow/common";
 import {
@@ -641,9 +642,6 @@ const MISSILE      = 31502; // Guided Missile Kyrios (cast target = its carrier)
 const LINE         = 31503; // Condensed Wave Cannon Kyrios, a three-player shared line
 const LINE_MARKS   = [1003507, 1003508, 1003509, 1003510]; // the line's aimed player, per set
 const DIFFUSE      = 31504;
-// Tank invulns, for when one went up too late for the first cone
-// (Superbolide, Living Dead, Holmgang, Hallowed Ground).
-const INVULNS: Record<number, string> = { 16152: "Superbolide", 3638: "Living Dead", 43: "Holmgang", 30: "Hallowed Ground" };
 const WAVE_CANNON  = 31505;
 const ATOMIC_RAY   = 31480;
 // Phase 2's opening casts (Party Synergy, Firewall, Solar Ray). Every
@@ -1597,16 +1595,16 @@ function detectDiffuse(players: PlayerInfo[], life: Life, deaths: DeathEvent[], 
         // Clean extreme: invuln up and Damage Down held; failure extreme: no
         // invuln cast (Pull 51, 2qgaAkxVypGWv9CN) or no Damage Down.
         const dth = deaths.find((d) => d.player === p.name && d.timestamp >= t);
-        if (dth && p.casts.some((c) => INVULNS[c.abilityId] && c.timestamp <= t - 3500 && t - c.timestamp <= INVULN_SPAN_MS)
+        if (dth && p.casts.some((c) => INVULN_BY_ACTION.has(c.abilityId) && c.timestamp <= t - 3500 && t - c.timestamp <= INVULN_SPAN_MS)
           && holdsAt(p, DAMAGE_DOWN, dth.timestamp - DEATH_EVENT_LAG_MS - 500)) continue;
         // An invuln pressed just before the cone didn't apply in time
         // (user, 2026-10-28, hjgk42MDf81arFVY Pull 1 1:47.6: the GNB's
         // Superbolide 0.5s before the first cone landed; Pull 8 the same;
         // 0.9s before in the clean pulls, which took 0).
         const firstHit = hits.filter((x) => x.p === p).reduce((m, x) => Math.min(m, x.e.timestamp), Infinity);
-        const late = p.casts.filter((c) => INVULNS[c.abilityId] && c.timestamp <= firstHit && firstHit - c.timestamp <= 3000).pop();
+        const late = p.casts.filter((c) => INVULN_BY_ACTION.has(c.abilityId) && c.timestamp <= firstHit && firstHit - c.timestamp <= 3000).pop();
         const why = late
-          ? `${INVULNS[late.abilityId]} went up ${((firstHit - late.timestamp) / 1000).toFixed(1)}s before the first cone landed, too late to apply.`
+          ? `${INVULN_BY_ACTION.get(late.abilityId)!.name} went up ${((firstHit - late.timestamp) / 1000).toFixed(1)}s before the first cone landed, too late to apply.`
           : "Died to Diffuse Wave Cannon Kyrios with no invuln up.";
         errors.push(playerError(p, {
           ruleId: TOP1_DIFFUSE_RULE_ID, severity: victims.length >= 3 ? "Raid" : "Major", name: "Tank Cones Without Invuln",

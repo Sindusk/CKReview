@@ -22,12 +22,17 @@ lib/mechanics/
   assignments.ts              — assigned duties detected across a report (carrier,
                                 shared, soak groups) and applied to the pulls
   geometry.ts                 — distances/angles (two angle conventions — read its header)
+  fight-sheet.ts              — types for a fight's sheet.ts: the static's priorities by
+                                slot, wipe conditions, one-pull signals still waiting.
+                                (Which job has which kit, and in which expansion mode:
+                                lib/ffxiv-kit.ts, never a skill name in a module)
   ffxiv/
     roles.ts                  — MT/OT/H1/H2/M1/M2/R1/R2 party-role detector (MT = the
                                 boss's first auto-attack target)
     common.ts                 — general rules for every FFXIV fight, run once per pull
                                 after the boss modules (both healers dead with no raiser)
     dancingmad/               — Dancing Mad (Kefka's Return) ultimate
+      sheet.ts                — fight sheet (see fight-sheet.ts)
       phase1.ts               — Phase 1 rules (Blizzard III, Tele-Trouncing, Confetti, ...)
       wave-cannon.ts          — Phase 1 Wave Cannon beams + towers
       kefka-says.ts           — Kefka Says / Mystery Magic rules
@@ -69,6 +74,7 @@ lib/mechanics/
                                 Cruel Path lines and lanes, Pandora's Box,
                                 Paradise Lost enrage)
     top/                      — The Omega Protocol (Ultimate); one pull, six phases
+      sheet.ts                — fight sheet (see fight-sheet.ts)
       omega.ts                — Phase 1 per-pull rules (Program Loop towers and
                                 Blaster tethers, Pantokrator missiles and shared
                                 lines, Flame Thrower / Ballistic Impact, Diffuse

@@ -1520,12 +1520,12 @@ function reportOrphans({ prune }) {
     }
   }
   // Rulings for deleted reports stay in rulings.json on purpose (user,
-  // 2026-10-13): they apply again if the log is fetched back. One line,
-  // not one per ruling.
+  // 2026-10-13), and a removed log is never refetched to check them (user,
+  // 2026-12-22: disk space). One line, not one per ruling.
   if (orphanRulings.length) {
     const reports = new Set(orphanRulings.map((r) => r.report));
     console.log(`${orphanRulings.length} ruling(s) for ${reports.size} report(s) not on disk are kept and skipped ` +
-      '(they apply again if the report is fetched back).');
+      '(accepted: removed logs are not refetched for rulings).');
   }
 }
 

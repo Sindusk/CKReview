@@ -29,6 +29,7 @@
 //            listed), and every error in a kill
 // Run from the repo root. Read-only.
 
+const fs = require('fs');
 const path = require('path');
 const { requireTsFromRoot } = require(path.join(process.cwd(), 'scripts/lib/require-ts'));
 const clock = (t) => { const s = Math.max(0, Math.round(t / 100) / 10); return `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`; };
@@ -43,7 +44,56 @@ function parsePulls(s) {
   return out;
 }
 
-(async () => {
+/** The report's pulls through the app's real pipeline, before the cross-pull passes. */
+async function loadImported(game, code) {
+  const store = requireTsFromRoot('lib/sample-report-store.ts');
+  const lt = requireTsFromRoot('lib/log-transforms.ts', { './log-auth': {} });
+  const payload = await store.loadSampleReport(game === 'wow' ? 'wcl' : 'ffl', code);
+  const pulls = game === 'wow'
+    ? lt.transformReportToPulls(payload.fightDataList, lt.buildWCLAbilityMap(payload.report.masterData.abilities), code)
+    : await lt.transformFFReportToPulls(payload.fightDataList, lt.buildFFLAbilityMap(payload.report.masterData.abilities), code, payload.report.startTime);
+  // The transform counts only the pulls it was given, so a report fetched in
+  // part (--fight) would call its Pull 8 "Pull 3". Number by the report's own
+  // fight list, as the sample files, the snapshots and the full import do.
+  const { fights } = JSON.parse(fs.readFileSync(path.join('sampledata', game, code, 'meta.json'), 'utf8'));
+  for (const p of pulls) {
+    const n = fights.filter((f) => f.name === p.name).findIndex((f) => f.id === p.fightId) + 1;
+    if (n) p.pullNumber = n;
+  }
+  return pulls;
+}
+
+/** Every pull with the cross-pull passes applied, learned from the whole report as the app does. */
+function applyCrossPull(imported) {
+  const xp = requireTsFromRoot('lib/cross-pull-passes.ts');
+  const state = xp.learnCrossPullState(imported);
+  return imported.map((p) => xp.applyCrossPullPasses(p, state));
+}
+
+/**
+ * Deaths before the cutoff that no error accounts for. Explained: an error on
+ * that player, or one naming them (a missed tower's victims; Doom ticks ~3s +
+ * log lag), within the 6s before the death event (user, 2026-11-06, Pull 13
+ * 0:31: Blaster 5.1s before the death). A no-killing-blow death holding Damage
+ * Down is a deliberate reset (user, 2026-11-06, TOP Pull 24 1:59), listed apart.
+ */
+function splitDeaths(pull, game) {
+  const { diedHoldingDamageDown } = game === 'ff' ? requireTsFromRoot('lib/mechanics/ffxiv/fru/common.ts') : {};
+  const cut = [...pull.errors].sort((a, b) => a.timestamp - b.timestamp).find((e) => e.severity === 'Raid');
+  const resetDeaths = [];
+  const unexplained = (pull.deathEvents ?? []).filter((d) => {
+    if (cut && d.timestamp - 2000 >= cut.timestamp) return false;
+    if (pull.errors.some((e) => (e.player === d.player || e.description.includes(d.player)) && e.timestamp <= d.timestamp && e.timestamp >= d.timestamp - 6000)) return false;
+    const pl = (pull.players ?? []).find((x) => x.name === d.player);
+    if (pl && diedHoldingDamageDown && diedHoldingDamageDown(pl, d)) { resetDeaths.push(d); return false; }
+    return true;
+  });
+  return { resetDeaths, unexplained };
+}
+
+module.exports = { loadImported, applyCrossPull, splitDeaths, parsePulls, clock };
+
+if (require.main === module) (async () => {
   const args = process.argv.slice(2);
   const [game, code, boss] = args;
   const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
@@ -56,12 +106,7 @@ function parsePulls(s) {
   const all = args.includes('--all');
   const full = args.includes('--full');
 
-  const store = requireTsFromRoot('lib/sample-report-store.ts');
-  const lt = requireTsFromRoot('lib/log-transforms.ts', { './log-auth': {} });
-  const payload = await store.loadSampleReport(game === 'wow' ? 'wcl' : 'ffl', code);
-  const imported = game === 'wow'
-    ? lt.transformReportToPulls(payload.fightDataList, lt.buildWCLAbilityMap(payload.report.masterData.abilities), code)
-    : await lt.transformFFReportToPulls(payload.fightDataList, lt.buildFFLAbilityMap(payload.report.masterData.abilities), code, payload.report.startTime);
+  const imported = await loadImported(game, code);
   if (args.includes('--roster')) {
     const { jobLabels } = require('./job-labels');
     const R = jobLabels(imported.filter((p) => p.name === boss), game);
@@ -69,11 +114,7 @@ function parsePulls(s) {
     for (const [name, label] of [...R.map].sort((a, b) => a[1].localeCompare(b[1]))) console.log(`${name} -> ${label}`);
     return;
   }
-  // Cross-pull passes, learned from every pull in the report as the app does.
-  const xp = requireTsFromRoot('lib/cross-pull-passes.ts');
-  const ffCommon = game === 'ff' ? requireTsFromRoot('lib/mechanics/ffxiv/fru/common.ts') : null;
-  const state = xp.learnCrossPullState(imported);
-  const pulls = imported.map((p) => xp.applyCrossPullPasses(p, state));
+  const pulls = applyCrossPull(imported);
 
   const chosen = pulls.filter((p) => p.name === boss && (!want || want.has(p.pullNumber)));
   const { jobLabels, identity } = require('./job-labels');
@@ -119,19 +160,7 @@ function parsePulls(s) {
       console.log(`  ${clock(e.timestamp).padStart(6)} ${late ? '(after cutoff) ' : ''}[${e.severity}] ${who(e.player)} — ${J.sub(e.name)} [${e.ruleId}]: ${desc}`);
     }
     if (after) console.log(`  … ${after} more after the cutoff (--all to list)`);
-    // Explained: an error on that player, or an error naming them (a missed
-    // tower's victims), within the 4s before the death event.
-    // An error that names the player (Doom ticks ~3s + log lag) counts within
-    // 6s (user, 2026-11-06, Pull 13 0:31: Blaster 5.1s before the death).
-    // A no-killing-blow death holding Damage Down is a deliberate reset
-    // (user, 2026-11-06, TOP Pull 24 1:59), listed apart, not unexplained.
-    const resetDeaths = [];
-    const unexplained = (pull.deathEvents ?? []).filter((d) => {
-      if (cut && d.timestamp - 2000 >= cut.timestamp) return false;
-      if (errors.some((e) => (e.player === d.player || e.description.includes(d.player)) && e.timestamp <= d.timestamp && e.timestamp >= d.timestamp - 6000)) return false;
-      const pl = (pull.players ?? []).find((x) => x.name === d.player);      if (pl && ffCommon && ffCommon.diedHoldingDamageDown(pl, d)) { resetDeaths.push(d); return false; }
-      return true;
-    });
+    const { resetDeaths, unexplained } = splitDeaths(pull, game);
     for (const d of resetDeaths) console.log(`  ${clock(d.timestamp - 2000).padStart(6)} DAMAGE DOWN RESET ${who(d.player)} — no killing blow while holding Damage Down: deliberate reset, no error; death event ${clock(d.timestamp)}`);
     for (const d of unexplained) {
       const blow = d.killingAbilityGameId ? `${d.cause} (${d.killingAbilityGameId})` : 'none';

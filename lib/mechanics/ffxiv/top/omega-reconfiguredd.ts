@@ -38,8 +38,9 @@
 //     all alive: circle over two (+ a tank south of the DNC there, 2y), else
 //     the one holder > 1.0y south of the SE holder spot (clean max +0.2y,
 //     failed +1.5y), else player-less (unpicked living no longer named). Layout: see RULES IMPLEMENTED. With
-//     SGE RDM RPR GNB DRK MNK DNC SCH in the party: players > 5y off their
-//     spot ("Monitor Layout: Off the Spot", OWC_ORDER), instead of the above
+//     2 tanks, 2 healers, caster, ranged, a MNK (M2) and another melee: players
+//     > 5y off their conga spot ("Monitor Layout: Off the Spot", OWC_ORDER, by
+//     slot from sheet.ts TOP_CONGA), instead of the above
 //   ffxiv-top3-hello-world Raid  empty tower, uncleansed defect, timeout,
 //     missed requirement, early break or resolution killing 3+, a lone stack
 //     owner's death, two rots (red + blue) on one player at once
@@ -321,12 +322,14 @@
 //   tank/DNC order is coded; the rest of the order is not.
 //   THIS STATIC (user, 2026-11-06, WtGX Pull 17 7:22: DRK east as 3rd
 //   non-holder, MNK east late, GNB southwest as 2nd holder; SGE and RPR "on
-//   their spots" are not errors): job order SGE RDM RPR GNB DRK MNK DNC SCH
-//   (no contradiction over Pulls 17, 24, 31, 32). Non-holders fill N, NW, W-N,
+//   their spots" are not errors): slot order H1 R2 M1 MT OT M2 R1 H2 (the
+//   conga; that night SGE RDM RPR GNB DRK MNK DNC SCH; no contradiction over
+//   Pulls 17, 24, 31, 32). Non-holders fill N, NW, W-N,
 //   W-S, S in it; holders (3) the corners NE, SE, SW in it, boss-R frame
 //   (x mirrored for boss L). "Monitor Layout: Off the Spot": more than
-//   OWC_OFF_SPOT (5y) from the spot at the snapshot -1s, only with all eight
-//   jobs in the order and 3 holders; replaces the circle-overlap naming.
+//   OWC_OFF_SPOT (5y) from the spot at the snapshot -1s, only when every slot
+//   has one certain player (monitorOrder) and 3 hold; replaces the
+//   circle-overlap naming.
 //   The living players no cannon picked are no longer named (NAME_UNPICKED
 //   false; user, 2026-11-15, Pull 1 7:25: SCH and MNK "correct", a holder
 //   (DRK) faced its monitor the wrong way, so the cannon cleaved inside; facing
@@ -357,8 +360,8 @@
 //   mechanic Raid.
 // Not built: Critical Error (never failed); raw-damage deaths (Hello
 // World's raidwide, Patch with correct timing, autos); which partner of a
-// tether pair moved (rots use displacement, above); the monitor layout and facing (no
-// NAUR slot model yet, so the nine-cast doubles stay player-less).
+// tether pair moved (rots use displacement, above); monitor facing (not in
+// the log). The monitor layout is built for the user's static only.
 //
 // -- GUIDE-DERIVED MODEL (2026-10-14) --
 // Written before any report was analyzed; VERIFIED AGAINST LOGS above wins.
@@ -664,7 +667,10 @@ import type { PlayerInfo, PlayerEvent } from "@/types/PlayerInfo";
 import type { DeathEvent } from "@/types/DeathEvent";
 import type { PullError, EnemyEvent } from "@/types/PullError";
 import type { ReportedOccurrence } from "@/lib/mechanics/occurrences";
+import { getFFJobAbbr } from "@/lib/ffl-job-data";
 import { interpolatePlayerPosition } from "@/lib/mechanics/player-position";
+import { detectFFRoles } from "@/lib/mechanics/ffxiv/roles";
+import { TOP_CONGA } from "@/lib/mechanics/ffxiv/top/sheet";
 import { kFmt, joinNames, playerError, raidMarker, playerlessMinor, clusterByGap, debuffIntervals, type Interval } from "@/lib/mechanics/wow/common";
 import { DEATH_EVENT_LAG_MS, PREVIEW_AMOUNT, type Life, bodyHit, buildLife, castsOf, uniq, realAmount, allAlive, resetCluster, diedHoldingDamageDown } from "../fru/common";
 
@@ -718,13 +724,22 @@ const OWC_LOADING    = [1003452, 1003453]; // monitor holders, right / left
 const OWC_TANK_SOUTH = 200;
 // This static's full layout (user, 2026-11-06, WtGX Pull 17 7:22: "DRK should
 // have been east, the 3rd non-monitor player; MNK east, late; GNB southwest, the
-// second monitor player"). Job order, derived from clean Pull 24 and dirty 31/32
-// plus Pull 17, no contradiction: SGE RDM RPR GNB DRK MNK DNC SCH. Non-holders
+// second monitor player"). The order is the raid's conga by slot (sheet.ts
+// TOP_CONGA: H1 R2 M1 MT OT M2 R1 H2), derived from clean Pull 24 and dirty
+// 31/32 plus Pull 17, no contradiction. Non-holders
 // fill N, NW, W-N, W-S, S in that order and holders the corners NE, SE, SW (the
 // "boss R" frame, x mirrored for boss L; yalms from the centre). Clean
 // non-holders stand 0.3-3.3y off their spot (Pulls 24, 31); failures 5.0y
 // (Pull 32 MNK, unreviewed), 8.3y (Pull 23 GNB, unreviewed), 18-21y (Pull 17).
-const OWC_ORDER = ["Sage", "Red Mage", "Reaper", "Gunbreaker", "Dark Knight", "Monk", "Dancer", "Scholar"];
+// Keyed by slot since 2026-12-22 (it was eight job names, one of them RPR, so
+// the SAM pulls never used it): mndNDbvQzyW97qTj's six volleys now go through it
+// and put everyone within 4.6y, so no error moved on the 18 reports on disk.
+const OWC_ORDER = TOP_CONGA;
+// roles.ts can't split M1 from M2 in this fight (its signal is a Dancing Mad
+// cast), and the learned conga is cross-pull, out of this detector's reach. The
+// static's M2 has always been the MNK; without exactly one, the layout is off
+// (nbKLdqJkapxmNfzt's SAM + RPR, and every other static's melee pair).
+const OWC_M2_JOB = "Monk";
 const OWC_SPOTS_FREE = [[-1, -19], [-9, -11], [-18, -5], [-18, 5], [-1, 19]];
 const OWC_SPOTS_HOLD = [[10, -9], [10, 9], [-10, 10]];
 const OWC_OFF_SPOT = 5;
@@ -1470,6 +1485,19 @@ function firstPer(errors: PullError[], key: (e: PullError) => string): PullError
 
 const MONITOR_WHY = "Two per side gives everyone one cannon; a player off the layout leaves a side short and someone takes two.";
 
+/** The eight players in OWC_ORDER; undefined unless each slot has one certain player. */
+function monitorOrder(players: PlayerInfo[]): PlayerInfo[] | undefined {
+  const melee = players.filter((p) => p.rangeType === "Melee" && p.role === "DPS");
+  if (players.length !== 8 || melee.length !== 2 || melee.filter((p) => p.className === OWC_M2_JOB).length !== 1) return undefined;
+  if (!["Ranged", "Caster"].every((r) => players.filter((p) => p.role === "DPS" && p.rangeType === r).length === 1)) return undefined;
+  if (!["Tank", "Healer"].every((r) => players.filter((p) => p.role === r).length === 2)) return undefined;
+  const slot = new Map(detectFFRoles(players).map((a) => [a.slot, a.player]));
+  slot.set("M1", melee.find((p) => p.className !== OWC_M2_JOB)!);
+  slot.set("M2", melee.find((p) => p.className === OWC_M2_JOB)!);
+  const order = OWC_ORDER.flatMap((s) => slot.get(s) ?? []);
+  return order.length === 8 ? order : undefined;
+}
+
 /**
  * A player picked twice, all eight alive. Living players no cannon picked
  * stood outside the layout (B66 R2, D24 H2, C17 H1, E27 H2, D42 H1): named.
@@ -1497,10 +1525,10 @@ function detectMonitors(players: PlayerInfo[], life: Life, casts: EnemyEvent[], 
   // the error; those on theirs who got two circles are not.
   const holderOf = (p: PlayerInfo) => OWC_LOADING.some((id) => heldAt(debuffIntervals(p, id), t - 500));
   let layoutChecked = false; // every player placed against the spots and none off one
-  const rank = players.map((p) => OWC_ORDER.indexOf(p.className ?? ""));
-  if (players.length === 8 && rank.every((r) => r >= 0) && new Set(rank).size === 8 && players.filter(holderOf).length === 3) {
+  const order = monitorOrder(players);
+  if (order && players.filter(holderOf).length === 3) {
     const sg = boss.abilityId === 31595 ? 1 : -1;
-    const byRank = (hold: boolean) => players.filter((p) => holderOf(p) === hold).sort((a, b) => OWC_ORDER.indexOf(a.className!) - OWC_ORDER.indexOf(b.className!));
+    const byRank = (hold: boolean) => order.filter((p) => holderOf(p) === hold);
     const off: PullError[] = [];
     for (const [hold, spots] of [[true, OWC_SPOTS_HOLD], [false, OWC_SPOTS_FREE]] as const) {
       byRank(hold).forEach((p, i) => {
@@ -1511,7 +1539,7 @@ function detectMonitors(players: PlayerInfo[], life: Life, casts: EnemyEvent[], 
         if (d <= OWC_OFF_SPOT) return;
         off.push(playerError(p, {
           ruleId: TOP3_MONITOR_RULE_ID, severity: sev, name: "Monitor Layout: Off the Spot",
-          description: `Stood ${d.toFixed(0)}y from ${hold ? "monitor holder" : "non-holder"} spot ${i + 1} of ${spots.length} (${hold ? "holders go NE, SE, SW" : "non-holders N, NW, W-N, W-S, S"} in job order SGE RDM RPR GNB DRK MNK DNC SCH):${outcome}. ${MONITOR_WHY}`,
+          description: `Stood ${d.toFixed(0)}y from ${hold ? "monitor holder" : "non-holder"} spot ${i + 1} of ${spots.length} (${hold ? "holders go NE, SE, SW" : "non-holders N, NW, W-N, W-S, S"} in job order ${order.map((x) => getFFJobAbbr(x.className ?? "")).join(" ")}):${outcome}. ${MONITOR_WHY}`,
           timestamp: t, abilityId: OWC, abilityName: "Oversampled Wave Cannon",
         }));
       });

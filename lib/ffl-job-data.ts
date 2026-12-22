@@ -14,7 +14,16 @@
 //   - FFLogs uses numeric job IDs that correspond to FFXIV's internal ClassJob IDs.
 //   - Source: https://xivapi.com/ClassJob (for ID reference)
 //
-// New jobs added in future patches: add an entry with the new ID below.
+// New jobs added in future patches: add an entry with the new ID below, and
+// a kit in lib/ffxiv-kit.ts once its rules exist (without one the job gets
+// mechanic detection but no damage or mitigation advice).
+//
+// Bastion (tank) and Zephyr (physical ranged) arrive with Evercold,
+// 2027-02-23. UNKNOWN until an Evercold log: FFLogs' subType spelling (the
+// keys below assume the job's name, as for every one-word job) and the
+// numeric ids (not in FF_JOB_BY_ID, never guess them). No abbreviation or
+// icon either: getFFJobAbbr prints the full name and the icon is missing
+// until scripts/download-class-spec-icons.mjs has one.
 //
 // NOTE: FFLogs reports the job on actor objects as a `subType` string (e.g. "WhiteMage")
 // and as a numeric `gameID` in some contexts. The string-keyed lookup (FF_JOB_BY_NAME)
@@ -39,6 +48,7 @@ export const FF_JOB_BY_NAME: Record<string, FFJobInfo> = {
   Warrior:      { name: "Warrior",      role: "Tank",   rangeType: "Melee"  },
   DarkKnight:   { name: "Dark Knight",  role: "Tank",   rangeType: "Melee"  },
   Gunbreaker:   { name: "Gunbreaker",   role: "Tank",   rangeType: "Melee"  },
+  Bastion:      { name: "Bastion",      role: "Tank",   rangeType: "Melee"  }, // Evercold; subType spelling assumed
 
   // ── Healers ───────────────────────────────────────────────────────────────
   WhiteMage:    { name: "White Mage",   role: "Healer", rangeType: "Ranged" },
@@ -58,6 +68,7 @@ export const FF_JOB_BY_NAME: Record<string, FFJobInfo> = {
   Bard:         { name: "Bard",         role: "DPS",    rangeType: "Ranged" },
   Machinist:    { name: "Machinist",    role: "DPS",    rangeType: "Ranged" },
   Dancer:       { name: "Dancer",       role: "DPS",    rangeType: "Ranged" },
+  Zephyr:       { name: "Zephyr",       role: "DPS",    rangeType: "Ranged" }, // Evercold; subType spelling assumed
 
   // ── Magical Ranged DPS ────────────────────────────────────────────────────
   BlackMage:    { name: "Black Mage",   role: "DPS",    rangeType: "Caster" },
@@ -162,6 +173,11 @@ export function getFFJobByName(subType: string): FFJobInfo {
   };
 }
 
+/** Is this a tank? Takes a display name ("Dark Knight") or a subType. */
+export function isFFTankJob(job: string): boolean {
+  return getFFJobByName(job.replace(/\s+/g, "")).role === "Tank";
+}
+
 /**
  * Returns job info for a given numeric FFXIV ClassJob ID.
  * Falls back gracefully if the ID is unrecognised.
@@ -182,9 +198,9 @@ export function getFFJobById(gameId: number): FFJobInfo {
 // specific job order was requested within a DPS category — jobs within the
 // same category simply keep their relative (stable-sort) order.
 //
-// Jobs not listed in a role's priority array (shouldn't happen for current
-// content, but covers legacy/base classes like Gladiator/Conjurer) fall back
-// to the end of that array.
+// Jobs not listed in a role's priority array (legacy/base classes like
+// Gladiator/Conjurer, and Bastion until the user places it) fall back to the
+// end of that array.
 const FF_TANK_PRIORITY = ["Paladin", "Warrior", "Gunbreaker", "DarkKnight"];
 const FF_HEALER_PRIORITY = ["WhiteMage", "Astrologian", "Sage", "Scholar"];
 
@@ -193,7 +209,7 @@ const FF_DPS_CATEGORY: Record<string, number> = {
   Monk: 0, Dragoon: 0, Ninja: 0, Samurai: 0, Reaper: 0, Viper: 0,
   Pugilist: 0, Lancer: 0, Rogue: 0,
   // Physical Ranged (1)
-  Bard: 1, Machinist: 1, Dancer: 1, Archer: 1,
+  Bard: 1, Machinist: 1, Dancer: 1, Zephyr: 1, Archer: 1,
   // Caster / Magical Ranged (2)
   BlackMage: 2, Summoner: 2, RedMage: 2, Pictomancer: 2, BlueMage: 2,
   Arcanist: 2, Thaumaturge: 2,

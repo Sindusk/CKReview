@@ -711,6 +711,9 @@ function inferPlayerTeams(lossesByPlayer: Map<number, number[]>): Map<number, "f
 // h2JvDkntZCaBgmLF, whose pairing the user confirmed directly 2026-08-03
 // ("Azura and Kade got stack ... Azura + partner (Salty)", i.e. WHM ↔ GNB).
 // Every other slot has only ever been seen filled by one job.
+// Kept as job names, not moved to a role, slot or lib/ffxiv-kit.ts: which
+// healer pairs with which tank is this raid's strategy, not part of a kit,
+// and a comp with any other job (Bastion included) has to keep bailing.
 //
 // The burst partner decides TEAM membership only, not who shares your tower:
 // across every report on disk, observed co-soakers matched burst partners on

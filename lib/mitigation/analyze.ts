@@ -4,6 +4,12 @@
 // 1, 3, 4 and 5). Pure: (pull, game) -> MitigationHit[]. Nothing here is a
 // PullError; the result only feeds the Mitigation dialog.
 //
+// A player whose FFXIV kit has no rules yet (an unknown job, or any job from
+// Evercold on until its kit is filled in: lib/ffxiv-kit.ts) is never told
+// what they had free, could add or could drop, here or in findings.ts,
+// plan.ts, tanking.ts and tanking-plan.ts. Damage taken, what was on each
+// hit and its margin are read from the log and stay.
+//
 // ── What a hit is ──────────────────────────────────────────────────────
 // One enemy ability's damage, consecutive events no more than
 // HIT_CLUSTER_GAP_MS apart (the game staggers a hit's events ~45ms per
@@ -101,6 +107,7 @@ import type {
   ActiveMitigation, CatalogEntry, DroppableResult, HitPart, HitTarget, HitVerdict,
   MitigationGame, MitigationHit, MitigationState, PlayerMitigation,
 } from "./types";
+import { unsupportedPlayers } from "../ffxiv-kit";
 import { hitNote } from "./notes";
 import { ineffectiveMisses, reachesPart, type DebuffReach } from "./debuff-reach";
 
@@ -132,7 +139,8 @@ type TargetEvent = { player: PlayerInfo; event: PlayerEvent };
 
 export function analyzePullMitigation(pull: Pull, game: MitigationGame, reach?: DebuffReach): MitigationHit[] {
   const playerNames = new Set(pull.players.map((p) => p.name));
-  const casts = buildCastTimelines(pull.players, game);
+  const unsupported = unsupportedPlayers([pull], "mitigation");
+  const casts = buildCastTimelines(pull.players, game, unsupported);
   const hits: MitigationHit[] = [];
   let sequenceId = 0;
   let lastEnd = -Infinity;
@@ -143,6 +151,7 @@ export function analyzePullMitigation(pull: Pull, game: MitigationGame, reach?: 
     hits.push(buildHit(pull, game, span.cluster, casts, { ...span, sequenceId }, reach));
   }
 
+  if (unsupported.size) for (const hit of hits) hit.unsupported = [...unsupported];
   applySequenceDrops(hits, pull, playerNames, game);
   for (const hit of hits) finishHit(hit, game, reach);
   return hits;
@@ -362,17 +371,20 @@ function joinClusters(clusters: TargetEvent[][]): TargetEvent[][] {
 
 // ── Cast timelines and cooldown simulation ─────────────────────────────
 
-type CastTimeline = { player: PlayerInfo; entry: CatalogEntry; casts: number[] };
+// supported: the player's kit has rules (lib/ffxiv-kit.ts), so their
+// cooldowns can be judged. Without them their casts still name the caster of
+// a mitigation on a hit.
+type CastTimeline = { player: PlayerInfo; entry: CatalogEntry; casts: number[]; supported: boolean };
 
 function entriesForJob(game: MitigationGame, job: string): CatalogEntry[] {
   return game.catalog.filter((e) => e.jobs.includes(job));
 }
 
-function buildCastTimelines(players: PlayerInfo[], game: MitigationGame): CastTimeline[] {
+function buildCastTimelines(players: PlayerInfo[], game: MitigationGame, unsupported: Set<string>): CastTimeline[] {
   const out: CastTimeline[] = [];
   for (const player of players) {
     for (const entry of entriesForJob(game, player.className)) {
-      out.push({ player, entry, casts: playerCasts(player, entry) });
+      out.push({ player, entry, casts: playerCasts(player, entry), supported: !unsupported.has(player.name) });
     }
   }
   return out;
@@ -661,6 +673,7 @@ function buildAvailability(
     let readyMs: number | undefined;
     if (usedByThem && withinDuration) state = "used";
     else if (usedByThem && entry.kind === "shield") state = "used";
+    else if (!tl.supported) continue;  // their cooldowns aren't known: only what was on the hit
     else if (withinDuration && (entry.kind === "bossDebuff" || entry.kind === "partyBuff") && !entry.variableDuration) state = "ineffective";
     else {
       const charges = chargesAt(tl.casts, entry, atMs);
@@ -931,6 +944,12 @@ export function droppableEntry(entry: CatalogEntry | undefined, tankOnly: boolea
   return entry.cooldownMs >= DROP_MIN_COOLDOWN_MS;
 }
 
+/** A mitigation on the hit came from a player whose kit has no rules, or may have (no caster found). */
+export function fromUnsupported(hit: MitigationHit, casters: string[]): boolean {
+  if (!hit.unsupported?.length) return false;
+  return casters.length === 0 || casters.some((c) => hit.unsupported!.includes(c));
+}
+
 /**
  * Greedy droppable set over one hit, or over the same hit in several pulls
  * (the aggregate budgets against the worst of them): what an over hit can
@@ -966,6 +985,7 @@ export function findDroppable(hits: MitigationHit[], game: MitigationGame): Drop
   const tankOnly = usable.every(({ hit }) => hit.tankOnly);
   const removed = new Set<string>();
   const candidates = [...names.keys()].filter((key) => {
+    if (usable.some(({ hit }) => hit.active.some((a) => a.key === key && fromUnsupported(hit, a.casters)))) return false;
     if (!droppableEntry(game.catalog.find((e) => e.key === key), tankOnly)) return false;
     // Skip what had no effect (a % mitigation on an unaspected hit, a
     // shield that absorbed nothing).
