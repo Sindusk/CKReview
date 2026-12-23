@@ -99,7 +99,7 @@ import type {
 } from "@/lib/ffl-client";
 import type { EncounterPhase } from "@/lib/pull-phases";
 import type { ReplayRawEvent } from "@/lib/replay/ffxiv-replay";
-import { PLAYER_BUFF_STATUS_IDS } from "@/lib/damage/ffxiv/buff-stream";
+import { isStreamedPlayerBuff } from "@/lib/damage/ffxiv/buff-stream";
 import { parseActTimestamp, readLogLines } from "./read-lines";
 import { waymarkEventFromLine, type WaymarkEvent } from "@/lib/replay/waymarks";
 
@@ -160,7 +160,6 @@ const JOBS: Record<number, string> = {
   39: "Reaper", 40: "Sage", 41: "Viper", 42: "Pictomancer",
 };
 
-const PLAYER_BUFF_IDS = new Set(PLAYER_BUFF_STATUS_IDS);
 // A landed hit's EffectResult arrives within ~1s; past this the preview is unpaired.
 const PAIR_WINDOW_MS = 4000;
 
@@ -515,7 +514,7 @@ export async function parseActLog(
       } else {
         const e = { ...base, type } as FFLBuffEvent;
         if (!s.friendlyTgt) b.data.enemyBuffEvents.push(e);
-        else if (PLAYER_BUFF_IDS.has(abilityId)) b.data.playerBuffEvents!.push(e);
+        else if (isStreamedPlayerBuff(abilityId, reportStart)) b.data.playerBuffEvents!.push(e);
       }
     }
   }

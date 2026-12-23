@@ -144,7 +144,7 @@ async function main() {
     process.stdout.write(`Fetching ${label}${fight.kill ? ' (kill)' : ''}... `);
 
     const { data, interrupts } = await withRateLimitWait(async () => {
-      const d = await fflClient.fetchFFightData(reportCode, fight, report.masterData.actors, label, true /* skipConsoleDump */,
+      const d = await fflClient.fetchFFightData(reportCode, fight, report.masterData.actors, report.startTime, label, true /* skipConsoleDump */,
         fromMinutes > 0 ? fight.startTime + fromMinutes * 60000 : undefined,
         toMinutes > 0 ? fight.startTime + toMinutes * 60000 : undefined);
       // FFLogs "Interrupts" tab — see lib/ffl-client.ts's fetchFFInterruptsTable

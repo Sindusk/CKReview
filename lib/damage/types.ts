@@ -84,6 +84,8 @@ export type DamageGame = {
   // The level the encounter syncs players to (FFXIV's older ultimates);
   // undefined = the current cap. Cooldowns learned above it aren't judged.
   levelOf?(pull: Pull): number | undefined;
+  // The level the skill data is for: a pull synced to it has its charges.
+  dataLevel?: number;
   // The level an action is learned at (FFXIV: action-levels.ts), for the
   // checks a synced pull can't be judged on (checks.ts learnedAt).
   actionLevel?(actionId: number): number | undefined;

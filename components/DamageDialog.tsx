@@ -29,6 +29,7 @@ import { aggregateDamage, type PlayerDamageAggregate } from "@/lib/damage/aggreg
 import { getDamageContext } from "@/lib/damage/contexts";
 import { moduleNamesFor } from "@/lib/mechanics/module-names";
 import { FFXIV_DAMAGE, GUARANTEED_HIT_STATUS_IDS } from "@/lib/damage/ffxiv/game";
+import { atRulesLevel } from "@/lib/damage/ffxiv/patches";
 import { unsupportedNote, unsupportedPlayers } from "@/lib/ffxiv-kit";
 import { MIN_ESTIMATE_HITS, playerHitRates, reliableRates, sameSyncPlayers } from "@/lib/damage/crit-rates";
 import { critLuck } from "@/lib/damage/crit-luck";
@@ -585,7 +586,7 @@ function PlayerDetail({ summary, analysis, colorFor, iconFor, pull, pulls, unsup
     // report has other rates).
     const same = sameSyncPlayers(pull, pulls, summary.player, FFXIV_DAMAGE);
     const rates = player
-      ? playerHitRates(same, FFXIV_DAMAGE, GUARANTEED_HIT_STATUS_IDS, FFXIV_DAMAGE.levelOf?.(pull) !== undefined) : undefined;
+      ? playerHitRates(same, FFXIV_DAMAGE, GUARANTEED_HIT_STATUS_IDS, !atRulesLevel(pull)) : undefined;
     if (!player || !rates) return undefined;
     // One pull: hidden (its own hits would set the rates it's judged
     // against). Two or more but under the hit threshold: shown as rough.

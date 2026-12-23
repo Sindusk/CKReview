@@ -49,6 +49,10 @@
 //      TRACKED_COOLDOWNS, the mitigation catalog): give them the mode BEFORE
 //      adding an area to an Evolved kit's `rules`, or Reborn advice comes back.
 //   4. lib/ffl-job-data.ts: the new jobs' FFLogs subType and numeric ids.
+//   5. The skill data: an 8.x xivanalysis checkout syncs into xiva-data-8.ts
+//      (and its levels into action-levels-8.ts), so the 7.x tables keep
+//      judging older logs. The rules read the 7.x tables only: have them
+//      pick by patch when the 8.0 rules are written.
 //
 // Self-check: node scripts/check-ffxiv-kit.js
 

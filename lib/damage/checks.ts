@@ -607,7 +607,7 @@ export function checkCooldownDrift(ctx: PlayerCheckContext): DamageFinding[] {
     if (ctx.level !== undefined) {
       if (tracked.minLevel !== undefined && ctx.level < tracked.minLevel) continue;
       if (!tracked.actionIds.some((id) => learnedAt(ctx, id))) continue;
-      if (tracked.charges > 1 && !(tracked.chargesFromLevel !== undefined && ctx.level >= tracked.chargesFromLevel)) continue;
+      if (tracked.charges > 1 && ctx.level < (tracked.chargesFromLevel ?? ctx.game.dataLevel ?? Infinity)) continue;
     }
     const patchHold = ctx.patch !== undefined ? tracked.holdMsOnPatches?.[ctx.patch] : undefined;
     const patchRecast = ctx.patch !== undefined ? tracked.recastOnPatches?.[ctx.patch] : undefined;

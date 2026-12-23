@@ -176,6 +176,7 @@
 //   MIT License; full text in THIRD_PARTY_NOTICES.md.
 
 import { XIVA_ACTIONS as A, XIVA_STATUSES as S } from "../xiva-data";
+import { RULES_LEVEL } from "../patches";
 import type { PlayerEvent, PlayerInfo } from "@/types/PlayerInfo";
 import type { DamageFinding, GaugeTrack, JobCheck } from "../../types";
 import { finding, type PlayerCheckContext } from "../../checks";
@@ -320,7 +321,7 @@ const technical: JobCheck = (ctx) => burstWindowFindings(ctx, {
   // 8k there. Until then each read as its full average minus the filler.
   expected: (c, casts): ExpectedAction[] => [
     ...TECH_EXPECTED.map(([key, count]) => ({ ids: ids(key), count, name: A[key].name, value: replacedGcd(key) })),
-    ...(c.level === undefined
+    ...(c.level === undefined || c.level >= RULES_LEVEL
       ? [{ ids: ids(...SABERS), count: sabersExpected(casts, c.player.casts), name: "Last Dance / Saber Dance",
           value: replacedGcd("SABER_DANCE"), scaled: true, observed: true }] : []),
     { ids: ids("FAN_DANCE_IV"), count: 1, name: "Fan Dance IV" },

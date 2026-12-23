@@ -80,7 +80,7 @@ async function loadFFReferenceClear(input: ReferenceInput): Promise<{ pull: Pull
     ? report.fights.find((f) => f.id === input.fightId)
     : kills[kills.length - 1];
   if (!fight) throw new Error(input.fightId !== undefined ? `Fight ${input.fightId} isn't in ${input.code}.` : `${input.code} has no kill.`);
-  const data = await fetchFFightData(input.code, fight, report.masterData.actors, undefined, true);
+  const data = await fetchFFightData(input.code, fight, report.masterData.actors, report.startTime, undefined, true);
   const abilityMap = buildFFLAbilityMap(report.masterData.abilities);
   return { pull: { ...transformFFightToPull(data, abilityMap, report.code), reportStartedAt: report.startTime }, source: "live" };
 }

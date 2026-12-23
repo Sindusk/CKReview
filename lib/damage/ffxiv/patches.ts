@@ -28,17 +28,17 @@ const PATCHES: [patch: string, startsSec: number][] = [
   ["7.3", 1754380800],  // 05/08/25
   ["7.4", 1765872000],  // 16/12/25
   ["7.5", 1777363200],  // 28/04/26
-  // Evercold, announced for 23/02/27. The exact hour isn't known (and an
-  // early-access start, if there is one, would be earlier): 00:00 UTC of
-  // that day until the maintenance end time is published.
-  ["8.0", 1803340800],
+  // Evercold's early access, 19/02/27 (launch is 23/02/27;
+  // na.finalfantasyxiv.com/evercold). The patch is live from early access,
+  // which is what 7.0's row holds too. The hour isn't published: 00:00 UTC.
+  ["8.0", 1802995200],
 ];
 
 /** The first Evercold patch: jobs have a Reborn and an Evolved mode from here (lib/ffxiv-kit.ts). */
 export const EVERCOLD_PATCH = "8.0";
 const EVERCOLD_START_MS = PATCHES.find(([patch]) => patch === EVERCOLD_PATCH)![1] * 1000;
 
-/** The log started on or after Evercold's launch. A pull with no date counts as before it. */
+/** The log started on or after Evercold's early access. A pull with no date counts as before it. */
 export function isEvercold(pull: Pick<Pull, "reportStartedAt">): boolean {
   return (pull.reportStartedAt ?? 0) >= EVERCOLD_START_MS;
 }
@@ -62,16 +62,36 @@ const SYNC_LEVELS: Record<string, number> = {
   ].map((n) => [n, 90])),
 };
 
+/** The level the rule tables, the skill data and the stat formulas are for. */
+export const RULES_LEVEL = 100;
+const EVERCOLD_CAP = 110;
+
+// Dawntrail's 8-player fights (FFLogs fight names): at the cap until
+// Evercold raises it, synced to 100 in logs from then on.
+const LEVEL_100_FIGHTS = new Set([
+  "Futures Rewritten", "Dancing Mad",
+  "Black Cat", "Honey B. Lovely", "Brute Bomber", "Wicked Thunder",
+  "Dancing Green", "Sugar Riot", "Brute Abombinator", "Brute Bombinator", "Howling Blade",
+  "Vamp Fatale", "Red Hot and Deep Blue", "Red Hot / Deep Blue", "The Tyrant", "Lindwurm", "Lindwurm II",
+  "Valigarmanda", "Zoraal Ja", "Queen Eternal", "Zelenia", "Necron", "Doomtrain", "Enuo",
+]);
+
 /**
- * The level the encounter syncs to, or undefined at the current cap. A
- * pull where anyone pressed an action learned above that level was played
- * unsynced (old content can be): judged at the cap.
+ * The level the encounter syncs to, or undefined at the cap of the log's
+ * day. A pull where anyone pressed an action learned above that level was
+ * played unsynced (old content can be): judged at the cap. ACTION_LEVELS
+ * has nothing above 100 yet, so an unsynced level-100 fight isn't noticed.
  */
 export function levelOf(pull: Pull): number | undefined {
-  const level = SYNC_LEVELS[pull.name];
+  const level = SYNC_LEVELS[pull.name] ?? (isEvercold(pull) && LEVEL_100_FIGHTS.has(pull.name) ? 100 : undefined);
   if (level === undefined) return undefined;
   const above = pull.players.some((p) => p.casts.some((c) => (ACTION_LEVELS[c.abilityId] ?? 0) > level));
   return above ? undefined : level;
+}
+
+/** The pull was played at RULES_LEVEL, where the level-100 stat formulas hold. */
+export function atRulesLevel(pull: Pull): boolean {
+  return (levelOf(pull) ?? (isEvercold(pull) ? EVERCOLD_CAP : RULES_LEVEL)) === RULES_LEVEL;
 }
 
 /** The patch live when the log started, or undefined when the date isn't known. */

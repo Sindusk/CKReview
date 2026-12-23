@@ -19,7 +19,7 @@ import {
   type RateLimitStatus,
 } from "./rate-limit";
 import { attachEncounterPhases, type EncounterPhase, type ReportEncounterPhases } from "./pull-phases";
-import { PLAYER_BUFF_FILTER } from "./damage/ffxiv/buff-stream";
+import { playerBuffFilter } from "./damage/ffxiv/buff-stream";
 import { REPLAY_EVENT_FILTER, buildReplayData, type ReplayData, type ReplayMap, type ReplayRawEvent } from "./replay/ffxiv-replay";
 
 const GQL_ENDPOINT = "https://www.fflogs.com/api/v2/user";
@@ -832,7 +832,7 @@ export type FFLFightData = {
   // dataType: All filtered server-side to type="headmarker" or "tether"
   // (tethers since 2026-10-23; older captures hold head markers only).
   headMarkerEvents:  (FFLHeadMarkerEvent | FFLTetherEvent)[];
-  // Friendly Buffs, filtered to PLAYER_BUFF_FILTER. Absent on samples
+  // Friendly Buffs, filtered by playerBuffFilter. Absent on samples
   // fetched before the stream existed.
   playerBuffEvents?: FFLBuffEvent[];
 };
@@ -854,6 +854,7 @@ export async function fetchFFightData(
   reportCode: string,
   fight:      FFLFight,
   actors:     FFLActor[],
+  reportStartedAt: number | undefined, // report.startTime: which buffs are fetched depends on the patch
   logLabel?:  string,      // e.g. from buildFFFightLogLabels — tags console dumps
   skipConsoleDump = false, // true for callers (e.g. scripts/fetch-ff-report.js) that
                             // persist the result themselves
@@ -910,7 +911,7 @@ export async function fetchFFightData(
       headMarkersStart:    cursors.headMarkers,
       headMarkerFilter:    HEAD_MARKER_FILTER,
       playerBuffsStart:    cursors.playerBuffs,
-      playerBuffFilter:    PLAYER_BUFF_FILTER,
+      playerBuffFilter:    playerBuffFilter(reportStartedAt),
     }, false); // per-page dump suppressed — see the single merged dump below
 
     const report = data.reportData.report;

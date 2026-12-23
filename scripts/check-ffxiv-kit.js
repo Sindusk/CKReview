@@ -10,6 +10,9 @@
 //      three players on those jobs (none for them, unchanged mechanics for
 //      all), and dated after Evercold's start (none for anyone). Damage
 //      dealt, deaths, casts and hits stay the same in all three.
+//   4. From early access on: level-100 fights sync to 100 (judged exactly as
+//      at the cap today), new content doesn't use the level-100 stat
+//      formulas, and buffs nobody has listed are fetched.
 //
 // Usage: node scripts/check-ffxiv-kit.js
 
@@ -19,6 +22,7 @@ const kit = requireTsFromRoot('lib/ffxiv-kit.ts');
 const jobs = requireTsFromRoot('lib/ffl-job-data.ts');
 const xiva = requireTsFromRoot('lib/damage/ffxiv/xiva-data.ts');
 const patches = requireTsFromRoot('lib/damage/ffxiv/patches.ts');
+const buffs = requireTsFromRoot('lib/damage/ffxiv/buff-stream.ts');
 const { JOB_CHECKS } = requireTsFromRoot('lib/damage/ffxiv/jobs/index.ts');
 const roles = requireTsFromRoot('lib/mechanics/ffxiv/roles.ts');
 const an = requireTsFromRoot('lib/mitigation/analyze.ts');
@@ -91,6 +95,21 @@ function gate() {
   const zephyr = jobs.getFFJobByName('Zephyr'), bastion = jobs.getFFJobByName('Bastion'), other = jobs.getFFJobByName('SomeFutureJob');
   check('new jobs in the job table', bastion.role === 'Tank' && zephyr.role === 'DPS' && zephyr.rangeType === 'Ranged' && other.role === 'DPS');
   check('no invented numeric ids', !Object.values(jobs.FF_JOB_BY_ID).some((j) => ['Bastion', 'Zephyr'].includes(j.name)));
+
+  // Early access, 2027-02-19.
+  const EVE = Date.UTC(2027, 1, 18, 23), EARLY = Date.UTC(2027, 1, 19, 12);
+  check('8.0 starts with early access', patches.patchOf(pullAt(EVE)) === '7.5' && patches.patchOf(pullAt(EARLY)) === '8.0');
+  const named = (name, t) => ({ ...pullAt(t), name });
+  check('level-100 fights sync to 100 once the cap rises', ['Futures Rewritten', 'Dancing Mad', 'Lindwurm II', 'Enuo'].every((n) =>
+    patches.levelOf(named(n, EVE)) === undefined && patches.levelOf(named(n, EARLY)) === 100)
+    && [EVE, EARLY].every((t) => patches.levelOf(named('The Omega Protocol', t)) === 90) && patches.levelOf(named('Some New Boss', EARLY)) === undefined);
+  check('level-100 stat formulas only at level 100', patches.atRulesLevel(named('Dancing Mad', EVE)) && patches.atRulesLevel(named('Dancing Mad', EARLY))
+    && !patches.atRulesLevel(named('Some New Boss', EARLY)) && !patches.atRulesLevel(named('The Omega Protocol', EVE)));
+  const NEW_STATUS = 1009999, RAMPART = 1001191, NO_MERCY = xiva.XIVA_STATUSES.NO_MERCY.id;
+  const streamed = (id, t) => buffs.isStreamedPlayerBuff(id, t);
+  check('unlisted buffs are fetched from 8.0 on, mitigation never', !streamed(NEW_STATUS, EVE) && streamed(NEW_STATUS, EARLY)
+    && [EVE, EARLY].every((t) => !streamed(RAMPART, t) && streamed(NO_MERCY, t)) && streamed(NO_MERCY, undefined));
+  check('the buff filter follows the date', buffs.playerBuffFilter(EVE).startsWith('ability.id in (') && buffs.playerBuffFilter(EARLY).startsWith('ability.id not in ('));
 }
 
 const JOB_KINDS = new Set(['death', 'penalty']);
@@ -152,6 +171,8 @@ async function realPull() {
   const all = base.players.map((p) => p.name);
   const kept = all.filter((name) => !swapped.has(name));
   const what = (r, who) => [...new Set(who.flatMap((name) => r.advice.get(name) ?? []))].join(', ');
+  const at100 = mod.analyzePullDamage(base, { ...game, levelOf: () => 100 });
+  check('synced to 100 reads the same as at the cap', same({ ...at100, level: undefined }, { ...mod.analyzePullDamage(base, game), level: undefined }));
   check('today: every player gets advice', all.every((name) => n(today, [name]) > 0));
   check('Bastion, Zephyr and an unknown job get none', n(withNew, [...swapped]) === 0, what(withNew, [...swapped]));
   check('their teammates still do', kept.every((name) => n(withNew, [name]) > 0));

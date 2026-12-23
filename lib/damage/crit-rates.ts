@@ -103,8 +103,8 @@ export function sameSyncPlayers(pull: Pull, pulls: Pull[], name: string, game: D
 
 /**
  * The log recorder's real stats when the log has them, else the estimate.
- * `synced`: the pulls are below the cap, where the level-100 stat formulas
- * don't apply, so gear stats are skipped.
+ * `synced`: the pulls weren't played at level 100 (patches.ts atRulesLevel),
+ * where the level-100 stat formulas don't apply, so gear stats are skipped.
  */
 export function playerHitRates(players: PlayerInfo[], game: DamageGame, guaranteedStatusIds: Set<number>, synced = false): HitRates | undefined {
   const stats = synced ? undefined : players.find((p) => p.stats)?.stats;

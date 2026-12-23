@@ -1074,7 +1074,7 @@ export default function Home() {
       validFights,
       FIGHT_FETCH_CONCURRENCY,
       async (fight) => {
-        const fightData = await fetchFFightData(reportCode, fight, report.masterData.actors, fightLogLabels.get(fight.id));
+        const fightData = await fetchFFightData(reportCode, fight, report.masterData.actors, report.startTime, fightLogLabels.get(fight.id));
         completedFights += 1;
         const progress = Math.round(10 + (completedFights / totalFights) * 85);
         setImportProgress(progress);
@@ -1172,7 +1172,7 @@ export default function Home() {
     const newFightData = await mapWithConcurrency(
       newFights,
       FIGHT_FETCH_CONCURRENCY,
-      (fight) => fetchFFightData(reportCode, fight, report.masterData.actors, fightLogLabels.get(fight.id))
+      (fight) => fetchFFightData(reportCode, fight, report.masterData.actors, report.startTime, fightLogLabels.get(fight.id))
     );
 
     // Dated like the full import: patch- and expansion-gated advice reads it.
