@@ -15,6 +15,19 @@
 //
 // Commands:
 //   pulls                          every pull: kill/wipe, length, deaths
+//   clock                          start here on an unknown boss: one row per
+//                                  enemy ability in the order the fight uses
+//                                  them (begincasts, casts, hits, pulls, median
+//                                  first time, median players per resolution,
+//                                  biggest hit, deaths, sources), then the
+//                                  debuffs enemies put on players and the buffs
+//                                  on enemies and adds, the same way
+//   moments <pull> [from] [to]     one pull as a single timeline: casts, hits
+//                                  with who took them, head markers, debuffs
+//                                  gained, enemy buffs, deaths
+//                                  (--skip <re> hides names)
+//   dd                             FFXIV: every Damage Down cause, with counts,
+//                                  pulls and examples (the avoidable table)
 //   sweep [nameRegex]              ability table: stream | type | id | name |
 //                                  count | pulls | sources | targets
 //                                  (--players to include player-cast abilities)
@@ -54,7 +67,9 @@
 //                                  caster#instance, each hit (player#instance,
 //                                  amount, HP% after), auras the player held
 //                                  (--auras <debuffs>), deaths within 4s
-//                                  (--gap ms, default 1500)
+//                                  (--gap ms, default 1500; --at adds where each
+//                                  player stood, in yalms / yards from --center,
+//                                  default 100,100 FFXIV and 0,0 WoW)
 //   nokb                           deaths with no killing blow: last 3 hits
 //                                  before (with HP%), how many no-killing-blow
 //                                  deaths within 10s, seconds to the pull end —
@@ -68,6 +83,8 @@
 // Options (all commands):
 //   --pulls 1,3,5-8   only these pull numbers      --kill   only kills
 //   --boss <substr>   only fights whose name matches (for multi-boss reports)
+//   --jobs            jobs / classes instead of player names (labels match
+//                     pull-errors.js --jobs when --boss picks the same fight)
 
 const fs = require('fs');
 const path = require('path');
@@ -79,12 +96,13 @@ const { buildActorMap, buildAbilityMap, STREAM_KEYS } = require('./lib/load-repo
 const argv = process.argv.slice(2);
 const opts = {};
 const positional = [];
+const FLAGS = new Set(['help', 'kill', 'players', 'names', 'jobs', 'at']); // never take the next word as a value
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   if (a.startsWith('--')) {
     const key = a.slice(2);
     const next = argv[i + 1];
-    if (next === undefined || next.startsWith('--')) opts[key] = true;
+    if (FLAGS.has(key) || next === undefined || next.startsWith('--')) opts[key] = true;
     else { opts[key] = next; i++; }
   } else positional.push(a);
 }
@@ -114,7 +132,21 @@ const meta = JSON.parse(fs.readFileSync(path.join(dir, 'meta.json'), 'utf8'));
 const actors = buildActorMap(meta);
 const abilities = buildAbilityMap(meta);
 const an = (id) => abilities.get(id) ?? `#${id}`;
-const nm = (id) => actors.get(id)?.name ?? (id === -1 ? 'Environment' : `?${id}`);
+let jobLabel = null;
+if (opts.jobs) {
+  const { jobLabels } = require('../.claude/skills/refine-module/tools/job-labels');
+  const inFights = new Set(meta.fights
+    .filter((f) => !opts.boss || (f.name ?? '').toLowerCase().includes(String(opts.boss).toLowerCase()))
+    .flatMap((f) => f.friendlyPlayers ?? []));
+  const players = [...actors].filter(([id, a]) => a.type === 'Player' && inFights.has(id))
+    .map(([, a]) => ({ name: a.name, className: String(a.subType ?? '').replace(/([a-z])([A-Z])/g, '$1 $2') })); // "DarkKnight" -> "Dark Knight"
+  jobLabel = jobLabels([{ players }], game).label;
+}
+const nm = (id) => {
+  const a = actors.get(id);
+  if (!a) return id === -1 ? 'Environment' : `?${id}`;
+  return jobLabel && a.type === 'Player' ? jobLabel(a.name) : a.name;
+};
 const isPlayer = (id) => actors.get(id)?.type === 'Player';
 
 // Pull numbering identical to buildFightLogLabels (per fight name, by start time).
@@ -236,6 +268,117 @@ const commands = {
       console.log(`${p.boss} Pull ${String(p.pullNumber).padEnd(3)} ${P.kill ? 'KILL' : 'wipe'}  ${P.t(P.end).padStart(6)}s  ` +
         `${deaths} deaths  fight ${p.fight?.id ?? '?'}  ${(fs.statSync(p.file).size / 1e6).toFixed(1)}MB`);
     }
+  },
+
+  clock() {
+    const median = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
+    const agg = { ability: new Map(), debuff: new Map(), buff: new Map() };
+    const row = (kind, id, p, ts, source) => {
+      let r = agg[kind].get(id);
+      if (!r) agg[kind].set(id, r = { begin: 0, cast: 0, hits: 0, first: new Map(), sizes: [], max: 0, deaths: 0, src: new Set() });
+      r.first.set(p.file, Math.min(r.first.get(p.file) ?? Infinity, ts));
+      if (source !== undefined) r.src.add(source);
+      return r;
+    };
+    for (const p of selectedPulls()) {
+      const P = load(p);
+      const at = (e) => (e.timestamp - P.start) / 1000;
+      for (const e of P.enemyCasts) {
+        if (isPlayer(e.sourceID)) continue;
+        const r = row('ability', e.abilityGameID, p, at(e), nm(e.sourceID));
+        if (e.type === 'begincast') r.begin++; else if (e.type === 'cast') r.cast++;
+      }
+      const hits = new Map();
+      for (const e of landedHits(P)) {
+        if (isPlayer(e.sourceID)) continue;
+        if (!hits.has(e.abilityGameID)) hits.set(e.abilityGameID, []);
+        hits.get(e.abilityGameID).push(e);
+      }
+      for (const [id, hs] of hits) {
+        for (const g of cluster(hs, (e) => e.timestamp, 1500)) {
+          const r = row('ability', id, p, at(g[0]), nm(g[0].sourceID));
+          r.hits += g.length;
+          r.sizes.push(new Set(g.map((e) => e.targetID)).size);
+          r.max = Math.max(r.max, ...g.map(amountOf));
+        }
+      }
+      for (const d of P.deaths) {
+        const r = isPlayer(d.targetID) && agg.ability.get(d.killingAbilityGameID);
+        if (r) r.deaths++;
+      }
+      for (const e of P.debuffs) {
+        if (e.type !== 'applydebuff' || !isPlayer(e.targetID) || isPlayer(e.sourceID)) continue;
+        row('debuff', e.abilityGameID, p, at(e), nm(e.sourceID)).hits++;
+      }
+      for (const e of P.enemyBuffs) {
+        if (e.type !== 'applybuff' || isPlayer(e.sourceID)) continue;
+        row('buff', e.abilityGameID, p, at(e), `on ${nm(e.targetID)}`).hits++;
+      }
+    }
+    const mmss = (s) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
+    const sorted = (m) => [...m].map(([id, r]) => ({ id, ...r, t: median([...r.first.values()]) })).sort((a, b) => a.t - b.t);
+    const src = (r) => [...r.src].slice(0, 3).join('/') + (r.src.size > 3 ? '/…' : '');
+    const head = (r) => `${mmss(r.t).padStart(5)} ${String(r.id).padEnd(8)} ${an(r.id).slice(0, 30).padEnd(30)}`;
+    console.log('first ability                                  begin/cast  pulls  players hit (median, range)  biggest  deaths  source');
+    for (const r of sorted(agg.ability)) {
+      const size = r.sizes.length ? `${median(r.sizes)} (${Math.min(...r.sizes)}-${Math.max(...r.sizes)}) x${r.sizes.length}` : '-';
+      console.log(`${head(r)} ${`${r.begin}/${r.cast}`.padEnd(11)} ${String(r.first.size).padEnd(6)} ${size.padEnd(28)} ${(r.max ? k(r.max) : '-').padEnd(8)} ${String(r.deaths || '-').padEnd(7)} ${src(r)}`);
+    }
+    for (const [kind, title] of [['debuff', 'debuffs enemies put on players'], ['buff', 'buffs on enemies and adds']]) {
+      console.log(`\n${title}:`);
+      for (const r of sorted(agg[kind])) console.log(`${head(r)} n=${String(r.hits).padEnd(5)} pulls=${String(r.first.size).padEnd(3)} ${src(r)}`);
+    }
+  },
+
+  moments(pullArg, from = 0, to = Infinity) {
+    const skip = new RegExp(opts.skip || '^(Melee|Auto Attack|attack|Combined DoTs)$', 'i');
+    for (const p of selectedPulls(pullArg)) {
+      const P = load(p);
+      const rows = [];
+      // key groups repeats within 0.6s into one line; who lists the players.
+      const add = (ts, key, who) => {
+        if (ts < P.start + Number(from) * 1000 || ts > P.start + Number(to) * 1000) return;
+        rows.push({ ts, key, who });
+      };
+      const ab = (id) => `${an(id)} (${id})`;
+      for (const e of P.enemyCasts) {
+        if (isPlayer(e.sourceID) || skip.test(an(e.abilityGameID))) continue;
+        if (e.type !== 'begincast' && e.type !== 'cast') continue;
+        add(e.timestamp, `${e.type === 'cast' ? 'cast  ' : 'begin '} ${ab(e.abilityGameID)} by ${nm(e.sourceID)}`, isPlayer(e.targetID) ? `>${nm(e.targetID)}` : null);
+      }
+      for (const e of landedHits(P)) if (!skip.test(an(e.abilityGameID)) && !isPlayer(e.sourceID)) add(e.timestamp, `   hit ${ab(e.abilityGameID)}`, nm(e.targetID));
+      for (const e of P.debuffs) if (e.type === 'applydebuff' && isPlayer(e.targetID) && !isPlayer(e.sourceID)) add(e.timestamp, `   debuff ${ab(e.abilityGameID)}`, nm(e.targetID));
+      for (const e of P.enemyBuffs) if (/^(apply|remove)buff/.test(e.type) && !isPlayer(e.sourceID)) add(e.timestamp, `   ${e.type} ${ab(e.abilityGameID)}`, `${nm(e.targetID)}${e.targetInstance ? '#' + e.targetInstance : ''}`);
+      for (const e of P.headMarkers ?? []) add(e.timestamp, `   head marker ${e.markerID}`, nm(e.targetID ?? e.sourceID));
+      for (const d of P.deaths) if (isPlayer(d.targetID)) add(d.timestamp, `      DEATH: ${d.killingAbilityGameID ? ab(d.killingAbilityGameID) : 'no killing blow'}`, nm(d.targetID));
+      rows.sort((a, b) => a.ts - b.ts);
+      const out = [];
+      for (const r of rows) {
+        const g = out.slice(-8).find((o) => o.key === r.key && r.ts - o.last < 600);
+        if (g) { g.n++; g.last = r.ts; if (r.who) g.who.push(r.who); } else out.push({ ...r, last: r.ts, n: 1, who: r.who ? [r.who] : [] });
+      }
+      console.log(`=== ${p.boss} Pull ${p.pullNumber} (${P.kill ? 'kill' : 'wipe'}, ${P.t(P.end)}s)`);
+      for (const g of out) console.log(`+${P.t(g.ts).padStart(6)} ${g.key}${g.n > 1 ? ` x${g.n}` : ''}${g.who.length ? ` [${g.who.join(', ')}]` : ''}`);
+    }
+  },
+
+  dd() {
+    if (game !== 'ff') { console.error('dd is FFXIV only: WoW has no Damage Down.'); process.exit(1); }
+    const causes = new Map();
+    for (const p of selectedPulls()) {
+      const P = load(p);
+      for (const e of P.debuffs) {
+        if (!isPlayer(e.targetID) || !/^(apply|refresh)debuff/.test(e.type) || !/^Damage Down/i.test(an(e.abilityGameID))) continue;
+        const id = e.extraAbilityGameID ?? 0;
+        if (!causes.has(id)) causes.set(id, { n: 0, pulls: new Set(), eg: [] });
+        const c = causes.get(id);
+        c.n++; c.pulls.add(p.pullNumber); c.eg.push(`P${p.pullNumber} +${P.t(e.timestamp)} ${nm(e.targetID)}`);
+      }
+    }
+    for (const [id, c] of [...causes].sort((a, b) => b[1].n - a[1].n)) {
+      console.log(`${String(id).padEnd(8)} ${(id ? an(id) : 'no cause recorded').slice(0, 30).padEnd(30)} n=${String(c.n).padEnd(4)} pulls=${String(c.pulls.size).padEnd(3)} e.g. ${c.eg.slice(0, 5).join('; ')}`);
+    }
+    if (!causes.size) console.log('No Damage Down in these pulls.');
   },
 
   sweep(nameRe) {
@@ -464,6 +607,11 @@ const commands = {
   resolutions(arg) {
     const ids = abilityIds(arg);
     const auras = opts.auras ? abilityIds(opts.auras) : new Set();
+    const [cx, cy] = String(opts.center ?? (game === 'ff' ? '100,100' : '0,0')).split(',').map(Number);
+    const at = (e) => {
+      const r = e.targetResources ?? e;
+      return opts.at && r.x !== undefined ? ` @${(r.x / 100 - cx).toFixed(1)},${(r.y / 100 - cy).toFixed(1)}` : '';
+    };
     const gap = Number(opts.gap ?? 1500);
     for (const p of selectedPulls()) {
       const P = load(p);
@@ -478,7 +626,7 @@ const commands = {
         const hits = r.map((e) => {
           const hp = e.targetResources?.maxHitPoints ? ` ${Math.round(100 * e.targetResources.hitPoints / e.targetResources.maxHitPoints)}%` : '';
           const a = held(e.targetID, e.timestamp);
-          return `${nm(e.targetID)}#${e.sourceInstance ?? 0}:${k(amountOf(e))}${hp}${a.length ? '[' + a.join('/') + ']' : ''}`;
+          return `${nm(e.targetID)}#${e.sourceInstance ?? 0}:${k(amountOf(e))}${hp}${at(e)}${a.length ? '[' + a.join('/') + ']' : ''}`;
         });
         const died = P.deaths.filter((d) => isPlayer(d.targetID) && d.timestamp >= t0 && d.timestamp <= t1 + 4000).map((d) => `${nm(d.targetID)}(${an(d.killingAbilityGameID)})`);
         console.log(`${p.boss} P${p.pullNumber}${P.kill ? 'K' : ''} +${P.t(t0)} ${an(r[0].abilityGameID)}${targets.length ? ' targets ' + targets.join(',') : ''} | ${hits.join(' ')}${died.length ? ' | DIED ' + died.join(', ') : ''}`);

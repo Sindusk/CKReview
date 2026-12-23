@@ -86,17 +86,34 @@ questions, not a mid-run stop.
 `node scripts/analyze-report.js <code> <command>` (`--help` lists them):
 
 1. `pulls`, `players <pull>`: roster, kills, pull lengths.
-2. `sweep`: every ability ID per stream (cast, begincast, damage, debuff,
-   buff, enemy debuff), with counts, pulls, sources and targets. Map each
-   model term to its real IDs here; the model's IDs are guide or journal
-   links.
-3. `timeline <kill>`: the fight's clock. Every pull runs within ~1s of it
-   for timed fights.
+2. `clock --jobs`: every enemy ability in fight order, with how many
+   players each resolution hits, then the debuffs on players and the buffs
+   on enemies and adds. Map each model term to its real IDs here; the
+   model's IDs are guide or journal links. Read the buff list too: a buff
+   on an add can be the failure itself (Red Hot's Watery Grave). `sweep`
+   splits one name by stream and event type.
+3. `moments <kill> --jobs`: the fight as one timeline (casts, who was
+   hit, head markers, debuffs, deaths). Every pull runs within ~1s of it
+   for timed fights. `timeline` shows casts and kicks only.
 4. `deaths` and `nokb`: what killed people first, pull by pull.
-5. FFXIV: list every Damage Down cause from the debuff's `causeAbilityId`.
-   That is the avoidable-damage table. WoW has no equivalent; use damage
-   that never happens in the kill.
+5. FFXIV: `dd --jobs` lists every Damage Down cause. That is the
+   avoidable-damage table. WoW has no equivalent; use damage that never
+   happens in the kill.
 6. `collapse`: survival after N dead, which sets the cutoff threshold.
+
+**A new boss with no model or no kill** (week one; rehearsed on Red Hot
+and Deep Blue 2026-12-23, results in
+[docs/evercold-rehearsal.md](../../../docs/evercold-rehearsal.md)):
+- Write the model from the log. `clock` gives the mechanics and order;
+  `moments` on the longest pull gives what leads to what; `resolutions
+  <ids> --at --jobs` gives the shape. Put it in the header as LOG-DERIVED,
+  each guess marked open, so guides or a VOD can correct it later.
+- With no kill, the most common player count per resolution is the clean
+  one, once deaths before it are set aside. Check it against the pulls
+  that got furthest.
+- Leave mechanics seen in one or two pulls as notes, not rules.
+- When the first kill arrives, rerun section 7's kill check before
+  anything else.
 
 ## 4. Verify the model, mechanic by mechanic
 
@@ -143,8 +160,13 @@ Find, for each mechanic:
   - avoidable table: Major on Damage Down or death, else Minor;
   - one-bait-per-player overlaps;
   - shared stacks.
-  Gate proximity baits on everyone alive, and drop raise-grace players'
-  baits.
+  With someone it needs dead, a bait moves to another player, so don't
+  blame an owner or an absentee then, and drop raise-grace players' baits.
+  But never skip the whole resolution: name a player hit twice by the
+  living's own baits, and report the hit player-less when the extra copy
+  was a dead player's that moved. Before keeping any gate, count what it
+  drops and open a few (the rehearsal's gate hid 14 resolutions with a
+  player hit twice).
 - **One rule id per responsible group** (exposure: everyone, targeted or
   assigned).
 - **Cutoffs:** every wipe gets one Raid error, emitted only before any
@@ -161,7 +183,10 @@ Find, for each mechanic:
 
 **FFXIV:**
 1. Import and call it in `lib/log-transforms.ts` (`transformFFightToPull`,
-   with `reportedOccurrences`).
+   with `reportedOccurrences`). Head markers are one extra argument
+   (`headMarkers`, as `detectOmegaMFErrors` gets them). Buffs on enemies
+   aren't passed yet: build them there and add an argument when a rule
+   needs one.
 2. Add an entry to `scripts/validate.js` MECHANICS (copy `lindwurm`).
 3. Add the fight name to `COVERED_ENCOUNTERS` in `lib/mechanics/fallback.ts`,
    or its phase ids to `MODULE_PHASES`.
@@ -183,17 +208,24 @@ Find, for each mechanic:
 
 1. Get every pull's output after each change:
    `node .claude/skills/refine-module/tools/pull-errors.js <ff|wow> <code> "<fight>" --summary`.
-   It shows counts per rule, each pull's cutoff and the kill's errors.
-2. Fix until three things hold:
+   It shows counts per rule, each pull's cutoff, the kill's errors, and
+   the unexplained deaths before the cutoff grouped by killing blow.
+2. Fix until four things hold:
    - the kills are near-clean, and anything left in a kill is explained;
    - every wipe has a cutoff (no `NONE: wipe without a cutoff`);
+   - every group of unexplained deaths has been opened. Either a rule now
+     covers it, or the header says why it stays (healing, an earlier hit
+     already called, unknown: then it is a VOD question). A player killed
+     by their own assigned hit is worth a line too. Each group is usually
+     a missing rule, so this is where most of the missed errors are;
    - each rule's sample reads right when you open a few per rule (per-pull
      mode, `--pulls`, `--rule`).
 3. `node scripts/validate.js --check`, scoped as CLAUDE.md's Validation
    fact says (the new module plus any shared file you touched; unscoped
    only for cross-boss code). Existing reports must not change,
    unless a shared file was touched on purpose; read that diff line by
-   line. The new reports show "no baseline". Then
+   line. The new reports show "no baseline" and make the run exit
+   non-zero; that alone isn't a failure. Then
    `node scripts/validate.js --update sampledata/<game>/<code>` for each
    new report, and `npx tsc --noEmit`.
 

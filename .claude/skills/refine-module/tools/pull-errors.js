@@ -71,11 +71,25 @@ function applyCrossPull(imported) {
 }
 
 /**
+ * The error that gave a player the damage-over-time status that killed them:
+ * one on that player up to 3s before the status landed (measured 0-0.7s, Red
+ * Hot's Burns, 2026-12-23), however long the status took to kill.
+ */
+function dotErrorOf(pull, d) {
+  if (!d.killingAbilityGameId) return undefined;
+  const pl = (pull.players ?? []).find((x) => x.name === d.player);
+  const applied = (pl?.debuffs ?? []).filter((x) => x.abilityId === d.killingAbilityGameId &&
+    x.debuffStatus === 'applied' && x.timestamp <= d.timestamp).pop();
+  return applied && pull.errors.find((e) => e.player === d.player && e.timestamp <= d.timestamp && e.timestamp >= applied.timestamp - 3000);
+}
+
+/**
  * Deaths before the cutoff that no error accounts for. Explained: an error on
  * that player, or one naming them (a missed tower's victims; Doom ticks ~3s +
  * log lag), within the 6s before the death event (user, 2026-11-06, Pull 13
  * 0:31: Blaster 5.1s before the death). A no-killing-blow death holding Damage
  * Down is a deliberate reset (user, 2026-11-06, TOP Pull 24 1:59), listed apart.
+ * Also explained: a death to a damage-over-time status (dotErrorOf).
  */
 function splitDeaths(pull, game) {
   const { diedHoldingDamageDown } = game === 'ff' ? requireTsFromRoot('lib/mechanics/ffxiv/fru/common.ts') : {};
@@ -84,6 +98,7 @@ function splitDeaths(pull, game) {
   const unexplained = (pull.deathEvents ?? []).filter((d) => {
     if (cut && d.timestamp - 2000 >= cut.timestamp) return false;
     if (pull.errors.some((e) => (e.player === d.player || e.description.includes(d.player)) && e.timestamp <= d.timestamp && e.timestamp >= d.timestamp - 6000)) return false;
+    if (dotErrorOf(pull, d)) return false;
     const pl = (pull.players ?? []).find((x) => x.name === d.player);
     if (pl && diedHoldingDamageDown && diedHoldingDamageDown(pl, d)) { resetDeaths.push(d); return false; }
     return true;
@@ -117,6 +132,11 @@ if (require.main === module) (async () => {
   const pulls = applyCrossPull(imported);
 
   const chosen = pulls.filter((p) => p.name === boss && (!want || want.has(p.pullNumber)));
+  if (!chosen.length) {
+    console.error(`No pulls named exactly "${boss}"${want ? ' with those numbers' : ''} in ${code}. Fights there: ${[...new Set(pulls.map((p) => p.name))].join(', ') || 'none'}`);
+    process.exitCode = 1;
+    return;
+  }
   const { jobLabels, identity } = require('./job-labels');
   const J = args.includes('--jobs') ? jobLabels(pulls.filter((p) => p.name === boss), game) : identity;
   const who = (name) => (name ? J.label(name) : '(raid)');
@@ -143,6 +163,15 @@ if (require.main === module) (async () => {
     for (const [k, v] of [...byName].sort()) console.log(`${String(v.length).padStart(5)}  ${k}   e.g. ${v.slice(0, 6).join(' ')}`);
     console.log('\nCutoffs:');
     for (const [k, v] of [...cuts].sort((a, b) => b[1].length - a[1].length)) console.log(`${String(v.length).padStart(5)}  ${k}: ${v.join(' ')}`);
+    // What the rules don't account for yet, by what killed: work through these.
+    const blows = new Map();
+    for (const pull of chosen) for (const d of splitDeaths(pull, game).unexplained) {
+      const b = d.killingAbilityGameId ? `${d.cause} (${d.killingAbilityGameId})` : 'no killing blow';
+      blows.set(b, [...(blows.get(b) ?? []), `${pull.pullNumber}@${clock(d.timestamp - 2000)} ${who(d.player)}`]);
+    }
+    const total = [...blows.values()].reduce((n, v) => n + v.length, 0);
+    console.log(`\nUnexplained deaths before the cutoff: ${total}, by killing blow (every one if --all):`);
+    for (const [b, v] of [...blows].sort((x, y) => y[1].length - x[1].length)) console.log(`${String(v.length).padStart(5)}  ${J.sub(b)}: ${v.slice(0, all ? v.length : 8).join(', ')}${!all && v.length > 8 ? ', …' : ''}`);
     return;
   }
   for (const pull of chosen) {

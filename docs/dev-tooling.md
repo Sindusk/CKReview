@@ -169,6 +169,9 @@ regex (`"Caustic Waves"`), and times are seconds from the pull start.
 | Command | Answers |
 |---|---|
 | `pulls` | Which pulls exist, which is the kill, how long, how many deaths |
+| `clock` | A new boss at a glance: every enemy ability in fight order with players hit per resolution, then debuffs on players and buffs on enemies |
+| `moments <pull> [from] [to]` | One pull as a single timeline: casts, who was hit, head markers, debuffs, deaths |
+| `dd` | FFXIV: every Damage Down cause (the avoidable-damage table) |
 | `sweep [nameRe]` | Every boss ability ID by stream and event type, with pull and source counts |
 | `timeline <pull>` | The boss clock: casts, casts that never finished (kicks), key enemy buffs, deaths |
 | `deaths [--mark abilities]` | Every pull's deaths with killing blow and tank/healer tag, beside marker casts |

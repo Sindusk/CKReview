@@ -197,9 +197,11 @@ and delete them from the header.
   skills, statuses and traits we use, once XIVAPI has it (built 2026-12-23,
   tried on 7.0 to 7.58). New boss modules import their basic helpers from
   `lib/mechanics/ffxiv/boss-kit.ts` (2026-12-23; the Arcadion and trial
-  modules use it, the ultimates keep their own). Next: a timed rehearsal of
-  the boss skills on a reviewed boss (Red Hot and Deep Blue), from logs
-  alone, scored against its rulings.
+  modules use it, the ultimates keep their own). A timed
+  rehearsal from logs alone (Red Hot and Deep Blue, 2026-12-23) fixed the
+  survey tools and the build guide:
+  [evercold-rehearsal.md](evercold-rehearsal.md). Its last section lists
+  errors the reviewed module misses, waiting on the user.
 
   No Evolved rotation or charge-waste rules yet: the benchmark doesn't show
   what spends a charge.
