@@ -47,6 +47,7 @@
 //   2. JOB_KITS: an entry per job, mode and patch from the official action
 //      lists. Its `rules` name the areas whose rule tables cover it; an entry
 //      without them gives detection its ids and still withholds advice.
+//      scripts/diff-ff-patch.js lists what 8.0 changed in today's skills.
 //   3. The rule tables themselves are keyed by job name only (JOB_CHECKS,
 //      TRACKED_COOLDOWNS, the mitigation catalog): give them the mode BEFORE
 //      adding an area to an Evolved kit's `rules`, or Reborn advice comes back.

@@ -227,6 +227,11 @@ It loads pulls lazily and keeps three in memory, so narrowing with
   `node scripts/sync-action-levels.js` (XIVAPI, writes
   `lib/damage/ffxiv/action-levels.ts`; the shell edit gate needs
   `ALLOW_SHELL_EDITS=1` for it).
+- **What a patch changed.** `node scripts/diff-ff-patch.js [from to]`
+  (default: the last 7.x against the latest) compares every skill, status
+  and trait the app uses between two game versions through XIVAPI, names the
+  files that use each changed one, and lists new player actions by job.
+  `--job WAR` for one job. About 10 seconds; run it on patch day.
 - Model and choices: [damage-analysis-plan.md](archive/damage-analysis-plan.md).
 
 ## Damage analysis (WoW)
