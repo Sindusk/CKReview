@@ -191,17 +191,15 @@ and delete them from the header.
 - **Evercold preparation** (options given 2026-12-23; early access
   2027-02-19, launch 02-23, Evolved Mode Live Letter early January).
   Launch-day fixes done 2026-12-23: 8.0's start date, unlisted buffs
-  fetched, level-100 sync, 7.x skill data kept apart. Next, in order:
-  1. Reborn / Evolved from casts at `kitModeOf`'s marked line: a classic
-     combo id means Reborn, an id from `sampledata/datamining/`'s reports
-     means Evolved, neither stays unknown. Unproven until an 8.0 log: that
-     FFLogs logs the ids the benchmark has.
-  2. A patch comparison script: every action and status id we use, 7.5
+  fetched, level-100 sync, 7.x skill data kept apart. Reborn / Evolved is
+  read from casts (`lib/ffxiv-mode.ts`, 2026-12-23): check it on the first
+  8.0 log. Next, in order:
+  1. A patch comparison script: every action and status id we use, 7.5
      against 8.0 (name, recast, level, tooltip) through XIVAPI's
      `?version=`; try it on 7.4 against 7.5.
-  3. Shared FFXIV module helpers: `buildLife`, `inRaiseGrace` and the like
+  2. Shared FFXIV module helpers: `buildLife`, `inRaiseGrace` and the like
      are copied across 8-20 modules. Baselines must not move.
-  4. A timed rehearsal of the boss skills on a reviewed boss (Red Hot and
+  3. A timed rehearsal of the boss skills on a reviewed boss (Red Hot and
      Deep Blue), from logs alone, scored against its rulings.
 
   No Evolved rotation or charge-waste rules yet: the benchmark doesn't show

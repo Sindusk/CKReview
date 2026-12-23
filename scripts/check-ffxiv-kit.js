@@ -22,6 +22,7 @@ const kit = requireTsFromRoot('lib/ffxiv-kit.ts');
 const jobs = requireTsFromRoot('lib/ffl-job-data.ts');
 const xiva = requireTsFromRoot('lib/damage/ffxiv/xiva-data.ts');
 const patches = requireTsFromRoot('lib/damage/ffxiv/patches.ts');
+const modes = requireTsFromRoot('lib/ffxiv-mode.ts');
 const buffs = requireTsFromRoot('lib/damage/ffxiv/buff-stream.ts');
 const { JOB_CHECKS } = requireTsFromRoot('lib/damage/ffxiv/jobs/index.ts');
 const roles = requireTsFromRoot('lib/mechanics/ffxiv/roles.ts');
@@ -87,10 +88,29 @@ function registry() {
 
 function gate() {
   check('Evercold starts at its own patch', patches.patchOf(pullAt(AFTER)) === patches.EVERCOLD_PATCH && patches.patchOf(pullAt(BEFORE)) === '7.5');
-  check('modes', kit.kitModeOf(pullAt(BEFORE), { className: 'Warrior' }) === 'reborn'
-    && kit.kitModeOf(pullAt(AFTER), { className: 'Warrior' }) === 'unknown' && kit.kitModeOf(pullAt(AFTER), { className: 'Bastion' }) === 'evolved');
-  check('no job is supported after Evercold yet', Object.values(jobs.FF_JOB_BY_NAME).every((j) => kit.unsupportedKit(pullAt(AFTER), { className: j.name }, 'damage')
-    && kit.unsupportedKit(pullAt(AFTER), { className: j.name }, 'mitigation')));
+  const pressed = (className, ...ids) => ({ className, casts: ids.map((abilityId) => ({ abilityId })) });
+  const modeAt = (t, player) => kit.kitModeOf(pullAt(t), player);
+  const HEAVY_SWING = 31, EVOLVED_WAR = 45309, EVOLVED_PLD = 43481, RAMPART_CAST = 7531;
+  check('modes before Evercold and of the new jobs', modeAt(BEFORE, pressed('Warrior', EVOLVED_WAR)) === 'reborn' && modeAt(AFTER, pressed('Bastion')) === 'evolved');
+  check('modes from casts', modeAt(AFTER, pressed('Warrior', RAMPART_CAST, HEAVY_SWING)) === 'reborn' && modeAt(AFTER, pressed('Warrior', RAMPART_CAST, EVOLVED_WAR)) === 'evolved');
+  check('undecided casts stay unknown', [pressed('Warrior'), pressed('Warrior', RAMPART_CAST), pressed('Warrior', HEAVY_SWING, EVOLVED_WAR),
+    pressed('Warrior', EVOLVED_PLD), pressed('White Mage', 125), pressed('SomeFutureJob', HEAVY_SWING)].every((p) => modeAt(AFTER, p) === 'unknown'));
+  const classicIds = new Set(Object.values(xiva.XIVA_ACTIONS).map((a) => a.id)), seen = new Map(), badIds = [];
+  for (const [job, ids] of modes.MODE_IDS) {
+    if (ids.reborn.size < 10 || ids.evolved.size < 9) badIds.push(`${job} has too few`);
+    for (const id of ids.evolved) {
+      if (classicIds.has(id) || !(id >= 43000)) badIds.push(`${job} ${id} is classic`);
+      if (seen.has(id)) badIds.push(`${id} is ${seen.get(id)}'s and ${job}'s`);
+      seen.set(id, job);
+    }
+  }
+  const twoModes = Object.keys(JOB_CHECKS);
+  check(`mode ids: ${modes.MODE_IDS.size} jobs, ${seen.size} Evolved ids, none shared or classic`, modes.MODE_IDS.size === 21 && twoModes.every((j) => modes.MODE_IDS.has(j)) && badIds.length === 0, badIds.join(', '));
+  check('no raise decides a mode', kit.JOB_KITS.every((k) => k.raises.every((r) => !modes.MODE_IDS.get(k.job)?.reborn.has(r.actionId))));
+  check('no job is supported after Evercold yet', Object.values(jobs.FF_JOB_BY_NAME).every((j) => [[], [HEAVY_SWING], [EVOLVED_WAR]].every((ids) =>
+    ['damage', 'mitigation'].every((area) => kit.unsupportedKit(pullAt(AFTER), pressed(j.name, ...ids), area)))));
+  check('the note names the mode', kit.unsupportedNote([{ ...pullAt(AFTER), players: [pressed('Warrior', HEAVY_SWING), pressed('Paladin', EVOLVED_PLD), pressed('Monk')] }], 'damage')
+    ?.includes('Warrior (Reborn), Paladin (Evolved), Monk.'));
   check('WoW players are never gated', kit.unsupportedKit({ game: 'wow', players: [] }, { className: 'Fire Mage' }, 'damage') === undefined);
   const zephyr = jobs.getFFJobByName('Zephyr'), bastion = jobs.getFFJobByName('Bastion'), other = jobs.getFFJobByName('SomeFutureJob');
   check('new jobs in the job table', bastion.role === 'Tank' && zephyr.role === 'DPS' && zephyr.rangeType === 'Ranged' && other.role === 'DPS');
@@ -171,6 +191,8 @@ async function realPull() {
   const all = base.players.map((p) => p.name);
   const kept = all.filter((name) => !swapped.has(name));
   const what = (r, who) => [...new Set(who.flatMap((name) => r.advice.get(name) ?? []))].join(', ');
+  const lateModes = late.players.map((p) => kit.kitModeOf(late, p));
+  check('the kill dated after Evercold reads as Reborn for everyone', lateModes.every((m) => m === 'reborn'), lateModes.join(' '));
   const at100 = mod.analyzePullDamage(base, { ...game, levelOf: () => 100 });
   check('synced to 100 reads the same as at the cap', same({ ...at100, level: undefined }, { ...mod.analyzePullDamage(base, game), level: undefined }));
   check('today: every player gets advice', all.every((name) => n(today, [name]) > 0));

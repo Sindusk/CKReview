@@ -22,7 +22,7 @@ sampling it.
 | Building a boss module from its research model and logs | the `/build-module` skill |
 | Refining a module with a reviewed log / VOD answers | the `/refine-module` skill; why it's shaped that way and what's next, Evercold included: [docs/refine-process-plan.md](docs/refine-process-plan.md) |
 | A static's priorities, wipe conditions and signals waiting for a second sighting, per fight | `sheet.ts` beside the fight's modules; types in `lib/mechanics/fight-sheet.ts` |
-| FFXIV jobs, invulns, stances and raises; Reborn / Evolved mode (Evercold) | Header of `lib/ffxiv-kit.ts`; test `node scripts/check-ffxiv-kit.js` |
+| FFXIV jobs, invulns, stances and raises; Reborn / Evolved mode (Evercold) | Headers of `lib/ffxiv-kit.ts` and `lib/ffxiv-mode.ts` (which mode a player's casts show); test `node scripts/check-ffxiv-kit.js` |
 | A damage case study of a kill against xivanalysis / WoWAnalyzer feedback | the `/damage-analysis` skill; unfinished studies resume from [docs/damage-case-studies/](docs/damage-case-studies/) |
 | A boss's damage context (pools, checks, holds) | the `/build-fight-context` skill |
 | A fight's top-down replay visuals (one phase or boss at a time) | the `/build-replay` skill; the per-fight contract is the header of `lib/replay/fight-spec.ts` |

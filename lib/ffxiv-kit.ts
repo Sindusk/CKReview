@@ -29,8 +29,9 @@
 // ── Mode and support ───────────────────────────────────────────────────
 // kitModeOf(pull, player) says which mode a player's kit is. Before Evercold
 // (lib/damage/ffxiv/patches.ts isEvercold) every kit is Reborn. From its
-// start, a job that only exists in Evolved is Evolved and every other player
-// is "unknown": how FFLogs marks the mode isn't known yet.
+// start, a job that only exists in Evolved is Evolved; every other player's
+// mode is read from their casts (lib/ffxiv-mode.ts), "unknown" when those
+// don't decide it. How FFLogs marks the mode isn't known yet.
 //
 // unsupportedKit(pull, player, area) returns a "not supported yet" note when
 // the app has no rules for the kit, and undefined when it has. The damage
@@ -40,8 +41,9 @@
 // is "close to today", not the same, so 8.0 needs its own checked entry.
 //
 // ── To fill in for Evercold ────────────────────────────────────────────
-//   1. kitModeOf's marked line, once a log shows how FFLogs tells the modes
-//      apart (or infer it from casts only one mode has).
+//   1. Check the modes read from casts against the first 8.0 log, and if
+//      FFLogs marks the mode itself, read that first (kitModeOf). Every
+//      two-mode player "unknown" means the benchmark ids weren't kept.
 //   2. JOB_KITS: an entry per job, mode and patch from the official action
 //      lists. Its `rules` name the areas whose rule tables cover it; an entry
 //      without them gives detection its ids and still withholds advice.
@@ -59,6 +61,7 @@
 import type { Pull } from "@/types/Pull";
 import type { PlayerInfo } from "@/types/PlayerInfo";
 import { FF_JOB_BY_NAME, type FFJobInfo } from "./ffl-job-data";
+import { modeFromCasts } from "./ffxiv-mode";
 import { FFXIV_MITIGATION_CATALOG } from "./mitigation/ffxiv-catalog";
 import { EVERCOLD_PATCH, isEvercold, patchOf } from "./damage/ffxiv/patches";
 
@@ -172,15 +175,19 @@ export const STANCE_OFF_ACTION_IDS: ReadonlySet<number> = new Set(STANCE_KITS.ma
 // ── Mode and support ───────────────────────────────────────────────────
 
 type KitPull = Pick<Pull, "reportStartedAt">;
-type KitPlayer = Pick<PlayerInfo, "className">;
+type KitPlayer = Pick<PlayerInfo, "className" | "casts">;
 
-/** Which mode a player's kit is in this pull; "unknown" when the log doesn't say. */
+/** Which mode a player's kit is in this pull; "unknown" when their casts don't show it. */
 export function kitModeOf(pull: KitPull, player: KitPlayer): KitMode | "unknown" {
   if (!isEvercold(pull)) return "reborn";
   if (EVOLVED_ONLY.has(player.className)) return "evolved";
-  // FILL IN HERE: read the mode from the log once an Evercold log shows how
-  // FFLogs marks it. Until then no job advice is given.
-  return "unknown";
+  return modeFromCasts(player.className, player.casts);
+}
+
+/** "Warrior (Evolved)"; the bare job before Evercold and when the mode isn't known. */
+function kitLabel(pull: KitPull, player: KitPlayer): string {
+  const mode = isEvercold(pull) ? kitModeOf(pull, player) : "unknown";
+  return mode === "unknown" ? player.className : `${player.className} (${mode === "evolved" ? "Evolved" : "Reborn"})`;
 }
 
 // "7.05" < "7.1" < "8.0": FFXIV patch numbers order as decimals.
@@ -205,10 +212,8 @@ export function kitOf(pull: Pull, player: KitPlayer): JobKit | undefined {
 export function unsupportedKit(pull: Pull, player: KitPlayer, area: KitArea): string | undefined {
   if (pull.game === "wow") return undefined;
   if (kitOf(pull, player)?.rules.includes(area)) return undefined;
-  const mode = kitModeOf(pull, player);
-  const job = player.className;
-  if (mode === "unknown") return `${job} in Evercold is not supported yet: the log doesn't say Reborn or Evolved, and there are no rules for either.`;
-  return `${mode === "evolved" ? `${job} (Evolved)` : job} is not supported yet: there are no rules for this job.`;
+  if (kitModeOf(pull, player) === "unknown") return `${player.className} is not supported here: their casts don't show whether they played Reborn or Evolved.`;
+  return `${kitLabel(pull, player)} is not supported yet: there are no rules for it.`;
 }
 
 /** Names of players in any of `pulls` whose advice in `area` is withheld. */
@@ -218,6 +223,6 @@ export function unsupportedPlayers(pulls: Pull[], area: KitArea): Set<string> {
 
 /** One line for a dialog: which jobs in `pulls` get no advice, or undefined when all do. */
 export function unsupportedNote(pulls: Pull[], area: KitArea): string | undefined {
-  const jobs = [...new Set(pulls.flatMap((pull) => pull.players.filter((p) => unsupportedKit(pull, p, area)).map((p) => p.className)))];
+  const jobs = [...new Set(pulls.flatMap((pull) => pull.players.filter((p) => unsupportedKit(pull, p, area)).map((p) => kitLabel(pull, p))))];
   return jobs.length ? `Not supported yet: ${jobs.join(", ")}. No job advice is given for them.` : undefined;
 }
