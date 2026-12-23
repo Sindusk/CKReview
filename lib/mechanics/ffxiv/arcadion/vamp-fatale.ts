@@ -501,8 +501,12 @@ import type { ReportedOccurrence } from "@/lib/mechanics/occurrences";
 import { angularDistance, compassBearingOf, distanceFromCenter } from "@/lib/mechanics/geometry";
 import { detectFFRoles, type FFRoleSlot } from "@/lib/mechanics/ffxiv/roles";
 import {
-  yd, kFmt, joinNames, playerError, playerlessMinor, raidMarker, rezzedAt, clusterByGap, debuffIntervals,
+  yd, kFmt, joinNames, playerError, playerlessMinor, raidMarker, clusterByGap, debuffIntervals,
 } from "@/lib/mechanics/wow/common";
+import {
+  buildLife, allHitsOf as hitsOf, castsOf, gotDamageDown, uniq, namesOf,
+  DEATH_EVENT_LAG_MS, DIED_FROM_HIT_MS, TANK_ENMITY_LOST_MS, DAMAGE_DOWN, type Hit, type Life,
+} from "@/lib/mechanics/ffxiv/boss-kit";
 
 export const VF_AVOIDABLE_RULE_ID         = "ffxiv-vf-avoidable";
 export const VF_STOMP_BAT_RULE_ID         = "ffxiv-vf-stomp-bat";
@@ -564,7 +568,6 @@ const LAST_LASH           = 46855;
 const UNDEAD_DEATHMATCH   = 45984;
 const DEATHMATCH_TOWER    = 45985;
 const FINALE_ENRAGE       = [45934, 45937];
-const DAMAGE_DOWN         = 1002911;
 const CHAIN_EXPLOSION     = 45987;
 // Raid-wide failures that kill whoever is standing: never another rule's death.
 const RAID_KILLS          = [45965, 45966]; // Barbed Burst, Doornail Explosion
@@ -599,16 +602,10 @@ const AVOIDABLE: Record<number, Avoidable> = {
   45993: BREAKWING, 45995: BREAKWING,
 };
 
-// FFLogs logs the death event ~2.0s after the fatal hit (same as Dancing
-// Mad; README "Lessons from Ultima Kefka").
-const DEATH_EVENT_LAG_MS = 2000;
-const DIED_FROM_HIT_MS   = 3000;
 // 5 dead at once ended every pull within 42s (P9); 4 dead was survived for
 // 87s (P6) — see header.
 const COLLAPSE_DEAD_COUNT = 5;
 const COLLAPSE_END_MS     = 45_000;
-// A tank dead at any point in this window before a Hardcore has lost enmity.
-const TANK_ENMITY_LOST_MS = 30_000;
 // Two Hardcore hits on one tank this close together = both circles on them.
 // Overlap P2: 40ms apart; enlarged follow-up hits: 450-500ms (P1/P5/P11).
 const HARDCORE_DOUBLE_MS = 150;
@@ -642,53 +639,6 @@ function dropSpotDistance(s: { x: number; y: number }, slot: FFRoleSlot): number
 
 // ── shared helpers ──────────────────────────────────────────────────────────
 
-type Hit = { p: PlayerInfo; e: PlayerEvent };
-
-type Life = {
-  alive: (p: PlayerInfo, t: number) => boolean;
-  /** Alive when this hit landed: the fatal hit itself precedes the death event by ~2s. */
-  hitAlive: (p: PlayerInfo, hitT: number) => boolean;
-  diedFrom: (p: PlayerInfo, hitT: number) => DeathEvent | undefined;
-  outIntervals: { p: PlayerInfo; start: number; end: number }[];
-};
-
-function buildLife(players: PlayerInfo[], deaths: DeathEvent[]): Life {
-  const outIntervals: Life["outIntervals"] = [];
-  for (const p of players) {
-    const own = deaths.filter((d) => d.player === p.name).sort((a, b) => a.timestamp - b.timestamp);
-    own.forEach((d, i) => {
-      const next = own[i + 1]?.timestamp ?? Infinity;
-      const end = rezzedAt(p, d.timestamp, next) ?? next - DEATH_EVENT_LAG_MS - 100;
-      outIntervals.push({ p, start: d.timestamp - DEATH_EVENT_LAG_MS - 100, end });
-    });
-  }
-  const alive = (p: PlayerInfo, t: number) => !outIntervals.some((w) => w.p === p && t >= w.start && t < w.end);
-  return {
-    outIntervals,
-    alive,
-    hitAlive: (p, hitT) => alive(p, hitT - 500),
-    diedFrom: (p, hitT) => deaths.find((d) => d.player === p.name && d.timestamp >= hitT && d.timestamp <= hitT + DIED_FROM_HIT_MS),
-  };
-}
-
-function hitsOf(players: PlayerInfo[], ids: number | number[], from = -Infinity, to = Infinity): Hit[] {
-  const set = new Set(Array.isArray(ids) ? ids : [ids]);
-  const out: Hit[] = [];
-  for (const p of players) {
-    for (const e of p.damageTaken) if (set.has(e.abilityId) && e.timestamp >= from && e.timestamp <= to) out.push({ p, e });
-  }
-  return out.sort((a, b) => a.e.timestamp - b.e.timestamp);
-}
-
-const castsOf = (casts: EnemyEvent[], ids: number | number[]) => {
-  const set = new Set(Array.isArray(ids) ? ids : [ids]);
-  return casts.filter((c) => set.has(c.abilityId)).sort((a, b) => a.timestamp - b.timestamp);
-};
-
-function gotDamageDown(p: PlayerInfo, t: number): boolean {
-  return p.debuffs.some((e) => e.abilityId === DAMAGE_DOWN && e.debuffStatus === "applied" && Math.abs(e.timestamp - t) <= 1500);
-}
-
 /**
  * Damage Down already active just before `t` (a new hit only refreshes it).
  * FFLogs logs the refresh as a removal and a fresh application at the hit's
@@ -698,8 +648,6 @@ function hadDamageDown(p: PlayerInfo, t: number): boolean {
   return debuffIntervals(p, DAMAGE_DOWN).some((w) => w.start < t - 100 && w.end >= t - 150);
 }
 
-const uniq = <T,>(xs: T[]) => [...new Set(xs)];
-const namesOf = (ps: PlayerInfo[]) => joinNames(uniq(ps).map((p) => p.name));
 const diedText = (d: DeathEvent | undefined) => (d ? ", and died" : "");
 
 /** Clusters hits by source instance + time: one cluster = one explosion/drop. */

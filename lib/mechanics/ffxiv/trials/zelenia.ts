@@ -468,7 +468,11 @@ import type { PlayerInfo, PlayerEvent } from "@/types/PlayerInfo";
 import type { DeathEvent } from "@/types/DeathEvent";
 import type { PullError, EnemyEvent } from "@/types/PullError";
 import type { ReportedOccurrence } from "@/lib/mechanics/occurrences";
-import { kFmt, joinNames, playerError, playerlessMinor, raidMarker, rezzedAt, clusterByGap, debuffIntervals, RAID_MARKER_SORT_OFFSET_MS } from "@/lib/mechanics/wow/common";
+import { joinNames, playerError, playerlessMinor, raidMarker, clusterByGap, debuffIntervals, RAID_MARKER_SORT_OFFSET_MS } from "@/lib/mechanics/wow/common";
+import {
+  buildLife, hitsOf, castsOf, inRaiseGrace, tankOutRecently, instanceKey, castKey, amountText, uniq, namesOf, byName, isTank,
+  DEATH_EVENT_LAG_MS, DIED_FROM_HIT_MS, type Hit, type Life,
+} from "@/lib/mechanics/ffxiv/boss-kit";
 
 export const ZL_AVOIDABLE_RULE_ID   = "ffxiv-zelenia-avoidable";
 export const ZL_CENTER_RULE_ID      = "ffxiv-zelenia-center";       // Queen's Crusade's center Bleeding
@@ -535,12 +539,7 @@ const AVOIDABLE: Record<number, Avoidable> = {
   43204: { name: "Encircling Thorns", why: "Encircling Thorns tethers a support and a DPS; run apart (~20y) right away to break the vine." },
 };
 
-// FFLogs logs the death event ~2.0s after the fatal hit (README).
-const DEATH_EVENT_LAG_MS = 2000;
-const DIED_FROM_HIT_MS   = 3000;
 const EPISODE_MS         = 3000;
-const RAISE_GRACE_MS     = 10_000;
-const TANK_ENMITY_LOST_MS = 30_000;
 // Escelons' Fall volleys run ~3.1s apart; a longer gap is the next sequence.
 const EF_VOLLEY_GAP_MS   = 4500;
 // Deaths to one moment's mechanics that end the pull: 4+ within 2.5s and the
@@ -560,76 +559,13 @@ const COLLAPSE_END_MS     = 45_000;
 
 // ── shared helpers ──────────────────────────────────────────────────────────
 
-type Hit = { p: PlayerInfo; e: PlayerEvent };
-
-type Life = {
-  alive: (p: PlayerInfo, t: number) => boolean;
-  hitAlive: (p: PlayerInfo, hitT: number) => boolean;
-  diedFrom: (p: PlayerInfo, hitT: number) => DeathEvent | undefined;
-  outIntervals: { p: PlayerInfo; start: number; end: number }[];
-};
-
-function buildLife(players: PlayerInfo[], deaths: DeathEvent[]): Life {
-  const outIntervals: Life["outIntervals"] = [];
-  for (const p of players) {
-    const own = deaths.filter((d) => d.player === p.name).sort((a, b) => a.timestamp - b.timestamp);
-    own.forEach((d, i) => {
-      const next = own[i + 1]?.timestamp ?? Infinity;
-      const end = rezzedAt(p, d.timestamp, next) ?? next - DEATH_EVENT_LAG_MS - 100;
-      outIntervals.push({ p, start: d.timestamp - DEATH_EVENT_LAG_MS - 100, end });
-    });
-  }
-  const alive = (p: PlayerInfo, t: number) => !outIntervals.some((w) => w.p === p && t >= w.start && t < w.end);
-  return {
-    outIntervals,
-    alive,
-    hitAlive: (p, hitT) => alive(p, hitT - 500),
-    diedFrom: (p, hitT) => deaths.find((d) => d.player === p.name && d.timestamp >= hitT && d.timestamp <= hitT + DIED_FROM_HIT_MS),
-  };
-}
-
-/** Hits on living players (a dead body still logs 0-damage hits). */
-function hitsOf(players: PlayerInfo[], life: Life, ids: number | number[]): Hit[] {
-  const set = new Set(Array.isArray(ids) ? ids : [ids]);
-  const out: Hit[] = [];
-  for (const p of players) {
-    for (const e of p.damageTaken) {
-      if (!set.has(e.abilityId) || e.healthBefore === 0) continue;
-      if (life.hitAlive(p, e.timestamp)) out.push({ p, e });
-    }
-  }
-  return out.sort((a, b) => a.e.timestamp - b.e.timestamp);
-}
-
-const castsOf = (casts: EnemyEvent[], ids: number | number[]) => {
-  const set = new Set(Array.isArray(ids) ? ids : [ids]);
-  return casts.filter((c) => set.has(c.abilityId)).sort((a, b) => a.timestamp - b.timestamp);
-};
-
-// Hits this large are FFLogs' unpaired previews of lethal hits (README).
-const PREVIEW_AMOUNT = 1_500_000;
-/** "~120k", or "lethal" when a hit in the set is a lethal preview. */
-const amountText = (es: PlayerEvent[]) => es.some((e) => (e.amount ?? 0) >= PREVIEW_AMOUNT)
-  ? "lethal" : kFmt(es.reduce((s, e) => s + Math.min(e.amount ?? 0, PREVIEW_AMOUNT), 0));
-
-const uniq = <T,>(xs: T[]) => [...new Set(xs)];
-const namesOf = (ps: PlayerInfo[]) => joinNames(uniq(ps).map((p) => p.name));
-const isTank = (p: PlayerInfo) => p.role === "Tank";
-const instanceKey = (e: PlayerEvent) => `${e.abilityId}|${e.source}#${e.sourceInstance}`;
-const castKey = (c: EnemyEvent) => `${c.abilityId}|${c.actorName}#${c.sourceInstance}`;
-const byName = (players: PlayerInfo[], name?: string) => (name ? players.find((p) => p.name === name) : undefined);
 const landed = (e: PlayerEvent) => (e.amount ?? 0) > 0;
 const allAlive = (players: PlayerInfo[], life: Life, t: number) => players.every((p) => life.hitAlive(p, t));
 
 /** Exactly two tanks, both alive and holding enmity at `t` (otherwise targets move as fallout). */
 function tanksHealthy(players: PlayerInfo[], life: Life, t: number): boolean {
   const tanks = players.filter(isTank);
-  return tanks.length === 2 && tanks.every((p) => life.hitAlive(p, t) && !life.outIntervals.some((w) => w.p === p && w.start <= t && w.end >= t - TANK_ENMITY_LOST_MS));
-}
-
-/** Raised within RAISE_GRACE_MS before `t` (or still out at `t`). */
-function inRaiseGrace(life: Life, p: PlayerInfo, t: number): boolean {
-  return !life.hitAlive(p, t) || life.outIntervals.some((w) => w.p === p && w.end <= t && t - w.end < RAISE_GRACE_MS);
+  return tanks.length === 2 && tanks.every((p) => !tankOutRecently(life, p, t));
 }
 
 /** Holding Emblazon's Magic Vulnerability Up at `t`: a rose-marked player. The hit that spreads onto the roses removes it in its own millisecond. */

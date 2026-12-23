@@ -31,6 +31,9 @@ lib/mechanics/
                                 boss's first auto-attack target)
     common.ts                 — general rules for every FFXIV fight, run once per pull
                                 after the boss modules (both healers dead with no raiser)
+    boss-kit.ts               — helpers a boss module imports instead of copying: buildLife,
+                                hitsOf, castsOf, raise / enmity grace, preview amounts, names
+                                (arcadion/ and trials/ use it; no boss's tuning goes in it)
     dancingmad/               — Dancing Mad (Kefka's Return) ultimate
       sheet.ts                — fight sheet (see fight-sheet.ts)
       phase1.ts               — Phase 1 rules (Blizzard III, Tele-Trouncing, Confetti, ...)

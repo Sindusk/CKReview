@@ -625,7 +625,12 @@ import type { PlayerInfo, PlayerEvent } from "@/types/PlayerInfo";
 import type { DeathEvent } from "@/types/DeathEvent";
 import type { PullError, EnemyEvent } from "@/types/PullError";
 import type { ReportedOccurrence } from "@/lib/mechanics/occurrences";
-import { yd, kFmt, sec, joinNames, playerError, playerlessMinor, raidMarker, rezzedAt, clusterByGap, debuffIntervals } from "@/lib/mechanics/wow/common";
+import { yd, kFmt, sec, joinNames, playerError, playerlessMinor, raidMarker, clusterByGap, debuffIntervals } from "@/lib/mechanics/wow/common";
+import {
+  buildLife, hitsOf, castsOf, gotDamageDown, hasAura, inRaiseGrace, tankOutRecently, tanksHealthy,
+  realAmount, uniq, namesOf, isTank, DEATH_EVENT_LAG_MS, DIED_FROM_HIT_MS, PREVIEW_AMOUNT,
+  WALKING_DEAD, WALKING_DEAD_FULL_MS, type Hit, type Life,
+} from "@/lib/mechanics/ffxiv/boss-kit";
 import { angularDistance, facingToCompassBearing } from "@/lib/mechanics/geometry";
 import { detectFFRoles, type FFRoleSlot } from "@/lib/mechanics/ffxiv/roles";
 import { findPlayerPosition, interpolatePlayerPosition } from "@/lib/mechanics/player-position";
@@ -654,10 +659,7 @@ export const TYRANT_FIREBALL_FRONT_RULE_ID = "ffxiv-tyrant-fireball-front";  // 
 // Crown of Arcadia, Raw Steel Trophy (axe/scythe), Trophy Weapons, Meteorain,
 // Flatliner, Ecliptic Stampede: no other fight in the sample set casts these.
 const SIGNATURE           = [46086, 46114, 46115, 46102, 46132, 46143, 46162];
-const DAMAGE_DOWN         = 1002911;
 const FIRE_RES_DOWN       = 1002937; // Great Wall front hit, Meteowrath tethers
-const WALKING_DEAD        = 1000811; // Dark Knight's Living Dead follow-up
-const WALKING_DEAD_FULL_MS = 9500;
 const BURNS               = [1003065, 1003066]; // Stampede lava
 const RAW_STEEL_AXE       = 46091; // shared buster on the top two enmity
 const RAW_STEEL_SCYTHE    = 46095; // one cone per top-two enmity player
@@ -798,9 +800,6 @@ const STACKS: Stack[] = [
     why: "Each Weighty Impact tower needs two players; the four players without fire or a tank tower take them." },
 ];
 
-// FFLogs logs the death event ~2.0s after the fatal hit (README).
-const DEATH_EVENT_LAG_MS = 2000;
-const DIED_FROM_HIT_MS   = 3000;
 // A no-killing-blow death this soon after a knockback hit was thrown off
 // (tower knockbacks off an island: 4.4s, B7 +427.7 and B26 +465.7).
 const FALL_KNOCKBACK_MS  = 5000;
@@ -812,13 +811,8 @@ const CALLED_WIPE_COUNT  = 3;
 const CALLED_WIPE_WINDOW = 10_000;
 const COLLAPSE_DEAD_COUNT = 5;
 const COLLAPSE_END_MS     = 45_000;
-// A tank dead in this window before a buster has lost enmity.
-const TANK_ENMITY_LOST_MS = 30_000;
 // Deaths to one unsoaked tower that end the pull.
 const MASS_DEATHS         = 3;
-// Hits this large are FFLogs' unpaired previews of lethal hits (README):
-// counted as hits, never compared as amounts.
-const PREVIEW_AMOUNT      = 1_500_000;
 // A Cosmic Kiss drop hitting this many players besides its two baiters was
 // dropped on the group (B1 +313.8 and B4 +323.9 hit 4; clean drops hit only
 // their two baiters, with a third player clipped 3 times in 17 pulls).
@@ -845,10 +839,7 @@ const STACK_LEFT_GROUP = 3;
 // With this many dead a stack is doomed anyway: nobody is named for missing it
 // (user, 2026-10-09, A14 +1:40 with three dead).
 const STACK_DOOMED_DEAD = 3;
-// A player raised this recently may still be in their raise grace (immune):
-// baits they draw from where they were raised are bad luck, not an overlap
-// (user, 2026-10-09, A20 +1:46).
-const RAISE_GRACE_MS = 10_000;
+// The kit's RAISE_GRACE_MS came from this fight (user, 2026-10-09, A20 +1:46).
 // Hector spread spots for the axe Raw Steel's Impact circles, absolute arena
 // units (the boss is always centered facing north for both Raw Steels).
 // Medians of the clean resolutions over all three reports, 22-35 per slot.
@@ -894,83 +885,9 @@ const EPISODE_MS          = 3000;
 
 // ── shared helpers ──────────────────────────────────────────────────────────
 
-type Hit = { p: PlayerInfo; e: PlayerEvent };
-
-type Life = {
-  alive: (p: PlayerInfo, t: number) => boolean;
-  hitAlive: (p: PlayerInfo, hitT: number) => boolean;
-  diedFrom: (p: PlayerInfo, hitT: number) => DeathEvent | undefined;
-  outIntervals: { p: PlayerInfo; start: number; end: number }[];
-};
-
-function buildLife(players: PlayerInfo[], deaths: DeathEvent[]): Life {
-  const outIntervals: Life["outIntervals"] = [];
-  for (const p of players) {
-    const own = deaths.filter((d) => d.player === p.name).sort((a, b) => a.timestamp - b.timestamp);
-    own.forEach((d, i) => {
-      const next = own[i + 1]?.timestamp ?? Infinity;
-      const end = rezzedAt(p, d.timestamp, next) ?? next - DEATH_EVENT_LAG_MS - 100;
-      outIntervals.push({ p, start: d.timestamp - DEATH_EVENT_LAG_MS - 100, end });
-    });
-  }
-  const alive = (p: PlayerInfo, t: number) => !outIntervals.some((w) => w.p === p && t >= w.start && t < w.end);
-  return {
-    outIntervals,
-    alive,
-    hitAlive: (p, hitT) => alive(p, hitT - 500),
-    diedFrom: (p, hitT) => deaths.find((d) => d.player === p.name && d.timestamp >= hitT && d.timestamp <= hitT + DIED_FROM_HIT_MS),
-  };
-}
-
-/** Hits on living players (a dead body still logs 0-damage hits). */
-function hitsOf(players: PlayerInfo[], life: Life, ids: number | number[], from = -Infinity, to = Infinity): Hit[] {
-  const set = new Set(Array.isArray(ids) ? ids : [ids]);
-  const out: Hit[] = [];
-  for (const p of players) {
-    for (const e of p.damageTaken) {
-      if (!set.has(e.abilityId) || e.timestamp < from || e.timestamp > to || e.healthBefore === 0) continue;
-      if (life.hitAlive(p, e.timestamp)) out.push({ p, e });
-    }
-  }
-  return out.sort((a, b) => a.e.timestamp - b.e.timestamp);
-}
-
-const castsOf = (casts: EnemyEvent[], ids: number | number[]) => {
-  const set = new Set(Array.isArray(ids) ? ids : [ids]);
-  return casts.filter((c) => set.has(c.abilityId)).sort((a, b) => a.timestamp - b.timestamp);
-};
-
-function gotDamageDown(p: PlayerInfo, t: number): boolean {
-  return p.debuffs.some((e) => e.abilityId === DAMAGE_DOWN && e.debuffStatus === "applied" && Math.abs(e.timestamp - t) <= 1500);
-}
-
-/** The aura was on the player at `t`. */
-function hasAura(p: PlayerInfo, id: number, t: number): boolean {
-  return debuffIntervals(p, id).some((w) => w.start <= t && w.end > t);
-}
-
-const uniq = <T,>(xs: T[]) => [...new Set(xs)];
-const namesOf = (ps: PlayerInfo[]) => joinNames(uniq(ps).map((p) => p.name));
-const isTank = (p: PlayerInfo) => p.role === "Tank";
-const realAmount = (e: PlayerEvent) => ((e.amount ?? 0) >= PREVIEW_AMOUNT ? 0 : e.amount ?? 0);
+/** Not the kit's key: this one leaves the ability out. */
 const instanceKey = (e: PlayerEvent) => `${e.source}#${e.sourceInstance}`;
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
-
-/** A tank whose recent death (or raise) cost them enmity before `t`. */
-function tankOutRecently(life: Life, p: PlayerInfo, t: number): boolean {
-  return !life.hitAlive(p, t) || life.outIntervals.some((w) => w.p === p && w.start <= t && w.end >= t - TANK_ENMITY_LOST_MS);
-}
-
-/** Both tanks alive and holding enmity at `t` (otherwise busters retarget as fallout). */
-function tanksHealthy(players: PlayerInfo[], life: Life, t: number): boolean {
-  const tanks = players.filter(isTank);
-  return tanks.length >= 2 && tanks.every((p) => !tankOutRecently(life, p, t));
-}
-
-/** Raised within RAISE_GRACE_MS before `t` (or still out at `t`). */
-function inRaiseGrace(life: Life, p: PlayerInfo, t: number): boolean {
-  return !life.hitAlive(p, t) || life.outIntervals.some((w) => w.p === p && w.end <= t && t - w.end < RAISE_GRACE_MS);
-}
 
 type Slots = Map<PlayerInfo, FFRoleSlot>;
 

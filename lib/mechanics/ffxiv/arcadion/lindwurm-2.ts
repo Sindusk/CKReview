@@ -616,7 +616,12 @@ import type { PlayerInfo, PlayerEvent } from "@/types/PlayerInfo";
 import type { DeathEvent } from "@/types/DeathEvent";
 import type { PullError, EnemyEvent } from "@/types/PullError";
 import type { ReportedOccurrence } from "@/lib/mechanics/occurrences";
-import { yd, kFmt, sec, joinNames, playerError, playerlessMinor, raidMarker, rezzedAt, clusterByGap, debuffIntervals } from "@/lib/mechanics/wow/common";
+import { yd, kFmt, sec, joinNames, playerError, playerlessMinor, raidMarker, clusterByGap, debuffIntervals } from "@/lib/mechanics/wow/common";
+import {
+  buildLife, hitsOf, castsOf, gotDamageDown, auraEndedNear, inRaiseGrace, tanksHealthy, instanceKey, castKey,
+  realAmount, uniq, namesOf, isTank, DEATH_EVENT_LAG_MS, DIED_FROM_HIT_MS, PREVIEW_AMOUNT, WALKING_DEAD, WALKING_DEAD_FULL_MS,
+  type Hit, type Life,
+} from "@/lib/mechanics/ffxiv/boss-kit";
 import { findPlayerPosition, interpolatePlayerPosition } from "@/lib/mechanics/player-position";
 
 export const LW2_AVOIDABLE_RULE_ID   = "ffxiv-lw2-avoidable";
@@ -642,9 +647,6 @@ const ARCADIA_AFLAME = 46376; // P2's opening raidwide, ~0:16 after engage
 
 // Arcadia Aflame, Replication, Staging, Mutating Cells, Idyllic Dream: P2 only.
 const SIGNATURE        = [46376, 46296, 46305, 46341, 46345];
-const DAMAGE_DOWN      = 1002911;
-const WALKING_DEAD     = 1000811; // Dark Knight's Living Dead follow-up
-const WALKING_DEAD_FULL_MS = 9500;
 const FIRE_RES_DOWN    = 1002937;
 const DARK_RES_DOWN    = 1003323;
 const TOP_TIER_SLAM    = 46302;   // Rep1 fire: a two-player stack from a clone
@@ -762,9 +764,6 @@ const STACKS: Stack[] = [
 // Players resolving their own bait during a stack aren't missing from it.
 const BUSY_IDS = [46311, 48099, 46360, 46308, 46384, 46309, 47329];
 
-// FFLogs logs the death event ~2.0s after the fatal hit (README).
-const DEATH_EVENT_LAG_MS = 2000;
-const DIED_FROM_HIT_MS   = 3000;
 // Mana Burst knockbacks off an island: no-killing-blow deaths 2.2-2.8s after
 // the hit (D16 +6:25, D18 +6:21, E4 +6:15).
 const KNOCKED_OFF_MS     = 4000;
@@ -784,15 +783,11 @@ const MASS_DEATH_MS      = 3000;
 const MASS_DEATH_END_MS  = 60_000;
 // Raidwides and autos never count toward a mass death.
 const NOT_A_MECHANIC     = [0, 46367, 46376, IDYLLIC_DREAM, 46322, 46387, 46388, 46389, ...ARCADIAN_HELL_ENRAGE];
-const TANK_ENMITY_LOST_MS = 30_000;
 const UNSOAKED_DEATHS_MS = 12_000;
 const TOWER_DEATHS       = 3;
-// Hits this large are FFLogs' unpaired previews of lethal hits (README).
-const PREVIEW_AMOUNT     = 1_500_000;
 const STACK_DOOMED_DEAD  = 3;
 // An absent player this close to a stack's center nearly made it.
 const STACK_NEAR_MISS    = 600;
-const RAISE_GRACE_MS     = 10_000;
 // A live Hemorrhagic Projection cast sits on its holder: 0.0-0.1y in the
 // kill (E13 +2:18), 2.0y in B27.
 const CONE_OWNER_MAX     = 300;
@@ -803,56 +798,6 @@ const ELEMENT_HELD_MS    = 1500;
 const DOOM_EXPIRED_MS    = 300;
 
 // ── shared helpers ──────────────────────────────────────────────────────────
-
-type Hit = { p: PlayerInfo; e: PlayerEvent };
-
-type Life = {
-  alive: (p: PlayerInfo, t: number) => boolean;
-  hitAlive: (p: PlayerInfo, hitT: number) => boolean;
-  diedFrom: (p: PlayerInfo, hitT: number) => DeathEvent | undefined;
-  outIntervals: { p: PlayerInfo; start: number; end: number }[];
-};
-
-function buildLife(players: PlayerInfo[], deaths: DeathEvent[]): Life {
-  const outIntervals: Life["outIntervals"] = [];
-  for (const p of players) {
-    const own = deaths.filter((d) => d.player === p.name).sort((a, b) => a.timestamp - b.timestamp);
-    own.forEach((d, i) => {
-      const next = own[i + 1]?.timestamp ?? Infinity;
-      const end = rezzedAt(p, d.timestamp, next) ?? next - DEATH_EVENT_LAG_MS - 100;
-      outIntervals.push({ p, start: d.timestamp - DEATH_EVENT_LAG_MS - 100, end });
-    });
-  }
-  const alive = (p: PlayerInfo, t: number) => !outIntervals.some((w) => w.p === p && t >= w.start && t < w.end);
-  return {
-    outIntervals,
-    alive,
-    hitAlive: (p, hitT) => alive(p, hitT - 500),
-    diedFrom: (p, hitT) => deaths.find((d) => d.player === p.name && d.timestamp >= hitT && d.timestamp <= hitT + DIED_FROM_HIT_MS),
-  };
-}
-
-/** Hits on living players (a dead body still logs 0-damage hits). */
-function hitsOf(players: PlayerInfo[], life: Life, ids: number | number[], from = -Infinity, to = Infinity): Hit[] {
-  const set = new Set(Array.isArray(ids) ? ids : [ids]);
-  const out: Hit[] = [];
-  for (const p of players) {
-    for (const e of p.damageTaken) {
-      if (!set.has(e.abilityId) || e.timestamp < from || e.timestamp > to || e.healthBefore === 0) continue;
-      if (life.hitAlive(p, e.timestamp)) out.push({ p, e });
-    }
-  }
-  return out.sort((a, b) => a.e.timestamp - b.e.timestamp);
-}
-
-const castsOf = (casts: EnemyEvent[], ids: number | number[]) => {
-  const set = new Set(Array.isArray(ids) ? ids : [ids]);
-  return casts.filter((c) => set.has(c.abilityId)).sort((a, b) => a.timestamp - b.timestamp);
-};
-
-function gotDamageDown(p: PlayerInfo, t: number): boolean {
-  return p.debuffs.some((e) => e.abilityId === DAMAGE_DOWN && e.debuffStatus === "applied" && Math.abs(e.timestamp - t) <= 1500);
-}
 
 /**
  * The aura was on the player from at least `heldMs` before `t` until `t`. A
@@ -869,33 +814,6 @@ function heldBefore(p: PlayerInfo, id: number, t: number, heldMs: number): boole
     else merged.push({ ...w });
   }
   return merged.some((w) => w.start <= t - heldMs && w.end >= t - 300);
-}
-
-/** One of the auras ended on the player within [t - before, t + after]. */
-function auraEndedNear(p: PlayerInfo, ids: number[], t: number, before = 1500, after = 300): boolean {
-  return p.debuffs.some((e) => ids.includes(e.abilityId) && e.debuffStatus === "removed" && e.timestamp >= t - before && e.timestamp <= t + after);
-}
-
-const uniq = <T,>(xs: T[]) => [...new Set(xs)];
-const namesOf = (ps: PlayerInfo[]) => joinNames(uniq(ps).map((p) => p.name));
-const isTank = (p: PlayerInfo) => p.role === "Tank";
-const realAmount = (e: PlayerEvent) => ((e.amount ?? 0) >= PREVIEW_AMOUNT ? 0 : e.amount ?? 0);
-const instanceKey = (e: PlayerEvent) => `${e.abilityId}|${e.source}#${e.sourceInstance}`;
-const castKey = (c: EnemyEvent) => `${c.abilityId}|${c.actorName}#${c.sourceInstance}`;
-
-function tankOutRecently(life: Life, p: PlayerInfo, t: number): boolean {
-  return !life.hitAlive(p, t) || life.outIntervals.some((w) => w.p === p && w.start <= t && w.end >= t - TANK_ENMITY_LOST_MS);
-}
-
-/** Both tanks alive and holding enmity at `t` (otherwise busters retarget as fallout). */
-function tanksHealthy(players: PlayerInfo[], life: Life, t: number): boolean {
-  const tanks = players.filter(isTank);
-  return tanks.length >= 2 && tanks.every((p) => !tankOutRecently(life, p, t));
-}
-
-/** Raised within RAISE_GRACE_MS before `t` (or still out at `t`). */
-function inRaiseGrace(life: Life, p: PlayerInfo, t: number): boolean {
-  return !life.hitAlive(p, t) || life.outIntervals.some((w) => w.p === p && w.end <= t && t - w.end < RAISE_GRACE_MS);
 }
 
 /** Players who took a listed avoidable hit within 2s of `t`: already flagged for it. */

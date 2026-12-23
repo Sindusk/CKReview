@@ -630,7 +630,11 @@ import type { PlayerInfo, PlayerEvent } from "@/types/PlayerInfo";
 import type { DeathEvent } from "@/types/DeathEvent";
 import type { PullError, EnemyEvent } from "@/types/PullError";
 import type { ReportedOccurrence } from "@/lib/mechanics/occurrences";
-import { yd, kFmt, sec, joinNames, playerError, playerlessMinor, raidMarker, rezzedAt, clusterByGap, debuffIntervals } from "@/lib/mechanics/wow/common";
+import { yd, kFmt, sec, joinNames, playerError, playerlessMinor, raidMarker, clusterByGap, debuffIntervals } from "@/lib/mechanics/wow/common";
+import {
+  buildLife, allHitsOf as hitsOf, castsOf, gotDamageDown, tankOutRecently, uniq, namesOf, isTank,
+  DEATH_EVENT_LAG_MS, WALKING_DEAD, WALKING_DEAD_FULL_MS, type Hit, type Life,
+} from "@/lib/mechanics/ffxiv/boss-kit";
 import { ARENA_CENTER, angularDistance, compassBearingOf, facingToCompassBearing } from "@/lib/mechanics/geometry";
 import { detectFFRoles, type FFRoleSlot } from "@/lib/mechanics/ffxiv/roles";
 
@@ -657,7 +661,6 @@ export const RHDB_CALLED_WIPE_RULE_ID   = "ffxiv-rhdb-called-wipe";
 // ── IDs (see VERIFIED AGAINST LOGS) ─────────────────────────────────────────
 
 const SIGNATURE           = [46518, 46522, 46520, 46521]; // Hot Impact, Flame Floater, Divers' Dare x2
-const DAMAGE_DOWN         = 1002911;
 const BURNS               = [1003065, 1003066];
 const FIRE_SNAKING        = 1004974;
 const WATER_SNAKING       = 1004975;
@@ -712,8 +715,6 @@ const IMPACT_ZONE_EXPIRY  = 46572; // the Watery Grave's deadline detonation
 const UNMITIGATED_EXPL    = 46565; // Deep Aerial tower left unsoaked
 const OVER_THE_FALLS      = [46588, 46589];
 const SICK_SWELL          = 46540;
-const WALKING_DEAD        = 1000811; // Dark Knight's Living Dead follow-up
-const WALKING_DEAD_FULL_MS = 9500;
 const SICKEST_TAKE_OFF    = 46542;
 
 // Knockbacks: a player dying with no killing blow shortly after one of
@@ -780,9 +781,6 @@ const CLOCK_LAYOUT_MIN = 5;
 // An off-spot player is the cause of an overlap within this angle of it.
 const CLOCK_CONE_REACH = 45;
 
-// FFLogs logs the death event ~2.0s after the fatal hit (README).
-const DEATH_EVENT_LAG_MS = 2000;
-const DIED_FROM_HIT_MS   = 3000;
 // A no-killing-blow death within this of a knockback hit was thrown into
 // the wall (clean examples land 2.1-3.2s after the hit; see header).
 const WALL_KNOCKBACK_MS  = 4500;
@@ -795,8 +793,6 @@ const CALLED_WIPE_WINDOW = 10_000;
 // reached 5 dead ended within 45s.
 const COLLAPSE_DEAD_COUNT = 5;
 const COLLAPSE_END_MS     = 45_000;
-// A tank dead in this window before a buster has lost enmity.
-const TANK_ENMITY_LOST_MS = 30_000;
 // Cutback Blaze's fire lights 3.0-3.3s after its hit; 4+ players starting
 // Burns in this window is the party in the wrong place (clean: 0 in 102 of
 // 139 Cutbacks; group failures caught 4-8 at once).
@@ -808,65 +804,16 @@ const MASS_DEATHS         = 3;
 
 // ── shared helpers ──────────────────────────────────────────────────────────
 
-type Hit = { p: PlayerInfo; e: PlayerEvent };
-
-type Life = {
-  alive: (p: PlayerInfo, t: number) => boolean;
-  hitAlive: (p: PlayerInfo, hitT: number) => boolean;
-  diedFrom: (p: PlayerInfo, hitT: number) => DeathEvent | undefined;
-  outIntervals: { p: PlayerInfo; start: number; end: number }[];
-};
-
-function buildLife(players: PlayerInfo[], deaths: DeathEvent[]): Life {
-  const outIntervals: Life["outIntervals"] = [];
-  for (const p of players) {
-    const own = deaths.filter((d) => d.player === p.name).sort((a, b) => a.timestamp - b.timestamp);
-    own.forEach((d, i) => {
-      const next = own[i + 1]?.timestamp ?? Infinity;
-      const end = rezzedAt(p, d.timestamp, next) ?? next - DEATH_EVENT_LAG_MS - 100;
-      outIntervals.push({ p, start: d.timestamp - DEATH_EVENT_LAG_MS - 100, end });
-    });
-  }
-  const alive = (p: PlayerInfo, t: number) => !outIntervals.some((w) => w.p === p && t >= w.start && t < w.end);
-  return {
-    outIntervals,
-    alive,
-    hitAlive: (p, hitT) => alive(p, hitT - 500),
-    diedFrom: (p, hitT) => deaths.find((d) => d.player === p.name && d.timestamp >= hitT && d.timestamp <= hitT + DIED_FROM_HIT_MS),
-  };
-}
-
-function hitsOf(players: PlayerInfo[], ids: number | number[], from = -Infinity, to = Infinity): Hit[] {
-  const set = new Set(Array.isArray(ids) ? ids : [ids]);
-  const out: Hit[] = [];
-  for (const p of players) {
-    for (const e of p.damageTaken) if (set.has(e.abilityId) && e.timestamp >= from && e.timestamp <= to) out.push({ p, e });
-  }
-  return out.sort((a, b) => a.e.timestamp - b.e.timestamp);
-}
-
-const castsOf = (casts: EnemyEvent[], ids: number | number[]) => {
-  const set = new Set(Array.isArray(ids) ? ids : [ids]);
-  return casts.filter((c) => set.has(c.abilityId)).sort((a, b) => a.timestamp - b.timestamp);
-};
-
-function gotDamageDown(p: PlayerInfo, t: number): boolean {
-  return p.debuffs.some((e) => e.abilityId === DAMAGE_DOWN && e.debuffStatus === "applied" && Math.abs(e.timestamp - t) <= 1500);
-}
-
-/** The aura was on the player at `t` (applied before, not yet removed). */
+/** The aura was on the player at `t` (applied before, not yet removed). Not the kit's: it also counts an aura whose removal never logged. */
 function hasAura(p: PlayerInfo, id: number, t: number): boolean {
   return debuffIntervals(p, id).some((w) => w.start <= t && w.end > t) ||
     p.debuffs.some((e) => e.abilityId === id && e.debuffStatus === "applied" && e.timestamp <= t &&
       !p.debuffs.some((r) => r.abilityId === id && r.debuffStatus === "removed" && r.timestamp > e.timestamp));
 }
 
-const uniq = <T,>(xs: T[]) => [...new Set(xs)];
-const namesOf = (ps: PlayerInfo[]) => joinNames(uniq(ps).map((p) => p.name));
 const diedText = (d: DeathEvent | undefined) => (d ? ", and died" : "");
 const dist = (a: PlayerEvent, b: PlayerEvent) =>
   a.x !== undefined && a.y !== undefined && b.x !== undefined && b.y !== undefined ? Math.hypot(a.x - b.x, a.y - b.y) : undefined;
-const isTank = (p: PlayerInfo) => p.role === "Tank";
 
 /** Hits clustered into resolutions (one volley of a mechanic). */
 function resolutions(players: PlayerInfo[], ids: number[], gapMs = 1500): Hit[][] {
@@ -889,12 +836,8 @@ function instanceOwners(casts: EnemyEvent[], ids: number[], res: Hit[], players:
   }
   return { get: (e) => (e.sourceInstance === undefined ? undefined : out.get(`${e.source}#${e.sourceInstance}`)) };
 }
+/** Not the kit's key: this one leaves the ability out. */
 const instanceKey = (e: PlayerEvent) => `${e.source}#${e.sourceInstance}`;
-
-/** A tank whose recent death (or raise) cost them enmity before `t`. */
-function tankOutRecently(life: Life, p: PlayerInfo, t: number): boolean {
-  return !life.hitAlive(p, t) || life.outIntervals.some((w) => w.p === p && w.start <= t && w.end >= t - TANK_ENMITY_LOST_MS);
-}
 
 // ── plain avoidable hits ────────────────────────────────────────────────────
 

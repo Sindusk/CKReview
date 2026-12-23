@@ -179,7 +179,7 @@ Standing preferences, each learned from a real correction.
     Touching a shared boss helper (e.g. `ffxiv/fru/common.ts`) widens to
     all that boss's reports. Cross-boss code within a game
     (`lib/error-rules.ts`, `player-position.ts`, `wow/common.ts`,
-    rule-meta) widens to `--game ff` / `--game wow`.
+    `ffxiv/boss-kit.ts`, rule-meta) widens to `--game ff` / `--game wow`.
   - **One game at a time** (user, 2026-10-13) for validation, baseline
     recaptures and sample fetches. Both games only after changing shared
     code: log fetching and transforms (`lib/log-transforms.ts`,

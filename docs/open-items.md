@@ -195,11 +195,11 @@ and delete them from the header.
   read from casts (`lib/ffxiv-mode.ts`, 2026-12-23): check it on the first
   8.0 log. `node scripts/diff-ff-patch.js` lists what 8.0 changed in the
   skills, statuses and traits we use, once XIVAPI has it (built 2026-12-23,
-  tried on 7.0 to 7.58). Next, in order:
-  1. Shared FFXIV module helpers: `buildLife`, `inRaiseGrace` and the like
-     are copied across 8-20 modules. Baselines must not move.
-  2. A timed rehearsal of the boss skills on a reviewed boss (Red Hot and
-     Deep Blue), from logs alone, scored against its rulings.
+  tried on 7.0 to 7.58). New boss modules import their basic helpers from
+  `lib/mechanics/ffxiv/boss-kit.ts` (2026-12-23; the Arcadion and trial
+  modules use it, the ultimates keep their own). Next: a timed rehearsal of
+  the boss skills on a reviewed boss (Red Hot and Deep Blue), from logs
+  alone, scored against its rulings.
 
   No Evolved rotation or charge-waste rules yet: the benchmark doesn't show
   what spends a charge.

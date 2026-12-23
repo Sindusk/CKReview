@@ -39,7 +39,10 @@ CLAUDE.md's working preferences apply throughout:
    - **FFXIV:** `ffxiv/arcadion/lindwurm-1.ts` or `tyrant.ts`. Entry point
      `detect<Boss>Errors(players, deaths, enemyCasts, occurrences?)`, with
      the generic PERSONAL/STACKS families, avoidable table, falls, called
-     wipe, collapse and enrage.
+     wipe, collapse and enrage. Import the helpers from
+     `ffxiv/boss-kit.ts` (who was alive, hits, casts, raise and enmity
+     grace, amounts, names); don't copy them. A boss that needs a different
+     version writes it in its own module.
    - **WoW:** a `wow/va/*.ts` module plus `wow/common.ts`. Entry point
      `detect<Boss>Errors(ctx: WowPullContext)`, with `pullOverMarker` for
      the generic cutoff.

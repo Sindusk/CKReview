@@ -505,7 +505,11 @@ import type { DeathEvent } from "@/types/DeathEvent";
 import type { PullError, EnemyEvent } from "@/types/PullError";
 import type { ReportedOccurrence } from "@/lib/mechanics/occurrences";
 import { detectFFRoles } from "@/lib/mechanics/ffxiv/roles";
-import { kFmt, joinNames, playerError, playerlessMinor, raidMarker, rezzedAt, clusterByGap, debuffIntervals, RAID_MARKER_SORT_OFFSET_MS } from "@/lib/mechanics/wow/common";
+import { joinNames, playerError, playerlessMinor, raidMarker, clusterByGap, debuffIntervals, RAID_MARKER_SORT_OFFSET_MS } from "@/lib/mechanics/wow/common";
+import {
+  buildLife, hitsOf, castsOf, deadCount, inRaiseGrace, walkingDeadRanOut, killedBy, instanceKey, castKey, amountText,
+  uniq, namesOf, byName, isTank, DEATH_EVENT_LAG_MS, DIED_FROM_HIT_MS, PREVIEW_AMOUNT, WALKING_DEAD, type Hit, type Life,
+} from "@/lib/mechanics/ffxiv/boss-kit";
 
 export const EN_AVOIDABLE_RULE_ID   = "ffxiv-enuo-avoidable";
 export const EN_CHAINS_RULE_ID      = "ffxiv-enuo-chains";       // moved under Chains of Condemnation
@@ -529,8 +533,6 @@ export const EN_COLLAPSE_RULE_ID    = "ffxiv-enuo-collapse";
 
 // Meteorain, Naught Grows, Meltdown: every pull opens with them.
 const SIGNATURE      = [50049, 49975, 50040];
-const WALKING_DEAD   = 1000811;
-const WALKING_DEAD_FULL_MS = 9500;
 const CHAINS         = 1004562; // Chains of Condemnation: the status and its movement damage share the ID
 const FREEZE         = 1004150; // Deep Freeze: stood still under Freezing Up
 const PETRIFY        = 1003007;
@@ -603,11 +605,7 @@ const SHARES: Share[] = [
     why: "Great Return to Nothing fires one orb line through all eight; everyone lines up behind the tanks." },
 ];
 
-// FFLogs logs the death event ~2.0s after the fatal hit (README).
-const DEATH_EVENT_LAG_MS = 2000;
-const DIED_FROM_HIT_MS   = 3000;
 const EPISODE_MS         = 3000;
-const RAISE_GRACE_MS     = 10_000;
 // With this many dead, a share's, spread's or orb's layout is fallout.
 const DOOMED_DEAD        = 3;
 // Chains of Condemnation ticks ~0.7s apart while its holder moves. One tick
@@ -641,57 +639,6 @@ const COLLAPSE_END_MS     = 45_000;
 
 // ── shared helpers ──────────────────────────────────────────────────────────
 
-type Hit = { p: PlayerInfo; e: PlayerEvent };
-
-type Life = {
-  alive: (p: PlayerInfo, t: number) => boolean;
-  hitAlive: (p: PlayerInfo, hitT: number) => boolean;
-  diedFrom: (p: PlayerInfo, hitT: number) => DeathEvent | undefined;
-  outIntervals: { p: PlayerInfo; start: number; end: number }[];
-};
-
-function buildLife(players: PlayerInfo[], deaths: DeathEvent[]): Life {
-  const outIntervals: Life["outIntervals"] = [];
-  for (const p of players) {
-    const own = deaths.filter((d) => d.player === p.name).sort((a, b) => a.timestamp - b.timestamp);
-    own.forEach((d, i) => {
-      const next = own[i + 1]?.timestamp ?? Infinity;
-      const end = rezzedAt(p, d.timestamp, next) ?? next - DEATH_EVENT_LAG_MS - 100;
-      outIntervals.push({ p, start: d.timestamp - DEATH_EVENT_LAG_MS - 100, end });
-    });
-  }
-  const alive = (p: PlayerInfo, t: number) => !outIntervals.some((w) => w.p === p && t >= w.start && t < w.end);
-  return {
-    outIntervals,
-    alive,
-    hitAlive: (p, hitT) => alive(p, hitT - 500),
-    diedFrom: (p, hitT) => deaths.find((d) => d.player === p.name && d.timestamp >= hitT && d.timestamp <= hitT + DIED_FROM_HIT_MS),
-  };
-}
-
-/** Hits on living players (a dead body still logs 0-damage hits). */
-function hitsOf(players: PlayerInfo[], life: Life, ids: number | number[]): Hit[] {
-  const set = new Set(Array.isArray(ids) ? ids : [ids]);
-  const out: Hit[] = [];
-  for (const p of players) {
-    for (const e of p.damageTaken) {
-      if (!set.has(e.abilityId) || e.healthBefore === 0) continue;
-      if (life.hitAlive(p, e.timestamp)) out.push({ p, e });
-    }
-  }
-  return out.sort((a, b) => a.e.timestamp - b.e.timestamp);
-}
-
-const castsOf = (casts: EnemyEvent[], ids: number | number[]) => {
-  const set = new Set(Array.isArray(ids) ? ids : [ids]);
-  return casts.filter((c) => set.has(c.abilityId)).sort((a, b) => a.timestamp - b.timestamp);
-};
-
-// Hits this large are FFLogs' unpaired previews of lethal hits (README).
-const PREVIEW_AMOUNT = 1_500_000;
-/** "~120k", or "lethal" when a hit in the set is a lethal preview. */
-const amountText = (es: PlayerEvent[]) => es.some((e) => (e.amount ?? 0) >= PREVIEW_AMOUNT)
-  ? "lethal" : kFmt(es.reduce((s, e) => s + (e.amount ?? 0), 0));
 /** The hit before mitigation (README: rebuild it when it's missing). */
 const rawOf = (e: PlayerEvent) => e.unmitigatedAmount ?? ((e.amount ?? 0) + (e.absorbed ?? 0) + (e.overkill ?? 0)) / (e.multiplier || 1);
 const median = (xs: number[]) => {
@@ -699,30 +646,12 @@ const median = (xs: number[]) => {
   return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : 0;
 };
 
-const uniq = <T,>(xs: T[]) => [...new Set(xs)];
-const namesOf = (ps: PlayerInfo[]) => joinNames(uniq(ps).map((p) => p.name));
-const isTank = (p: PlayerInfo) => p.role === "Tank";
 const isDps = (p: PlayerInfo) => p.role !== "Tank" && p.role !== "Healer";
-const instanceKey = (e: PlayerEvent) => `${e.abilityId}|${e.source}#${e.sourceInstance}`;
-const castKey = (c: EnemyEvent) => `${c.abilityId}|${c.actorName}#${c.sourceInstance}`;
-const deadCount = (players: PlayerInfo[], life: Life, t: number) => players.filter((p) => !life.hitAlive(p, t)).length;
-const byName = (players: PlayerInfo[], name?: string) => (name ? players.find((p) => p.name === name) : undefined);
-
-/** Raised within RAISE_GRACE_MS before `t` (or still out at `t`). */
-function inRaiseGrace(life: Life, p: PlayerInfo, t: number): boolean {
-  return !life.hitAlive(p, t) || life.outIntervals.some((w) => w.p === p && w.end <= t && t - w.end < RAISE_GRACE_MS);
-}
 
 /** Took a listed avoidable hit within 2s of `t`: already flagged for it. */
 function inAvoidable(p: PlayerInfo, t: number): boolean {
   return p.damageTaken.some((e) => AVOIDABLE[e.abilityId] && Math.abs(e.timestamp - t) <= 2000 && (e.amount ?? 0) > 0);
 }
-
-const killedBy = (life: Life, res: Hit[], p: PlayerInfo, ids: number[]) => {
-  const last = res.filter((h) => h.p === p).pop()?.e.timestamp;
-  const d = last !== undefined ? life.diedFrom(p, last) : undefined;
-  return !!d && ids.includes(d.killingAbilityGameId);
-};
 
 // ── plain avoidable hits ────────────────────────────────────────────────────
 
@@ -1148,11 +1077,6 @@ function detectFlares(players: PlayerInfo[], life: Life, occurrences?: ReportedO
 }
 
 // ── deaths with no killing blow ─────────────────────────────────────────────
-
-function walkingDeadRanOut(p: PlayerInfo, d: DeathEvent): boolean {
-  const hitT = d.timestamp - DEATH_EVENT_LAG_MS;
-  return debuffIntervals(p, WALKING_DEAD).some((w) => Math.abs(w.end - hitT) <= 1500 && w.end - w.start >= WALKING_DEAD_FULL_MS);
-}
 
 /** A death right after a listed hit is that hit's error (a lone orb launches its soaker off the edge ~2.3s later). */
 const OWNED_DEATH_IDS = new Set([BURST, VIOLENT_BURST, FLARE, CHAINS, MELTDOWN_SPREAD, AIRY, DENSE, CONE]);
