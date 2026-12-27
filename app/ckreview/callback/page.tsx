@@ -15,11 +15,11 @@ import { useEffect, useState } from "react";
 import { useRouter }           from "next/navigation";
 import { exchangeCodeForTokens } from "@/lib/log-auth";
 
-type Status = "exchanging" | "success" | "error";
+import LogConnectionStatus, { type ConnectionStatus } from "@/components/LogConnectionStatus";
 
 export default function WCLCallbackPage() {
   const router = useRouter();
-  const [status,  setStatus]  = useState<Status>("exchanging");
+  const [status,  setStatus]  = useState<ConnectionStatus>("exchanging");
   const [message, setMessage] = useState("");
 
   useEffect(() => {
@@ -52,88 +52,11 @@ export default function WCLCallbackPage() {
   }, [router]);
 
   return (
-    <div
-      style={{
-        height:          "100vh",
-        display:         "flex",
-        flexDirection:   "column",
-        alignItems:      "center",
-        justifyContent:  "center",
-        backgroundColor: "#0a0a0a",
-        color:           "white",
-        gap:             "16px",
-        fontFamily:      "Arial, Helvetica, sans-serif",
-      }}
-    >
-      {status === "exchanging" && (
-        <>
-          <Spinner />
-          <p style={{ color: "#888", fontSize: "14px" }}>
-            Connecting to WarcraftLogs…
-          </p>
-        </>
-      )}
-
-      {status === "success" && (
-        <>
-          <span style={{ fontSize: "36px" }}>✅</span>
-          <p style={{ color: "#4ade80", fontSize: "16px", fontWeight: 600 }}>
-            Connected to WarcraftLogs
-          </p>
-          <p style={{ color: "#555", fontSize: "13px" }}>Redirecting…</p>
-        </>
-      )}
-
-      {status === "error" && (
-        <>
-          <span style={{ fontSize: "36px" }}>❌</span>
-          <p style={{ color: "#f87171", fontSize: "16px", fontWeight: 600 }}>
-            Authentication failed
-          </p>
-          <p
-            style={{
-              color:     "#888",
-              fontSize:  "13px",
-              maxWidth:  "480px",
-              textAlign: "center",
-            }}
-          >
-            {message}
-          </p>
-          <button
-            onClick={() => router.replace("/")}
-            style={{
-              marginTop:       "8px",
-              padding:         "8px 20px",
-              backgroundColor: "#2563eb",
-              color:           "white",
-              border:          "none",
-              borderRadius:    "6px",
-              cursor:          "pointer",
-              fontWeight:      600,
-            }}
-          >
-            Back to CK Review
-          </button>
-        </>
-      )}
-    </div>
-  );
-}
-
-function Spinner() {
-  return (
-    <div
-      style={{
-        width:        "36px",
-        height:       "36px",
-        border:       "3px solid #333",
-        borderTop:    "3px solid #3b82f6",
-        borderRadius: "50%",
-        animation:    "spin 0.8s linear infinite",
-      }}
-    >
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-    </div>
+    <LogConnectionStatus
+      provider="Warcraft Logs"
+      status={status}
+      message={message}
+      onBack={() => router.replace("/")}
+    />
   );
 }

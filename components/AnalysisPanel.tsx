@@ -1,5 +1,6 @@
 "use client";
 
+import "./review.css";
 import { Fragment, useState } from "react";
 import type { Pull } from "@/types/Pull";
 import type { DeathEvent } from "@/types/DeathEvent";
@@ -11,6 +12,7 @@ import ConfirmDialog from "./ConfirmDialog";
 import AddErrorDialog from "./AddErrorDialog";
 import { SeverityIcon, SEVERITY_COLOR, type SeverityKind } from "./SeverityIcon";
 import { PanelHeader } from "./ui/Panel";
+import { LineGlyph } from "./ui/LineGlyph";
 import { EmptyState } from "./ui/EmptyState";
 import { InfoTip } from "./ui/InfoTip";
 import { moduleNamesFor } from "@/lib/mechanics/module-names";
@@ -198,9 +200,9 @@ function FeedRow({
         // playhead passes the entry.
         ["--ck-accent" as string]: hasPassed ? style.color : style.color + "55",
         backgroundColor: hovered
-          ? `color-mix(in srgb, ${style.color} 10%, rgba(22,26,30,0.95))`
+          ? `color-mix(in srgb, ${style.color} 10%, var(--ck-bg-card-hi))`
           : hasPassed
-            ? `color-mix(in srgb, ${style.color} 7%, rgba(16,19,22,0.9))`
+            ? `color-mix(in srgb, ${style.color} 7%, var(--ck-bg-card))`
             : undefined,
       }}
     >
@@ -225,8 +227,8 @@ function FeedRow({
         style={{ opacity: hasPassed ? 1 : 0.3, transition: "opacity 0.3s" }}
       />
 
-      <div style={{ flex: 1, minWidth: 0, display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "8px" }}>
-        <div style={{ minWidth: 0, flex: 1 }}>
+      <div className="ck-entry__content">
+        <div className="ck-entry__details">
           <div style={{ display: "flex", alignItems: "center", gap: "5px", flexWrap: "wrap" }}>
             {specIcon && (
               <img
@@ -240,7 +242,7 @@ function FeedRow({
             )}
             <span
               style={{
-                color: hasPassed ? cls : "#a3a3a3",
+                color: hasPassed ? cls : "var(--ck-text-2)",
                 fontWeight: 600,
                 fontSize: "13px",
                 transition: "color 0.3s",
@@ -256,7 +258,7 @@ function FeedRow({
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "4px", marginTop: "2px" }}>
             <TitleIcon src={entry.titleIcon} abilityId={entry.abilityId} game={entry.game} />
-            <div style={{ fontSize: "12px", fontWeight: 500, color: hasPassed ? style.color : "#b3984f", transition: "color 0.3s" }}>
+            <div style={{ fontSize: "12px", fontWeight: 500, color: hasPassed ? style.color : "#d4b878", transition: "color 0.3s" }}>
               {entry.kind === "Death" ? "⚔ " : ""}{entry.title}
             </div>
           </div>
@@ -267,15 +269,15 @@ function FeedRow({
           )}
         </div>
 
-        <div style={{ display: "flex", alignItems: "flex-start", gap: "6px", flexShrink: 0 }}>
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "3px" }}>
+        <div className="ck-entry__actions">
+          <div className="ck-entry__badges">
             {showKindBadge && (
-              <span className="ck-badge" style={{ color: hasPassed ? style.color : "#8a8a8a", fontSize: "10px" }}>
+              <span className="ck-badge" style={{ color: hasPassed ? style.color : "var(--ck-text-3)", fontSize: "10px" }}>
                 {style.label}
               </span>
             )}
             {entry.role && (
-              <span className="ck-badge ck-badge--plain" style={{ color: hasPassed ? roleColor : "#8a8a8a", transition: "color 0.3s" }}>
+              <span className="ck-badge ck-badge--plain" style={{ color: hasPassed ? roleColor : "var(--ck-text-3)", transition: "color 0.3s" }}>
                 {entry.role}
               </span>
             )}
@@ -332,6 +334,7 @@ function TabBar({ value, onChange, counts }: { value: Tab; onChange: (t: Tab) =>
         return (
           <button
             key={tab}
+            aria-pressed={tab === value}
             onClick={() => onChange(tab)}
             className={`ck-tab${tab === value ? " ck-tab--active" : ""}`}
           >
@@ -377,17 +380,10 @@ function StatTabPill({
       className={`ck-stat${clear ? " ck-stat--clear" : ""}${active ? " ck-stat--active" : ""}`}
       style={{ ["--ck-accent" as string]: color }}
     >
-      {icon && (
-        <SeverityIcon
-          kind={icon}
-          size={16}
-          color={color}
-          style={{ flexShrink: 0, opacity: active ? 1 : 0.75 }}
-        />
-      )}
-      <span style={{ minWidth: 0 }}>
-        <span className="ck-stat__label" style={active ? { color: "var(--ck-text-2)" } : undefined}>{label}</span>
-        <span className="ck-stat__value" style={{ color }}>{value}</span>
+      <span className="ck-stat__label">{label}</span>
+      <span className="ck-stat__value" style={{ color }}>
+        {icon && <SeverityIcon kind={icon} size={15} color={color} style={{ opacity: active ? 1 : 0.8 }} />}
+        {value}
       </span>
     </button>
   );
@@ -414,7 +410,7 @@ export default function AnalysisPanel({ pull, playbackTimeMs, onSeekToTime, onCa
   if (!pull) {
     return (
       <div style={{ height: "100%", display: "flex", flexDirection: "column", overflow: "hidden" }}>
-        <PanelHeader title="Pull Review" />
+        <PanelHeader glyph="clipboard" title="Pull Review" />
         <EmptyState glyph="clipboard" title="No pull selected">
           Select a pull from the list to see its timeline, mechanics and errors.
         </EmptyState>
@@ -491,21 +487,21 @@ export default function AnalysisPanel({ pull, playbackTimeMs, onSeekToTime, onCa
     ? feed.findIndex((e) => cutoff !== null && e.timestamp > cutoff)
     : -1;
 
-  const emptyState: Record<Tab, { icon: string; text: string; color: string }> = {
-    Overall: { icon: "✨", text: "No deaths or errors this pull", color: "#4ade80" },
-    Deaths:  { icon: "✨", text: "No deaths this pull", color: "#4ade80" },
-    Review:  { icon: "✨", text: "No raid or major errors this pull", color: "#4ade80" },
-    Raid:    { icon: "✨", text: "No raid-wide errors this pull", color: "#4ade80" },
-    Major:   { icon: "✨", text: "No major errors this pull", color: "#4ade80" },
-    Minor:   { icon: "✨", text: "No minor errors this pull", color: "#4ade80" },
+  const emptyState: Record<Tab, string> = {
+    Overall: "No deaths or errors this pull",
+    Deaths:  "No deaths this pull",
+    Review:  "No raid or major errors this pull",
+    Raid:    "No raid-wide errors this pull",
+    Major:   "No major errors this pull",
+    Minor:   "No minor errors this pull",
   };
 
   return (
-    <div style={{ height: "100%", display: "flex", flexDirection: "column", overflow: "hidden" }}>
-      <PanelHeader title={`Pull ${pull.pullNumber} · ${pull.name}`} shrinkTitle>
-        <div style={{ display: "flex", alignItems: "center", gap: "6px", flexShrink: 0 }}>
+    <div className="ck-review">
+      <PanelHeader glyph="clipboard" title={`Pull ${pull.pullNumber} · ${pull.name}`} shrinkTitle>
+        <div className="ck-review__controls">
           {(onPrevPull || onNextPull) && (
-            <div style={{ display: "flex", gap: "2px" }}>
+            <div className="ck-review__arrows">
               <button className="ck-btn ck-btn--xs" onClick={onPrevPull} disabled={!onPrevPull}
                 title="Previous pull  [" aria-label="Previous pull">‹</button>
               <button className="ck-btn ck-btn--xs" onClick={onNextPull} disabled={!onNextPull}
@@ -566,51 +562,41 @@ export default function AnalysisPanel({ pull, playbackTimeMs, onSeekToTime, onCa
         </div>
       </PanelHeader>
 
-      <div
-        style={{
-          display: "grid",
-          // Four stat tabs plus Duration, equal width so the row reads as
-          // one instrument cluster.
-          gridTemplateColumns: "repeat(5, minmax(0, 1fr))",
-          gap: "6px",
-          padding: "10px 12px 8px",
-          flexShrink: 0,
-        }}
-      >
-          <StatTabPill
-            label="Deaths"
-            icon="Death"
-            value={String(deaths.length)}
-            color={SEVERITY_COLOR.Death}
-            active={activeTab === "Deaths"}
-            onClick={() => setActiveTab("Deaths")}
-          />
-          <StatTabPill
-            label="Raid"
-            icon="Raid"
-            value={String(raids.length)}
-            color={SEVERITY_COLOR.Raid}
-            active={activeTab === "Raid"}
-            onClick={() => setActiveTab("Raid")}
-          />
-          <StatTabPill
-            label="Major"
-            icon="Major"
-            value={String(majors.length)}
-            color={SEVERITY_COLOR.Major}
-            active={activeTab === "Major"}
-            onClick={() => setActiveTab("Major")}
-            tip={cutoffTip(majors, "major")}
-          />
-          <StatTabPill
-            label="Minor"
-            icon="Minor"
-            value={String(minors.length)}
-            color={SEVERITY_COLOR.Minor}
-            active={activeTab === "Minor"}
-            onClick={() => setActiveTab("Minor")}
-            tip={cutoffTip(minors, "minor")}
-          />
+      <div className="ck-review__stats">
+        <StatTabPill
+          label="Deaths"
+          icon="Death"
+          value={String(deaths.length)}
+          color={SEVERITY_COLOR.Death}
+          active={activeTab === "Deaths"}
+          onClick={() => setActiveTab("Deaths")}
+        />
+        <StatTabPill
+          label="Raid"
+          icon="Raid"
+          value={String(raids.length)}
+          color={SEVERITY_COLOR.Raid}
+          active={activeTab === "Raid"}
+          onClick={() => setActiveTab("Raid")}
+        />
+        <StatTabPill
+          label="Major"
+          icon="Major"
+          value={String(majors.length)}
+          color={SEVERITY_COLOR.Major}
+          active={activeTab === "Major"}
+          onClick={() => setActiveTab("Major")}
+          tip={cutoffTip(majors, "major")}
+        />
+        <StatTabPill
+          label="Minor"
+          icon="Minor"
+          value={String(minors.length)}
+          color={SEVERITY_COLOR.Minor}
+          active={activeTab === "Minor"}
+          onClick={() => setActiveTab("Minor")}
+          tip={cutoffTip(minors, "minor")}
+        />
 
         {/* Centred and without hover/active states — makes clear this one
             isn't clickable. */}
@@ -619,7 +605,7 @@ export default function AnalysisPanel({ pull, playbackTimeMs, onSeekToTime, onCa
 
       <TabBar value={activeTab} onChange={setActiveTab} counts={counts} />
 
-      <div style={{ flex: 1, overflowY: "auto", padding: "2px 8px 12px 10px" }}>
+      <div className="ck-review__feed">
         {feed.length > 0 ? (
           <>
             <SectionLabel label={activeTab} count={feed.length} />
@@ -652,12 +638,12 @@ export default function AnalysisPanel({ pull, playbackTimeMs, onSeekToTime, onCa
               alignItems: "center",
               gap: "4px",
               padding: "16px 0 8px",
-              color: emptyState[activeTab].color,
+              color: "#71dbab",
               fontSize: "12px",
             }}
           >
-            <span style={{ fontSize: "20px" }}>{emptyState[activeTab].icon}</span>
-            {emptyState[activeTab].text}
+            <LineGlyph name="check" size={22} />
+            {emptyState[activeTab]}
           </div>
         )}
       </div>

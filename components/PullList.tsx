@@ -5,6 +5,7 @@ import type { Pull } from "@/types/Pull";
 import { getPullRaidCutoff } from "@/lib/report-data";
 import { SeverityIcon, SEVERITY_COLOR } from "./SeverityIcon";
 import { PanelHeader } from "./ui/Panel";
+import { LineGlyph } from "./ui/LineGlyph";
 import { EmptyState } from "./ui/EmptyState";
 
 type PullListProps = {
@@ -37,7 +38,7 @@ export default function PullList({ pulls, selectedPullId, onSelectPull }: PullLi
 
   return (
     <div style={{ display: "flex", flexDirection: "column", minHeight: 0, flex: 1, overflow: "hidden" }}>
-      <PanelHeader title="Pulls" count={pulls.length > 0 ? `(${pulls.length})` : undefined} />
+      <PanelHeader glyph="list" title="Pulls" count={pulls.length > 0 ? `(${pulls.length})` : undefined} />
 
       {pulls.length === 0 && (
         <EmptyState glyph="list" title="No pull data yet">
@@ -45,7 +46,7 @@ export default function PullList({ pulls, selectedPullId, onSelectPull }: PullLi
         </EmptyState>
       )}
 
-      {pulls.length > 0 && <div ref={listRef} style={{ display: "flex", flexDirection: "column", gap: "5px", overflowY: "auto", flex: 1, padding: "8px 6px 8px 8px" }}>
+      {pulls.length > 0 && <div ref={listRef} style={{ display: "flex", flexDirection: "column", gap: "7px", overflowY: "auto", flex: 1, padding: "8px 6px 8px 8px" }}>
         {pulls.map(pull => {
           const active = pull.id === selectedPullId;
           const isKill = pull.result === "Kill";
@@ -87,14 +88,14 @@ export default function PullList({ pulls, selectedPullId, onSelectPull }: PullLi
               className={`ck-card ck-card--interactive${active ? " ck-card--selected" : ""}`}
               style={{
                 textAlign: "left",
-                padding: "7px 10px 8px",
+                padding: "9px 10px",
                 color: "var(--ck-text)",
                 flexShrink: 0,
               }}
             >
-              {/* Line 1 — name on the left, kill/wipe badge centered, log link on the right */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center", marginBottom: "5px", gap: "8px" }}>
-                <span style={{ fontWeight: 600, fontSize: "13px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", justifySelf: "start", maxWidth: "100%" }}>
+              {/* Line 1 — name on the left, kill/wipe badge, log link on the right */}
+              <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto auto", alignItems: "center", marginBottom: "7px", gap: "8px" }}>
+                <span title={pull.name} style={{ fontWeight: 600, fontSize: "13px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", justifySelf: "start", maxWidth: "100%" }}>
                   <span className="ck-num" style={{ color: active ? "var(--ck-arcane-text)" : "var(--ck-text-gold)", marginRight: "5px" }}>
                     #{pull.pullNumber}
                   </span>
@@ -112,16 +113,18 @@ export default function PullList({ pulls, selectedPullId, onSelectPull }: PullLi
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
                   title={`Open in ${pull.logSource === "ffl" ? "FFLogs" : "WarcraftLogs"}`}
-                  className="ck-btn ck-btn--arcane ck-btn--xs"
-                  style={{ justifySelf: "end" }}
+                  className="ck-log-link"
+                  aria-label={`Open log for pull ${pull.pullNumber}`}
                 >
-                  Log ↗
+                  <LineGlyph name="external" size={15} />
                 </a>
               </div>
 
               {/* Line 2 — pull stats */}
-              <div className="ck-num" style={{ display: "flex", flexWrap: "wrap", gap: "12px", fontSize: "12px", fontWeight: 500, color: "var(--ck-text-3)", minWidth: 0 }}>
-                <span style={{ color: "var(--ck-text-2)" }}>⏱ {formatDuration(pull.fightDuration)}</span>
+              <div className="ck-num" style={{ display: "flex", flexWrap: "wrap", gap: "5px 10px", fontSize: "12px", fontWeight: 500, color: "var(--ck-text-3)", minWidth: 0 }}>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "var(--ck-text-2)" }}>
+                  <LineGlyph name="clock" size={13} /> {formatDuration(pull.fightDuration)}
+                </span>
                 {deaths > 0 ? (
                   <span style={{ color: SEVERITY_COLOR.Death, display: "inline-flex", alignItems: "center", gap: "4px" }}>
                     <SeverityIcon kind="Death" size={12} /> {deaths} death{deaths !== 1 ? "s" : ""}

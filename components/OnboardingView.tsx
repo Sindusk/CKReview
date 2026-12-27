@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import "./onboarding.css";
 import { Panel } from "@/components/ui/Panel";
 import { LineGlyph, type LineGlyphName } from "@/components/ui/LineGlyph";
 import type { LogProvider } from "@/components/LogApiSetupDialog";
@@ -16,88 +17,21 @@ import type { LogProvider } from "@/components/LogApiSetupDialog";
   `progress`, so the importing state has one implementation.
 */
 
-type Glyph = LineGlyphName;
-
-function GlyphIcon({ name, size }: { name: Glyph | "link"; size: number }) {
-  return <LineGlyph name={name === "link" ? "connect" : name} size={size} />;
-}
-
-type StepState = "done" | "current" | "todo";
-
-function StepToken({ n, glyph, state }: { n: number; glyph: Glyph; state: StepState }) {
-  const lit = state !== "todo";
-  return (
-    <div style={{ position: "relative", width: 64, height: 64, margin: "0 auto" }}>
-      <div
-        style={{
-          width:          64,
-          height:         64,
-          boxSizing:      "border-box",
-          borderRadius:   "50%",
-          display:        "flex",
-          alignItems:     "center",
-          justifyContent: "center",
-          color:          lit ? "var(--ck-text-gold)" : "var(--ck-text-2)",
-          background:     "radial-gradient(circle at 50% 35%, #1d2026, #0c0e12)",
-          border:         `2px solid ${lit ? "rgba(225, 189, 106, 0.9)" : "rgba(185, 134, 50, 0.4)"}`,
-          boxShadow:      state === "current" ? "0 0 0 3px rgba(185, 134, 50, 0.18), 0 0 14px rgba(211, 158, 65, 0.25)" : undefined,
-        }}
-      >
-        <GlyphIcon name={glyph} size={28} />
-      </div>
-      {/* The number badge, or a check once the step is done. */}
-      <div
-        style={{
-          position:       "absolute",
-          left:           "50%",
-          bottom:         -11,
-          transform:      "translateX(-50%)",
-          width:          22,
-          height:         22,
-          boxSizing:      "border-box",
-          borderRadius:   "50%",
-          display:        "flex",
-          alignItems:     "center",
-          justifyContent: "center",
-          fontSize:       12,
-          fontWeight:     700,
-          background:     state === "done" ? "linear-gradient(180deg, #fce7a8, #c08a35)" : "#0c0e12",
-          color:          state === "done" ? "#2b1b0a" : lit ? "var(--ck-text-gold)" : "var(--ck-text-2)",
-          border:         `1.5px solid ${lit ? "rgba(225, 189, 106, 0.9)" : "rgba(185, 134, 50, 0.4)"}`,
-        }}
-      >
-        {state === "done" ? (
-          <svg viewBox="0 0 24 24" width={13} height={13} fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-label="Done">
-            <path d="M5 12.5l4.5 4.5L19 7.5" />
-          </svg>
-        ) : n}
-      </div>
-    </div>
-  );
-}
-
-function Step({ n, glyph, state, title, children }: {
-  n: number; glyph: Glyph; state: StepState; title: string; children: ReactNode;
+function Step({ glyph, state, title, children }: {
+  glyph: LineGlyphName;
+  state: "done" | "current" | "todo";
+  title: string;
+  children: ReactNode;
 }) {
   return (
-    <div style={{ flex: "1 1 0", minWidth: 0, textAlign: "center" }}>
-      <StepToken n={n} glyph={glyph} state={state} />
-      <div style={{
-        marginTop:  20,
-        fontFamily: "var(--font-cinzel), serif",
-        fontSize:   16,
-        fontWeight: 700,
-        color:      state === "todo" ? "var(--ck-text)" : "var(--ck-text-gold)",
-      }}>
-        {title}
+    <li className={`ck-step ck-step--${state}`} aria-current={state === "current" ? "step" : undefined}>
+      <div className="ck-step__token">
+        <LineGlyph name={state === "done" ? "check" : glyph} size={24} />
       </div>
-      <div style={{ marginTop: 4, fontSize: 13, lineHeight: 1.45, color: "var(--ck-text-2)" }}>{children}</div>
-    </div>
+      <h2>{title}</h2>
+      <div>{children}</div>
+    </li>
   );
-}
-
-function StepConnector() {
-  return <div aria-hidden="true" style={{ flex: "0 0 56px", marginTop: 32, borderTop: "1px dashed rgba(185, 134, 50, 0.45)" }} />;
 }
 
 export default function OnboardingView({
@@ -127,7 +61,6 @@ export default function OnboardingView({
   /** Opens the local ACT / IINACT log import (components/LocalLogImportDialog.tsx). */
   onLocalLog:             () => void;
 }) {
-  const [focused, setFocused] = useState(false);
   const anyConnected = connected.wcl || connected.ffl;
 
   function submit() {
@@ -143,97 +76,55 @@ export default function OnboardingView({
   const connectedNames = [connected.ffl && "FF Logs", connected.wcl && "Warcraft Logs"].filter(Boolean).join(" and ");
 
   return (
-    <div style={{
-      flex:           1,
-      minHeight:      0,
-      overflow:       "auto",
-      display:        "flex",
-      alignItems:     "center",
-      justifyContent: "center",
-      padding:        "24px 16px",
-    }}>
-      <Panel
-        diamondBottom
-        style={{ width: "100%", maxWidth: 820 }}
-        bodyStyle={{ padding: "40px 48px 36px", alignItems: "center", textAlign: "center" }}
-      >
-        <h1 style={{
-          margin:        0,
-          fontFamily:    "var(--font-cinzel), serif",
-          fontSize:      40,
-          fontWeight:    700,
-          letterSpacing: "0.03em",
-          lineHeight:    1.1,
-          color:         "var(--ck-text-gold)",
-          textShadow:    "0 2px 2px #000, 0 0 18px rgba(211, 158, 65, 0.2)",
-        }}>
-          Start a Raid Review
-        </h1>
-        <p style={{ margin: "12px auto 0", maxWidth: 520, fontSize: 15, lineHeight: 1.5, color: "var(--ck-text-2)" }}>
-          Import a Warcraft Logs or FF Logs report to analyze your raid, review
-          pulls, and watch VODs all in one place.
-        </p>
-
-        <div style={{
-          width:        "100%",
-          boxSizing:    "border-box",
-          marginTop:    28,
-          padding:      "18px 22px 14px",
-          textAlign:    "left",
-          border:       "1px solid var(--ck-frame-soft)",
-          borderRadius: 6,
-          background:   "rgba(8, 10, 14, 0.6)",
-        }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, fontWeight: 600, letterSpacing: "0.08em", color: "var(--ck-text-2)", marginBottom: 10 }}>
-            <GlyphIcon name="link" size={15} />
-            REPORT URL
+    <main className="ck-start">
+      <Panel diamondBottom>
+        <div className="ck-start__intro">
+          <div className="ck-start__crest" aria-hidden="true">
+            <LineGlyph name="swords" size={34} strokeWidth={1.35} />
           </div>
+          <h1>Start a Raid Review</h1>
+          <p>Import a Warcraft Logs or FF Logs report to review pulls, spot mistakes and watch the VOD in sync.</p>
+        </div>
 
+        <div className="ck-import">
           {importing ? (
-            <div style={{ display: "flex", minHeight: 40 }}>{progress}</div>
+            <div role="status" style={{ display: "flex", minHeight: 48 }}>{progress}</div>
           ) : (
             <>
-              <div style={{ display: "flex", gap: 10 }}>
-                <div style={{ position: "relative", flex: 1, minWidth: 0 }}>
-                  <span style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", display: "flex", color: focused ? "var(--ck-arcane-text)" : "var(--ck-text-3)", pointerEvents: "none" }}>
-                    <GlyphIcon name="link" size={17} />
-                  </span>
+              <div className="ck-import__row">
+                <label className="ck-import__url">
+                  <LineGlyph name="connect" size={20} />
                   <input
+                    aria-label="Report URL"
                     value={value}
                     onChange={e => onChange(e.target.value)}
                     onKeyDown={e => e.key === "Enter" && submit()}
-                    onFocus={() => setFocused(true)}
-                    onBlur={() => setFocused(false)}
-                    placeholder="Paste a Warcraft Logs or FF Logs report URL…"
+                    placeholder="Paste a report URL…"
                     className="ck-field"
                     autoFocus
-                    style={{ width: "100%", boxSizing: "border-box", height: 42, paddingLeft: 38, fontSize: 14 }}
                   />
-                </div>
-                <button className="ck-btn ck-btn--lg" onClick={submit} disabled={!value.trim()} style={{ height: 42, fontSize: 14, gap: 8 }}>
-                  <GlyphIcon name="upload" size={18} />
+                </label>
+                <button className="ck-btn ck-btn--lg" onClick={submit} disabled={!value.trim()}>
+                  <LineGlyph name="import" size={19} />
                   Import
                 </button>
               </div>
-
-              <label
-                title="Keep checking this report for new fights and import them automatically as they occur"
-                style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 10, fontSize: 13, color: "var(--ck-text-2)", cursor: "pointer" }}
-              >
-                <input type="checkbox" checked={liveLogEnabled} onChange={e => onLiveLogEnabledChange(e.target.checked)} />
-                Live log — keep importing new pulls as they happen
-              </label>
-              <button className="ck-btn" onClick={onLocalLog} style={{ marginTop: 10, marginLeft: 16, fontSize: 13 }}
-                title="FFXIV: an ACT or IINACT Network_*.log from this computer, read in the browser and never uploaded">
-                <GlyphIcon name="upload" size={15} />
-                Or import an ACT / IINACT log…
-              </button>
-
+              <div className="ck-import__options">
+                <label title="Check this report for new pulls every 30 seconds">
+                  <input type="checkbox" role="switch" checked={liveLogEnabled} onChange={e => onLiveLogEnabledChange(e.target.checked)} />
+                  Live log <span>Import new pulls automatically</span>
+                </label>
+                <button className="ck-text-link" onClick={onLocalLog}
+                  title="Import an ACT or IINACT Network_*.log from this computer. The file stays in your browser.">
+                  <LineGlyph name="upload" size={16} />
+                  Import an ACT / IINACT log
+                </button>
+              </div>
               {error && (
-                <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10, fontSize: 13, color: "#f87171" }}>
-                  <span style={{ flex: 1, minWidth: 0 }}>{error}</span>
+                <div className="ck-import__error" role="alert">
+                  <span>{error}</span>
                   {connectProvider && (
-                    <button className="ck-btn ck-btn--primary" onClick={() => onConnect(connectProvider)} style={{ whiteSpace: "nowrap" }}>
+                    <button className="ck-btn ck-btn--primary" onClick={() => onConnect(connectProvider)}>
                       Connect {connectProvider === "ffl" ? "FFLogs" : "WarcraftLogs"}
                     </button>
                   )}
@@ -243,39 +134,27 @@ export default function OnboardingView({
           )}
         </div>
 
-        <div style={{ display: "flex", alignItems: "flex-start", width: "100%", marginTop: 32 }}>
-          <Step n={1} glyph="connect" state={anyConnected ? "done" : "current"} title="Connect to Logs">
+        <ol className="ck-steps">
+          <Step glyph="connect" state={anyConnected ? "done" : "current"} title="Connect to Logs">
             {anyConnected ? (
               <>{connectedNames} connected.</>
             ) : (
               <>
-                Link your log API client:{" "}
-                <button onClick={() => onConnect("ffl")} style={linkStyle}>FF Logs</button>
+                Link your API client for<br />
+                <button onClick={() => onConnect("ffl")} className="ck-text-link">FF Logs</button>
                 {" or "}
-                <button onClick={() => onConnect("wcl")} style={linkStyle}>Warcraft Logs</button>
+                <button onClick={() => onConnect("wcl")} className="ck-text-link">Warcraft Logs</button>
               </>
             )}
           </Step>
-          <StepConnector />
-          <Step n={2} glyph="import" state={anyConnected ? "current" : "todo"} title="Import Report">
-            Paste a report URL above and import it.
+          <Step glyph="import" state={anyConnected ? "current" : "todo"} title="Import Report">
+            Paste the report URL above and select Import.
           </Step>
-          <StepConnector />
-          <Step n={3} glyph="review" state="todo" title="Review">
-            Pick a pull to see its errors, and add a VOD to watch alongside.
+          <Step glyph="review" state="todo" title="Review">
+            Choose a pull to see errors and add a VOD for playback.
           </Step>
-        </div>
+        </ol>
       </Panel>
-    </div>
+    </main>
   );
 }
-
-const linkStyle = {
-  padding:        0,
-  border:         "none",
-  background:     "none",
-  font:           "inherit",
-  color:          "var(--ck-arcane-text)",
-  textDecoration: "underline",
-  cursor:         "pointer",
-} as const;

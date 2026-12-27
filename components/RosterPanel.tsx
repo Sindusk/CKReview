@@ -134,15 +134,14 @@ function PlayerButton({
     <button
       onClick={onClick}
       title={`${player.name} — ${formatSpecClass(player.specName, player.className)}`}
-      className="ck-tile"
+      className={large ? "ck-tile" : "ck-tile ck-tile--raid"}
       style={{
         // Hover edge picks up the class colour (see .ck-tile in theme.css).
         ["--ck-accent" as string]: color + "88",
         position: "relative",
-        display: "flex",
-        flexDirection: "row",
+        display: large ? "flex" : undefined,
         alignItems: "center",
-        gap: large ? "8px" : "6px",
+        gap: large ? "8px" : undefined,
         // With vitals, the side padding makes room for the edge bars.
         padding: vitals
           ? (large ? `5px ${VITAL_GUTTER + 2}px` : `4px ${VITAL_GUTTER}px`)
@@ -159,10 +158,10 @@ function PlayerButton({
         style={{ borderRadius: "3px", flexShrink: 0, border: `1px solid ${color}44`, boxShadow: "0 1px 2px rgba(0,0,0,0.6)" }}
         onError={(e) => { e.currentTarget.style.visibility = "hidden"; }}
       />
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", minWidth: 0, flex: 1 }}>
+      <div className="ck-tile__identity">
         <span
           style={{
-            color,
+            color: `color-mix(in srgb, ${color} 70%, white)`,
             fontWeight: 600,
             fontSize: large ? "15px" : "12px",
             whiteSpace: "nowrap",
@@ -174,10 +173,10 @@ function PlayerButton({
         >
           {player.name}
         </span>
-        <span style={{ display: "flex", width: "100%", justifyContent: "space-between", alignItems: "baseline", gap: "4px", fontSize: large ? "12px" : "10px", color: "var(--ck-text-3)" }}>
+        <span className="ck-tile__role" style={{ display: "flex", width: "100%", justifyContent: "space-between", alignItems: "baseline", gap: "4px", fontSize: large ? "12px" : "10px", color: "var(--ck-text-3)" }}>
           {/* DPS shows the actual range category (Melee / Ranged, plus
               Caster for FFXIV) instead of a generic "DPS" label. */}
-          <span style={{ color: roleColor, fontWeight: 600, whiteSpace: "nowrap" }}>{player.role === "DPS" ? player.rangeType : player.role}</span>
+          <span style={{ color: `color-mix(in srgb, ${roleColor} 76%, white)`, fontWeight: 600, whiteSpace: "nowrap" }}>{player.role === "DPS" ? player.rangeType : player.role}</span>
           {roleSlot && <span style={{ color: "var(--ck-text-3)", fontWeight: 700, flexShrink: 0 }}>{roleSlot}</span>}
         </span>
       </div>
@@ -551,7 +550,7 @@ export default function RosterPanel({ players, playbackTimeMs, vitals }: RosterP
   if (filteredPlayers.length === 0) {
     return (
       <div style={{ height: "100%", display: "flex", flexDirection: "column", overflow: "hidden" }}>
-        <PanelHeader title="Roster" />
+        <PanelHeader glyph="roster" title="Roster" />
         <EmptyState glyph="roster" title="No roster loaded">
           Select a pull to see its players, roles and performance.
         </EmptyState>
@@ -611,10 +610,10 @@ export default function RosterPanel({ players, playbackTimeMs, vitals }: RosterP
   const needsScroll = filteredPlayers.length > GROUP_SIZE;
 
   return (
-    <div style={{ height: "100%", display: "flex", flexDirection: "column", overflow: "hidden" }}>
-      <PanelHeader title="Roster">
+    <div className="ck-roster" style={{ height: "100%", display: "flex", flexDirection: "column", overflow: "hidden" }}>
+      <PanelHeader glyph="roster" title="Roster">
         {/* Two fixed rows: totals + tanks/healers, then the DPS breakdown. */}
-        <div className="ck-num" style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "2px", fontSize: "10px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--ck-text-3)" }}>
+        <div className="ck-num" style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "2px", fontSize: "10px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.025em", color: "var(--ck-text-3)" }}>
           <div style={{ display: "flex", gap: "8px" }}>
             <span>{filteredPlayers.length} players</span>
             {tankCount > 0 && <span style={{ color: getRoleColor("Tank") }}>Tanks {tankCount}</span>}
@@ -653,7 +652,7 @@ export default function RosterPanel({ players, playbackTimeMs, vitals }: RosterP
           ))}
         </div>
       ) : (
-        <div style={{ overflowX: needsScroll ? "auto" : "hidden", overflowY: "hidden", display: "flex", gap: "8px", padding: "8px", boxSizing: "border-box" }}>
+        <div style={{ overflow: "auto", display: "flex", gap: "8px", padding: "8px", boxSizing: "border-box" }}>
           {groups.map((group, gi) => (
             <div
               key={gi}

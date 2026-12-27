@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { LineGlyph, type LineGlyphName } from "./LineGlyph";
 
 /*
   Major panel frame: the gilt border, four corner ornaments and an optional
@@ -46,6 +47,7 @@ export function Panel({
 /** Title bar for a Panel: Cinzel title on the left, controls/meta on the right. */
 export function PanelHeader({
   title,
+  glyph,
   count,
   subtitle,
   children,
@@ -54,6 +56,7 @@ export function PanelHeader({
   titleId,
 }: {
   title:        ReactNode;
+  glyph?:        LineGlyphName;
   /** id on the heading, for a dialog's aria-labelledby. */
   titleId?:     string;
   /** Centred in the header between the title and the controls (the video panel's Video | Replay switch). */
@@ -68,6 +71,7 @@ export function PanelHeader({
 }) {
   const heading = (
     <h2 id={titleId} className={`ck-panel-title${shrinkTitle ? " ck-panel-title--shrink" : ""}`} title={typeof title === "string" ? title : undefined}>
+      {glyph && <LineGlyph name={glyph} size={18} />}
       {title}
       {count !== undefined && <span className="ck-panel-title__count">{count}</span>}
     </h2>

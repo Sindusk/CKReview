@@ -94,7 +94,7 @@ export default function AddVodDialog({ open, onCancel, onAdd }: AddVodDialogProp
             className="ck-input"
             value={url}
             onChange={e => { setUrl(e.target.value); setError(null); }}
-            placeholder="https://www.youtube.com/watch?v=... or https://www.twitch.tv/videos/..."
+            placeholder="Paste a YouTube or Twitch VOD URL…"
           />
           <div className="ck-help" style={{ marginTop: "8px", marginBottom: 0 }}>
             Twitch deletes past broadcasts after 7–60 days; highlights and

@@ -166,7 +166,7 @@ export default function BrandBanner({ height = DESIGN_H, title = "Consistency Ki
           "radial-gradient(ellipse 32% 140% at 10% 50%, rgba(70,130,210,0.16), transparent 70%)",
           "radial-gradient(ellipse 32% 140% at 90% 50%, rgba(200,80,40,0.14), transparent 70%)",
           "radial-gradient(ellipse 30% 120% at 50% 50%, rgba(185,134,50,0.10), transparent 70%)",
-          "linear-gradient(180deg, #14110e 0%, #0a0908 100%)",
+          "linear-gradient(180deg, #131d2b 0%, #080e17 100%)",
         ].join(", "),
         borderBottom:   "1px solid #a37a24",
         boxShadow:      "inset 0 -2px 0 rgba(0,0,0,0.7), inset 0 -3px 0 rgba(225,189,106,0.12)",
@@ -174,10 +174,10 @@ export default function BrandBanner({ height = DESIGN_H, title = "Consistency Ki
       }}
     >
       {/* faint diagonal weave over the whole band */}
-      <div style={{ position: "absolute", inset: 0, background: "repeating-linear-gradient(135deg, rgba(242,193,78,0.05) 0 2px, transparent 2px 12px)", pointerEvents: "none" }} />
+      <div style={{ position: "absolute", inset: 0, background: "repeating-linear-gradient(135deg, rgba(242,193,78,0.035) 0 1px, transparent 1px 14px)", pointerEvents: "none" }} />
 
       {/* scaled footprint of the artwork cluster, so flex centring still works */}
-      <div style={{ width: `${CLUSTER_W * scale}px`, height: `${height}px`, flex: "none", position: "relative", overflow: "hidden" }}>
+      <div className="ck-brand-art" style={{ width: `${CLUSTER_W * scale}px`, height: `${height}px`, flex: "none", position: "relative", overflow: "hidden" }}>
         <div
           style={{
             width:           `${CLUSTER_W}px`,

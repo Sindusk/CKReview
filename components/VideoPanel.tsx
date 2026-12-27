@@ -689,7 +689,7 @@ export default function VideoPanel({
         flexDirection: "column",
       }}
     >
-      <PanelHeader title={titleOverride ?? (vod ? vod.player : "No VOD Selected")} shrinkTitle center={headerCenter}>
+      <PanelHeader glyph={overlay ? "map" : "review"} title={titleOverride ?? (vod ? vod.player : "No VOD Selected")} shrinkTitle center={headerCenter}>
         {vod?.isCalibrated && syncPointLabels && syncPointLabels.length > 1 && (
           <span
             title="This VOD was re-synced after a skip. Each pull uses the latest sync at or before it."

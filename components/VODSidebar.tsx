@@ -80,7 +80,7 @@ export default function VODSidebar({
       }}
     >
       <Panel variant="support" style={{ flex: "0 0 auto" }}>
-        <PanelHeader title="VODs" count={vods.length > 0 ? `(${vods.length})` : undefined} />
+        <PanelHeader glyph="review" title="VODs" count={vods.length > 0 ? `(${vods.length})` : undefined} />
 
         {/*
           Fixed to the height of a single row of VOD cards. With ~3 VODs this

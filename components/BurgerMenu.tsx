@@ -181,7 +181,7 @@ export default function BurgerMenu({
       {/* Burger button */}
       <button
         onClick={() => setOpen((v) => !v)}
-        aria-label="Open menu"
+        aria-label={open ? "Close menu" : "Open menu"}
         aria-expanded={open}
         className="ck-btn"
         style={{
@@ -221,12 +221,12 @@ export default function BurgerMenu({
           .ck-menu border that custom selects keep. */}
       {open && (
         <div
-          className="ck-panel"
+          className="ck-panel ck-navigation"
           style={{
             position: "absolute",
             top:      "calc(100% + 8px)",
             left:     0,
-            minWidth: "260px",
+            width:    "min(304px, calc(100vw - 40px))",
             padding:  "6px",
             zIndex:   300,
           }}
@@ -236,150 +236,152 @@ export default function BurgerMenu({
           <span aria-hidden="true" className="ck-corner ck-corner--tr" />
           <span aria-hidden="true" className="ck-corner ck-corner--bl" />
           <span aria-hidden="true" className="ck-corner ck-corner--br" />
+          <div className="ck-navigation__items">
 
-          {/* ── Review ── */}
-          <SectionLabel label="Review" />
+            {/* ── Review ── */}
+            <SectionLabel label="Review" />
 
-          <MenuLinkItem
-            icon="new-session"
-            label="New Session"
-            href="https://review.consistencykings.com/"
-            newTab={false}
-            onNavigate={() => setOpen(false)}
-          />
-
-          {/* Thin rule between sections */}
-          <div className="ck-menu-divider" />
-
-          {/* ── Integrations ── */}
-          <SectionLabel label="Integrations" />
-
-          {/* Both states open the API client setup dialog, so a connected
-              user can still change or remove their client ID there. */}
-          {fflReady ? (
-            <MenuItem
-              icon="integration-connected"
-              label="FFLogs Connected"
-              sublabel="Manage your FFLogs API client"
-              onClick={handleConnectFFL}
+            <MenuLinkItem
+              icon="new-session"
+              label="New Session"
+              href="https://review.consistencykings.com/"
+              newTab={false}
+              onNavigate={() => setOpen(false)}
             />
-          ) : (
-            <MenuItem
-              icon="integration-disconnected"
-              label="Connect FFLogs"
-              sublabel="Add your API client to import FFXIV reports"
-              onClick={handleConnectFFL}
-            />
-          )}
 
-          {wclReady ? (
-            <MenuItem
-              icon="integration-connected"
-              label="WarcraftLogs Connected"
-              sublabel="Manage your WarcraftLogs API client"
-              onClick={handleConnectWCL}
-            />
-          ) : (
-            <MenuItem
-              icon="integration-disconnected"
-              label="Connect WarcraftLogs"
-              sublabel="Add your API client to import WoW reports"
-              onClick={handleConnectWCL}
-            />
-          )}
+            {/* Thin rule between sections */}
+            <div className="ck-menu-divider" />
 
-          {/* Thin rule between sections */}
-          <div className="ck-menu-divider" />
+            {/* ── Integrations ── */}
+            <SectionLabel label="Integrations" />
 
-          {/* ── Statics ── */}
-          <SectionLabel label="Statics" />
-
-          <MenuItem
-            icon="static-add-review"
-            label="Add Review To Static"
-            sublabel={hasActiveSession ? "Save the current review to a static" : "Save some progress first"}
-            onClick={handleAddReviewToStatic}
-            disabled={!hasActiveSession}
-          />
-
-          <MenuItem
-            icon="static-batch-import"
-            label="Batch Import To Static"
-            sublabel="Import several reports, or resync a static"
-            onClick={() => { setOpen(false); onBatchImport(); }}
-            disabled={!currentUser}
-          />
-
-          <MenuItem
-            icon="static-manage"
-            label="Manage Statics"
-            sublabel="Create or delete your statics"
-            onClick={handleManageStatics}
-          />
-
-          {/* Thin rule between sections */}
-          <div className="ck-menu-divider" />
-
-          {/* ── Account ── */}
-          <SectionLabel label="Account" />
-
-          {currentUser ? (
-            <>
+            {/* Both states open the API client setup dialog, so a connected
+                user can still change or remove their client ID there. */}
+            {fflReady ? (
               <MenuItem
-                icon="account"
-                label={currentUser.username}
-                sublabel={currentUser.role}
-                disabled
+                icon="integration-connected"
+                label="FFLogs Connected"
+                sublabel="Manage your FFLogs API client"
+                onClick={handleConnectFFL}
               />
+            ) : (
+              <MenuItem
+                icon="integration-disconnected"
+                label="Connect FFLogs"
+                sublabel="Add your API client to import FFXIV reports"
+                onClick={handleConnectFFL}
+              />
+            )}
+
+            {wclReady ? (
+              <MenuItem
+                icon="integration-connected"
+                label="WarcraftLogs Connected"
+                sublabel="Manage your WarcraftLogs API client"
+                onClick={handleConnectWCL}
+              />
+            ) : (
+              <MenuItem
+                icon="integration-disconnected"
+                label="Connect WarcraftLogs"
+                sublabel="Add your API client to import WoW reports"
+                onClick={handleConnectWCL}
+              />
+            )}
+
+            {/* Thin rule between sections */}
+            <div className="ck-menu-divider" />
+
+            {/* ── Statics ── */}
+            <SectionLabel label="Statics" />
+
+            <MenuItem
+              icon="static-add-review"
+              label="Add Review To Static"
+              sublabel={hasActiveSession ? "Save the current review to a static" : "Save some progress first"}
+              onClick={handleAddReviewToStatic}
+              disabled={!hasActiveSession}
+            />
+
+            <MenuItem
+              icon="static-batch-import"
+              label="Batch Import To Static"
+              sublabel="Import several reports, or resync a static"
+              onClick={() => { setOpen(false); onBatchImport(); }}
+              disabled={!currentUser}
+            />
+
+            <MenuItem
+              icon="static-manage"
+              label="Manage Statics"
+              sublabel="Create or delete your statics"
+              onClick={handleManageStatics}
+            />
+
+            {/* Thin rule between sections */}
+            <div className="ck-menu-divider" />
+
+            {/* ── Account ── */}
+            <SectionLabel label="Account" />
+
+            {currentUser ? (
+              <>
+                <MenuItem
+                  icon="account"
+                  label={currentUser.username}
+                  sublabel={currentUser.role}
+                  disabled
+                />
+                <MenuItem
+                  icon="sign-in-methods"
+                  label="Sign-in methods"
+                  sublabel="Google, PIN"
+                  onClick={handleAccount}
+                />
+                <MenuItem
+                  icon="log-out"
+                  label="Log Out"
+                  onClick={handleLogout}
+                />
+              </>
+            ) : (
               <MenuItem
                 icon="sign-in-methods"
-                label="Sign-in methods"
-                sublabel="Google, PIN"
-                onClick={handleAccount}
+                label="Log In"
+                sublabel="Required to use Statics"
+                onClick={handleLogin}
               />
-              <MenuItem
-                icon="log-out"
-                label="Log Out"
-                onClick={handleLogout}
-              />
-            </>
-          ) : (
-            <MenuItem
-              icon="sign-in-methods"
-              label="Log In"
-              sublabel="Required to use Statics"
-              onClick={handleLogin}
+            )}
+
+            {/* Thin rule between sections */}
+            <div className="ck-menu-divider" />
+
+            {/* ── About ── */}
+            <SectionLabel label="About" />
+
+            <MenuLinkItem
+              icon="github-branch"
+              label="View on GitHub"
+              href="https://github.com/Sindusk/CKReview"
+              onNavigate={() => setOpen(false)}
             />
-          )}
+            <MenuLinkItem
+              icon="privacy-policy"
+              label="Privacy Policy"
+              href="/privacy"
+              onNavigate={() => setOpen(false)}
+            />
+            <MenuLinkItem
+              icon="terms-of-service"
+              label="Terms of Service"
+              href="/terms"
+              onNavigate={() => setOpen(false)}
+            />
 
-          {/* Thin rule between sections */}
-          <div className="ck-menu-divider" />
-
-          {/* ── About ── */}
-          <SectionLabel label="About" />
-
-          <MenuLinkItem
-            icon="github-branch"
-            label="View on GitHub"
-            href="https://github.com/Sindusk/CKReview"
-            onNavigate={() => setOpen(false)}
-          />
-          <MenuLinkItem
-            icon="privacy-policy"
-            label="Privacy Policy"
-            href="/privacy"
-            onNavigate={() => setOpen(false)}
-          />
-          <MenuLinkItem
-            icon="terms-of-service"
-            label="Terms of Service"
-            href="/terms"
-            onNavigate={() => setOpen(false)}
-          />
-
-          {/*
-            ── Add future menu items below ──
-          */}
+            {/*
+              ── Add future menu items below ──
+            */}
+          </div>
         </div>
       )}
     </div>

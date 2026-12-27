@@ -69,10 +69,10 @@ export type ChartPull = {
 export type ChartPhase = { bossName: string; phaseId: number; name: string };
 
 const INK_PRIMARY   = "#ffffff";
-const INK_SECONDARY = "#c3c2b7";
-const INK_MUTED     = "#898781";
-const GRIDLINE      = "#2c2c2a";
-const BASELINE      = "#383835";
+const INK_SECONDARY = "var(--ck-text-2)";
+const INK_MUTED     = "var(--ck-text-3)";
+const GRIDLINE      = "var(--ck-line)";
+const BASELINE      = "var(--ck-line-2)";
 const FALLBACK_COLOR = "#aaaaaa";
 
 type Metric = "rate" | "cumulative";
@@ -486,7 +486,7 @@ export default function StaticErrorChart({ pulls, phases = [] }: { pulls: ChartP
               position: "absolute", pointerEvents: "none", zIndex: 5, width: TOOLTIP_WIDTH,
               left: hover.x + 14 + TOOLTIP_WIDTH > width ? Math.max(0, hover.x - 14 - TOOLTIP_WIDTH) : hover.x + 14,
               top: Math.max(0, Math.min(hover.y - 20, CHART_HEIGHT - 60)),
-              background: "#0d1013", border: "1px solid var(--ck-line-2)", borderRadius: 4, padding: "7px 9px",
+              background: "var(--ck-bg-deep)", border: "1px solid var(--ck-line-2)", borderRadius: 4, padding: "7px 9px",
               fontSize: "11.5px", lineHeight: 1.45, color: INK_SECONDARY, boxShadow: "0 6px 20px rgba(0,0,0,0.5)",
             }}>
               <div style={{ color: INK_PRIMARY, fontWeight: 600 }}>

@@ -264,7 +264,7 @@ export default function StaticDashboardPage() {
     );
   }
 
-  const sectionGap = "28px";
+  const sectionGap = "22px";
   // Until the role loads, edit controls stay hidden rather than flash.
   const canEdit = staticInfo?.role === "OWNER" || staticInfo?.role === "MODERATOR";
   const canRemove = (review: ReviewSummary) =>
@@ -292,14 +292,14 @@ export default function StaticDashboardPage() {
       )}
 
       <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "28px 20px 48px" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "22px" }}>
-          <h1 className="ck-panel-title" style={{ fontSize: "28px" }}>{staticInfo?.name ?? "Loading..."}</h1>
+        <div className="ck-static-heading">
+          <h1 className="ck-panel-title ck-panel-title--shrink">{staticInfo?.name ?? "Loading..."}</h1>
           {staticInfo && (
             <>
               <span className="ck-badge ck-badge--plain" style={{ color: ROLE_COLOR[staticInfo.role] }}>
                 {ROLE_LABEL[staticInfo.role]}
               </span>
-              <button className="ck-btn ck-btn--sm" style={{ marginLeft: "auto" }} onClick={() => setMembersOpen(true)}
+              <button className="ck-btn ck-btn--md" style={{ marginLeft: "auto" }} onClick={() => setMembersOpen(true)}
                 title={staticInfo.role === "OWNER" ? "Share this static and set who can edit it" : "Who is in this static"}>
                 Members
               </button>

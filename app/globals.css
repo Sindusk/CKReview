@@ -1,27 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--ck-bg-page);
+  color: var(--ck-text);
   font-family: var(--font-inter), Arial, Helvetica, sans-serif;
   /* The project has no postcss/tailwind config, so the `@import "tailwindcss"`
      above is inert and its preflight reset never lands — leaving the UA's
@@ -30,11 +15,23 @@ body {
   margin: 0;
 }
 
+button, input, select, textarea {
+  font-family: inherit;
+  accent-color: var(--ck-arcane);
+}
+
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--ck-arcane);
+  outline-offset: 2px;
+}
+
+::selection { background: #285891; color: #fff; }
+
 /* Chromium 121+ and Firefox honour only the standard pair below; the
    ::-webkit-scrollbar rules are the fallback for older WebKit. */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #2e5578 rgba(0, 0, 0, 0.3);
+  scrollbar-color: #445973 rgba(0, 0, 0, 0.3);
 }
 
 *::-webkit-scrollbar {
@@ -47,7 +44,7 @@ body {
 }
 
 *::-webkit-scrollbar-thumb {
-  background: #2e5578;
+  background: #445973;
   border-radius: 4px;
 }
 
@@ -83,9 +80,9 @@ body {
   font-family: inherit;
   line-height: 20px;
   color: var(--ck-text, #e5e7eb);
-  background-color: rgba(0, 0, 0, 0.35);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 3px;
+  background-color: var(--ck-bg-field);
+  border: 1px solid var(--ck-field-edge);
+  border-radius: 5px;
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
   outline: none;
 }
@@ -97,13 +94,14 @@ body {
 
 .ck-input::placeholder,
 .ck-textarea::placeholder {
-  color: #6f7379;
+  color: var(--ck-text-3);
 }
 
 .ck-input:focus,
 .ck-select:focus,
 .ck-textarea:focus {
-  border-color: rgba(83, 169, 255, 0.75);
+  border-color: var(--ck-arcane-edge);
+  box-shadow: var(--ck-focus-ring);
 }
 
 .ck-select {
@@ -111,7 +109,7 @@ body {
 }
 
 .ck-select option {
-  background-color: #14171a;
+  background-color: var(--ck-bg-panel);
   color: #e5e7eb;
 }
 

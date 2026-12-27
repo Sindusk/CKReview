@@ -611,7 +611,7 @@ export default function ReplayPanel({ pull, data, loading, progress, error, onLo
         )}
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 10px 8px", flexShrink: 0, position: "relative" }}>
+      <div className="ck-replay-bar">
         {synced ? (
           <button className="ck-btn" onClick={() => (vodPlaying ? onVodPause?.() : onVodPlay?.())} style={{ minWidth: 64 }}
             title="Plays and pauses the synced VOD">
@@ -622,7 +622,7 @@ export default function ReplayPanel({ pull, data, loading, progress, error, onLo
             <button className="ck-btn" onClick={() => { if (ownTimeMs >= durationMs) setOwnTimeMs(0); setPlaying((v) => !v); }} style={{ minWidth: 64 }}>
               {playing ? "Pause" : "Play"}
             </button>
-            <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} title="Playback speed">
+            <select className="ck-field" aria-label="Playback speed" value={speed} onChange={(e) => setSpeed(Number(e.target.value))} title="Playback speed">
               {SPEEDS.map((s) => <option key={s} value={s}>{s}×</option>)}
             </select>
           </>
@@ -630,24 +630,58 @@ export default function ReplayPanel({ pull, data, loading, progress, error, onLo
         {/* Synced, the page's timeline bar below is the scrubber. */}
         {synced ? <div style={{ flex: 1 }} /> : (
           <>
-            <span className="ck-num" style={{ color: "var(--ck-text-2)", minWidth: 90 }}>
+            <span className="ck-num" style={{ color: "var(--ck-text-2)", whiteSpace: "nowrap" }}>
               {formatMs(t)} / {formatMs(durationMs)}
             </span>
             <input
-              type="range" min={0} max={durationMs} step={100} value={Math.min(t, durationMs)}
+              aria-label="Replay position" type="range" min={0} max={durationMs} step={100} value={Math.min(t, durationMs)}
               onChange={(e) => seek(Number(e.target.value))}
-              style={{ flex: 1 }}
+              style={{ flex: "1 0 90px", minWidth: 0 }}
             />
           </>
         )}
+        <div style={{ position: "relative" }}>
+          <button className="ck-btn" onClick={() => setLayersOpen((v) => !v)} aria-expanded={layersOpen}>Layers ▾</button>
+          {layersOpen && (
+            <div className="ck-menu" style={{ position: "absolute", right: 0, bottom: "100%", marginBottom: 8, zIndex: 5, padding: "6px 10px", display: "flex", flexDirection: "column", gap: 4 }}>
+              <Toggle label="AoEs" title={wow ? "Enemy AoEs at their game-data size, placed where they hit" : "Enemy AoEs at their game-data size"} checked={showAoes} onChange={setShowAoes} />
+              {mapUrl && <Toggle label="Map" title={`In-game map: ${data.map!.name}`} checked={showMap} onChange={setShowMap} />}
+              {wowMap && <Toggle label="Map" title={`In-game map: ${data.mapName ?? "zone map"} (Blizzard's art, about 1px per yard)`} checked={showMap} onChange={setShowMap} />}
+              <Toggle label="5y rings" title={`Rings every 5 ${unit} from the ${wow ? "party's median position" : "arena centre"}`} checked={showRings} onChange={setShowRings} />
+              <Toggle label="5y grid" title={`A 5-${unit.slice(0, -1)} grid with 0,0 at the ${wow ? "party's median position" : "arena centre"}`} checked={showGrid} onChange={setShowGrid} />
+              <Toggle label="Helper actors" title="Untargetable actors that place AoEs" checked={showHelpers} onChange={setShowHelpers} />
+              {!wow && <Toggle label="Statuses" title="Debuffs enemies put on each player, with time left and stacks, and head markers" checked={showStatuses} onChange={setShowStatuses} />}
+              {!wow && onWaymarkLogFile && (
+                <>
+                  <button className="ck-btn" style={{ fontSize: 12 }} disabled={waymarkLogProgress !== null}
+                    title="Reads only the waymark and zone lines of an ACT / IINACT Network_*.log. The file stays on this computer."
+                    onClick={() => waymarkFileRef.current?.click()}>
+                    {waymarkLogProgress !== null ? `Reading log ${Math.round(waymarkLogProgress * 100)}%` : "Waymarks from log file…"}
+                  </button>
+                  <input ref={waymarkFileRef} type="file" accept=".log,.txt" style={{ display: "none" }}
+                    onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) onWaymarkLogFile(f); }} />
+                  {waymarkLogError && <div style={{ color: "#e06c6c", fontSize: 12, maxWidth: 240 }}>{waymarkLogError}</div>}
+                  {!waymarkLogError && logWaymarks === null && waymarkLogProgress === null && (
+                    <div style={{ color: "var(--ck-text-3)", fontSize: 11, maxWidth: 240 }}>No loaded log covers this pull.</div>
+                  )}
+                </>
+              )}
+              <label style={{ color: "var(--ck-text-2)", fontSize: 13, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 6 }} title="Size of the player icons">
+                Icons
+                <input type="range" min={0.5} max={2} step={0.1} value={iconScale} onChange={(e) => setIconScale(Number(e.target.value))} style={{ width: 90 }} />
+                <span className="ck-num">{Math.round(iconScale * 100)}%</span>
+              </label>
+            </div>
+          )}
+        </div>
         {/* Waymarks: for fights with a replay spec, or a loaded log with some. */}
         {hasWaymarkChoice && (
-          <>
+          <div className="ck-replay-waymarks">
             <label style={{ color: "var(--ck-text-2)", fontSize: 13, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 6 }}
               title={"FFLogs has no waymarks. Auto shows them from a loaded ACT / IINACT log when one covers this pull, else "
                 + (userDefault ? "your default for this fight." : "the fight's first preset.")}>
               Waymarks
-              <select value={waymarkChoice} onChange={(e) => { setWaymarkChoice(e.target.value); setWaymarkError(null); }}>
+              <select className="ck-field" value={waymarkChoice} onChange={(e) => { setWaymarkChoice(e.target.value); setWaymarkError(null); }}>
                 <option value="auto">Auto{waymarkChoice === "auto" ? ` (${waymarkSource ? (waymarkSource.kind === "log" ? "log" : `${waymarkSource.preset.name}, inferred`) : "none"})` : ""}</option>
                 <option value="log" disabled={!logHasWaymarks}>From log{logHasWaymarks ? "" : " (none loaded)"}</option>
                 {waymarkPresets.map((p) => <option key={p.value} value={p.value}>{p.label} (inferred){p.value === userDefault ? " · default" : ""}</option>)}
@@ -674,8 +708,8 @@ export default function ReplayPanel({ pull, data, loading, progress, error, onLo
                 Delete
               </button>
             )}
-            {waymarkError && <span style={{ color: "#e06c6c", fontSize: 12, whiteSpace: "nowrap" }}>{waymarkError}</span>}
-          </>
+            {waymarkError && <span style={{ color: "#e06c6c", fontSize: 12, overflowWrap: "anywhere" }}>{waymarkError}</span>}
+          </div>
         )}
         {waymarkFight && (
           <WaymarkImportDialog open={importOpen} fightName={waymarkFight.name} fightMapId={waymarkFight.waymarkMapId}
@@ -686,38 +720,6 @@ export default function ReplayPanel({ pull, data, loading, progress, error, onLo
               return err;
             }}
             onClose={() => setImportOpen(false)} />
-        )}
-        <button className="ck-btn" onClick={() => setLayersOpen((v) => !v)} aria-expanded={layersOpen}>Layers ▾</button>
-        {layersOpen && (
-          <div className="ck-menu" style={{ position: "absolute", right: 10, bottom: "100%", marginBottom: 4, zIndex: 5, padding: "6px 10px", display: "flex", flexDirection: "column", gap: 4 }}>
-            <Toggle label="AoEs" title={wow ? "Enemy AoEs at their game-data size, placed where they hit" : "Enemy AoEs at their game-data size"} checked={showAoes} onChange={setShowAoes} />
-            {mapUrl && <Toggle label="Map" title={`In-game map: ${data.map!.name}`} checked={showMap} onChange={setShowMap} />}
-            {wowMap && <Toggle label="Map" title={`In-game map: ${data.mapName ?? "zone map"} (Blizzard's art, about 1px per yard)`} checked={showMap} onChange={setShowMap} />}
-            <Toggle label="5y rings" title={`Rings every 5 ${unit} from the ${wow ? "party's median position" : "arena centre"}`} checked={showRings} onChange={setShowRings} />
-            <Toggle label="5y grid" title={`A 5-${unit.slice(0, -1)} grid with 0,0 at the ${wow ? "party's median position" : "arena centre"}`} checked={showGrid} onChange={setShowGrid} />
-            <Toggle label="Helper actors" title="Untargetable actors that place AoEs" checked={showHelpers} onChange={setShowHelpers} />
-            {!wow && <Toggle label="Statuses" title="Debuffs enemies put on each player, with time left and stacks, and head markers" checked={showStatuses} onChange={setShowStatuses} />}
-            {!wow && onWaymarkLogFile && (
-              <>
-                <button className="ck-btn" style={{ fontSize: 12 }} disabled={waymarkLogProgress !== null}
-                  title="Reads only the waymark and zone lines of an ACT / IINACT Network_*.log. The file stays on this computer."
-                  onClick={() => waymarkFileRef.current?.click()}>
-                  {waymarkLogProgress !== null ? `Reading log ${Math.round(waymarkLogProgress * 100)}%` : "Waymarks from log file…"}
-                </button>
-                <input ref={waymarkFileRef} type="file" accept=".log,.txt" style={{ display: "none" }}
-                  onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) onWaymarkLogFile(f); }} />
-                {waymarkLogError && <div style={{ color: "#e06c6c", fontSize: 12, maxWidth: 240 }}>{waymarkLogError}</div>}
-                {!waymarkLogError && logWaymarks === null && waymarkLogProgress === null && (
-                  <div style={{ color: "var(--ck-text-3)", fontSize: 11, maxWidth: 240 }}>No loaded log covers this pull.</div>
-                )}
-              </>
-            )}
-            <label style={{ color: "var(--ck-text-2)", fontSize: 13, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 6 }} title="Size of the player icons">
-              Icons
-              <input type="range" min={0.5} max={2} step={0.1} value={iconScale} onChange={(e) => setIconScale(Number(e.target.value))} style={{ width: 90 }} />
-              <span className="ck-num">{Math.round(iconScale * 100)}%</span>
-            </label>
-          </div>
         )}
       </div>
     </div>

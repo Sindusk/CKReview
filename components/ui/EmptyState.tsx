@@ -14,21 +14,20 @@ export function EmptyState({ glyph, title, children, action }: {
   action?:   ReactNode;
 }) {
   return (
-    <div style={{
+    <div className="ck-empty" style={{
       flex:           1,
       minHeight:      0,
       height:         "100%",
       display:        "flex",
       flexDirection:  "column",
       alignItems:     "center",
-      justifyContent: "center",
       gap:            "10px",
       padding:        "16px 20px",
       textAlign:      "center",
       boxSizing:      "border-box",
     }}>
-      <span style={{ color: "var(--ck-text-3)", opacity: 0.85, display: "flex" }}>
-        <LineGlyph name={glyph} size={52} strokeWidth={1.3} />
+      <span className="ck-empty__glyph">
+        <LineGlyph name={glyph} size={36} strokeWidth={1.45} />
       </span>
       <div style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "17px", fontWeight: 700, color: "var(--ck-text)", letterSpacing: "0.02em" }}>
         {title}

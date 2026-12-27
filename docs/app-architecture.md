@@ -33,7 +33,7 @@ file's header comment. Mechanic detection has its own guide:
     scrollbar that looked like an over-tall header. It is now zeroed
     explicitly.
   - Assume nothing is reset. Layout is styled with inline `style={{}}`
-    objects.
+    objects and shared CSS classes.
 - **Visual theme** (`app/theme.css`, `components/ui/Panel.tsx`). Inline
   styles can't do hover/focus or pseudo-element ornaments, so a small
   shared class layer holds those: tokens (`--ck-*`), the gilt `Panel`
@@ -50,7 +50,7 @@ file's header comment. Mechanic detection has its own guide:
   - Buttons: gold-framed `.ck-btn` is the default, including Import and
     Add VOD. Primary blue is reserved for the one action that unblocks
     the user (Connect after an import error, dialog confirms).
-  - Typography and contrast (2026-10-31): `--ck-text-3` is 6.4:1 on the
+  - Typography and contrast: `--ck-text-3` is 7.6:1 on the
     panel background; workspace secondary text is 12px. The dense
     dialogs, RosterPanel and 10px badges / table headers weren't raised.
   - Every modal uses `components/ui/Dialog.tsx` (frame, title bar,
@@ -65,7 +65,8 @@ file's header comment. Mechanic detection has its own guide:
     (`--font-inter`) for everything else. Use `.ck-num` (tabular numbers)
     for timestamps and counts rather than `monospace`.
 - **Opening screen.** With no report loaded and no VOD added, page.tsx
-  renders `components/OnboardingView.tsx` instead of the import toolbar
+  renders `components/OnboardingView.tsx` (styled in
+  `components/onboarding.css`) instead of the import toolbar
   and the panel grid: the one import field, Live log, and a Connect to
   Logs → Import Report → Review strip (step 1 checked when either
   provider's token is in localStorage). Import progress is the same
@@ -108,6 +109,10 @@ file's header comment. Mechanic detection has its own guide:
 - **Severity colors.** `components/SeverityIcon.tsx` is the single source of
   the Death/Raid/Major/Minor icons and `SEVERITY_COLOR`. Import the
   constant; never hardcode a severity hex.
+- **Resizable columns.** The roster (in `app/theme.css`) and pull review
+  (`components/review.css`) use container queries so their controls and
+  tiles adapt to the panel width. The replay toolbar lets the waymark
+  controls wrap to keep the scrubber and Layers accessible.
 - **Layout decisions the user signed off on:**
   - **RosterPanel:** FFXIV uses a 2x4 grid paired by slot (MT/OT, H1/H2,
     M1/M2, R1/R2) with larger text, in a fixed 300px height. Don't shrink
@@ -252,8 +257,8 @@ file's header comment. Mechanic detection has its own guide:
 
 ## Local ACT / IINACT logs (FFXIV)
 
-- **What it is.** "Local log…" (toolbar) / "Or import an ACT / IINACT
-  log…" (opening screen) opens `components/LocalLogImportDialog.tsx`: pick
+- **What it is.** "Local log…" (toolbar) / "Import an ACT / IINACT
+  log" (opening screen) opens `components/LocalLogImportDialog.tsx`: pick
   a `Network_*.log`, a quick scan lists its duties and pulls, and the
   chosen ones are parsed in the browser (`lib/local-log/act-report.ts`,
   whose header has the line formats and what is and isn't reproduced) into

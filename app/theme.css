@@ -1,8 +1,8 @@
 /* ─── Consistency Kings visual system ─────────────────────────────────────
    The app is styled with inline style objects (see docs/app-architecture.md),
    but inline styles can't express hover/focus states or pseudo-element
-   ornaments. This file holds only that shared layer: tokens plus a small set
-   of classes. Layout stays inline in the components.
+   ornaments. Shared styles and tokens live here. Onboarding and pull review
+   have dedicated stylesheets beside their components.
 
    Hierarchy (keep it — it is what stops the theme turning into noise):
    1. Major panels (.ck-panel + components/ui/Panel.tsx) get the gilt frame,
@@ -16,43 +16,44 @@
 
 :root {
   /* Surfaces */
-  --ck-bg-page:    #07090b;
-  --ck-bg-panel:   #13171a;
-  --ck-bg-deep:    #0a0c0e;
-  --ck-bg-card:    rgba(15, 18, 21, 0.9);
-  --ck-bg-card-hi: rgba(24, 28, 32, 0.95);
+  --ck-bg-page:    #070c14;
+  --ck-bg-panel:   #121c29;
+  --ck-bg-deep:    #0b121c;
+  --ck-bg-card:    #172231;
+  --ck-bg-card-hi: #202f43;
+  --ck-bg-field:   #080f19;
+  --ck-field-edge: #415166;
+  --ck-focus-ring: 0 0 0 3px rgb(83 169 255 / 14%);
 
   /* Gilt frame family */
-  --ck-gold-1: #ecd08e;
-  --ck-gold-2: #b98632;
+  --ck-gold-1: #f2d598;
+  --ck-gold-2: #c59650;
   --ck-gold-3: #75501f;
   --ck-frame:       rgba(185, 134, 50, 0.72);
   --ck-frame-soft:  rgba(185, 134, 50, 0.32);
   --ck-frame-faint: rgba(185, 134, 50, 0.16);
 
   /* Arcane accent — selection and focus */
-  --ck-arcane:      #53a9ff;
+  --ck-arcane:      #70b8ff;
   --ck-arcane-edge: rgba(83, 169, 255, 0.75);
-  --ck-arcane-text: #9ccbff;
+  --ck-arcane-text: #98caff;
 
   /* Text */
-  --ck-text:      #ece8df;
-  /* Contrast on --ck-bg-panel: text-2 9.0:1, text-3 6.4:1 (both AA for
-     small text; text-3 was 4.8:1, readable only at body size). */
-  --ck-text-2:    #bcb8af;
-  --ck-text-3:    #959aa1;
-  --ck-text-gold: #e2c47f;
+  --ck-text:      #f1f3f6;
+  --ck-text-2:    #c1cbd9;
+  --ck-text-3:    #9daec3;
+  --ck-text-gold: #edcc8d;
 
   /* Neutral lines */
-  --ck-line:   rgba(255, 255, 255, 0.07);
-  --ck-line-2: rgba(255, 255, 255, 0.12);
+  --ck-line:   rgb(177 204 238 / 11%);
+  --ck-line-2: rgb(177 204 238 / 19%);
 }
 
 /* ─── Page ─────────────────────────────────────────────────────────────── */
 
 .ck-app {
   background:
-    radial-gradient(ellipse 70% 45% at 50% 0%, rgba(43, 60, 78, 0.22), transparent 70%),
+    radial-gradient(ellipse 85% 700px at 50% 0%, #1e334d88, transparent 70%),
     var(--ck-bg-page);
   color: var(--ck-text);
 }
@@ -63,7 +64,7 @@
 
 /* Utility strip under the banner */
 .ck-strip {
-  background: linear-gradient(180deg, #0e1319, #0a0d11);
+  background: linear-gradient(180deg, #162233, #101926);
   border-bottom: 1px solid var(--ck-frame-soft);
   box-shadow: 0 1px 0 #000, inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
@@ -74,7 +75,7 @@
   gap: 6px;
   padding: 4px 10px;
   border: 1px solid rgba(83, 169, 255, 0.45);
-  border-radius: 3px;
+  border-radius: 5px;
   background: linear-gradient(180deg, #11213a, #0c1727);
   color: var(--ck-arcane-text);
   font-size: 12px;
@@ -87,15 +88,15 @@
   font-family: inherit;
   font-size: 12px;
   color: var(--ck-text);
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid var(--ck-line-2);
-  border-radius: 3px;
+  background: var(--ck-bg-field);
+  border: 1px solid var(--ck-field-edge);
+  border-radius: 5px;
   outline: none;
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
 }
 
 .ck-field option {
-  background-color: #14171a;
+  background-color: var(--ck-bg-panel);
   color: #e5e7eb;
 }
 
@@ -104,6 +105,7 @@
 }
 
 .ck-field:focus {
+  box-shadow: var(--ck-focus-ring);
   border-color: var(--ck-arcane-edge);
 }
 
@@ -118,7 +120,7 @@
   padding: 3px;
   background: linear-gradient(180deg, var(--ck-bg-panel), var(--ck-bg-deep));
   border: 1px solid;
-  border-image: linear-gradient(180deg, #c99a4a, #6f4c1e) 1;
+  border-image: linear-gradient(180deg, #d7ae67, #7a582e 42%, #ae8444) 1;
   box-shadow:
     0 0 0 1px #040302,
     0 6px 18px rgba(0, 0, 0, 0.55),
@@ -155,18 +157,14 @@
    full frame; these step back with a softer edge and smaller, dimmer
    corners. */
 .ck-panel--support {
-  border-image: linear-gradient(180deg, rgba(201, 154, 74, 0.7), rgba(111, 76, 30, 0.7)) 1;
-  box-shadow:
-    0 0 0 1px #040302,
-    0 6px 18px rgba(0, 0, 0, 0.55),
-    inset 0 0 0 1px rgba(0, 0, 0, 0.8),
-    inset 0 0 0 2px rgba(225, 189, 106, 0.07);
+  border-image: linear-gradient(180deg, #94774b, #54462f 45%, #675435) 1;
+  box-shadow: 0 3px 12px #0005, inset 0 0 0 1px #060b13;
 }
 
 .ck-panel--support .ck-corner {
   width: 16px;
   height: 16px;
-  opacity: 0.6;
+  opacity: 0.82;
 }
 
 .ck-panel--support .ck-corner--tl { top: -3px;    left: -3px; }
@@ -202,21 +200,9 @@
   padding: 6px 12px;
   box-sizing: border-box;
   flex-shrink: 0;
-  background:
-    linear-gradient(90deg, rgba(185, 134, 50, 0.12), rgba(185, 134, 50, 0.03) 55%, transparent),
-    linear-gradient(180deg, #1a1e22, #111417);
+  background: linear-gradient(105deg, #283343, #192636 68%, #172233);
   border-bottom: 1px solid var(--ck-frame-soft);
-}
-
-.ck-panel-header::after {
-  content: "";
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: -3px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(225, 189, 106, 0.2), transparent);
-  pointer-events: none;
+  box-shadow: inset 0 1px 0 var(--ck-line);
 }
 
 /* Titles hold their width and the meta side wraps instead; a title that
@@ -231,7 +217,7 @@
   line-height: 1.15;
   letter-spacing: 0.04em;
   color: var(--ck-text-gold);
-  text-shadow: 0 1px 1px #000, 0 0 10px rgba(211, 158, 65, 0.15);
+  text-shadow: 0 1px 2px #0009;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -282,8 +268,16 @@
   justify-content: center;
   padding: 24px;
   box-sizing: border-box;
-  background: radial-gradient(ellipse at center, rgba(4, 6, 9, 0.62), rgba(2, 3, 5, 0.82));
+  background: rgb(2 6 13 / 76%);
+  backdrop-filter: blur(3px);
 }
+
+.ck-overlay .ck-panel-header {
+  min-height: 44px;
+  padding-inline: 14px;
+}
+
+.ck-overlay .ck-panel-title { font-size: 18px; }
 
 .ck-dialog-footer {
   display: flex;
@@ -293,7 +287,7 @@
   flex-shrink: 0;
   padding: 12px 18px;
   border-top: 1px solid var(--ck-frame-faint);
-  background: rgba(0, 0, 0, 0.22);
+  background: var(--ck-bg-deep);
 }
 
 .ck-dialog-text {
@@ -344,9 +338,9 @@
 /* ─── Dropdown menus (burger menu, custom selects) ─────────────────────── */
 
 .ck-menu {
-  background: linear-gradient(180deg, #171b1f, #0e1114);
+  background: linear-gradient(180deg, #1b293c, #101a28);
   border: 1px solid var(--ck-frame-soft);
-  border-radius: 3px;
+  border-radius: 5px;
   box-shadow: 0 0 0 1px #040302, 0 10px 28px rgba(0, 0, 0, 0.65);
 }
 
@@ -371,8 +365,8 @@
 
 .ck-menu-item:hover:not(:disabled),
 .ck-menu-item--selected {
-  color: #fff4dc;
-  background: rgba(185, 134, 50, 0.12);
+  color: #eaf4ff;
+  background: #223b59;
 }
 
 .ck-menu-item:disabled {
@@ -387,7 +381,7 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ck-text-gold);
-  opacity: 0.75;
+  opacity: 0.95;
 }
 
 .ck-menu-divider {
@@ -400,7 +394,7 @@
 
 .ck-table-wrap {
   border: 1px solid var(--ck-line-2);
-  border-radius: 3px;
+  border-radius: 5px;
   overflow: hidden;
 }
 
@@ -419,7 +413,7 @@
   text-transform: uppercase;
   text-align: left;
   color: var(--ck-text-gold);
-  background: linear-gradient(180deg, #1a1e22, #121518);
+  background: linear-gradient(180deg, #202f43, #192536);
   border-bottom: 1px solid var(--ck-frame-soft);
 }
 
@@ -430,11 +424,11 @@
 }
 
 .ck-table tbody tr:nth-child(even) td {
-  background: rgba(255, 255, 255, 0.018);
+  background: rgb(168 204 255 / 4%);
 }
 
 .ck-table tbody tr:hover td {
-  background: rgba(185, 134, 50, 0.06);
+  background: rgb(85 161 255 / 11%);
 }
 
 /* Thin gilt rule inside a panel, e.g. above the timeline controls */
@@ -454,10 +448,10 @@
   font-size: 12px;
   font-weight: 600;
   line-height: 1.2;
-  color: #ddd6c6;
-  background: linear-gradient(180deg, #23282d, #14171b);
-  border: 1px solid rgba(185, 134, 50, 0.5);
-  border-radius: 3px;
+  color: #f4ead9;
+  background: linear-gradient(180deg, #293648, #1b2636);
+  border: 1px solid #8c7147;
+  border-radius: 5px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 3px rgba(0, 0, 0, 0.45);
   cursor: pointer;
   white-space: nowrap;
@@ -469,11 +463,11 @@
 .ck-btn:hover:not(:disabled) {
   color: #fff4dc;
   border-color: rgba(225, 189, 106, 0.85);
-  background: linear-gradient(180deg, #2b3136, #181c20);
+  background: linear-gradient(180deg, #37465a, #253244);
 }
 
 .ck-btn:active:not(:disabled) {
-  background: linear-gradient(180deg, #111417, #1a1e22);
+  background: linear-gradient(180deg, #131e2a, #223147);
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
 }
 
@@ -511,7 +505,7 @@
   font-size: 13px;
 }
 
-/* Primary: the one or two headline actions (Add VOD, Import) */
+/* Primary blue for confirmations and connection prompts. */
 .ck-btn--primary {
   color: #fff;
   background: linear-gradient(180deg, #2d6fd8, #1a4ca6);
@@ -574,9 +568,9 @@
   font-size: 12px;
   font-weight: 500;
   color: var(--ck-text-2);
-  background: #0f1215;
+  background: var(--ck-bg-deep);
   border: 1px solid var(--ck-line-2);
-  border-radius: 3px;
+  border-radius: 5px;
   cursor: pointer;
   white-space: nowrap;
   transition: border-color 0.15s, color 0.15s, background 0.15s;
@@ -592,7 +586,7 @@
 .ck-tab--disabled,
 .ck-tab--disabled:hover {
   color: var(--ck-text-3);
-  background: #0c0e10;
+  background: var(--ck-bg-deep);
   border-color: var(--ck-line);
   opacity: 0.55;
   cursor: not-allowed;
@@ -602,9 +596,9 @@
 .ck-tab--active:hover {
   color: #e1f0ff;
   font-weight: 600;
-  background: linear-gradient(180deg, #16263a, #0e1824);
+  background: linear-gradient(180deg, #25496d, #193756);
   border-color: var(--ck-arcane-edge);
-  box-shadow: inset 0 0 10px rgba(83, 169, 255, 0.12), 0 0 6px rgba(83, 169, 255, 0.12);
+  box-shadow: inset 0 -2px 0 var(--ck-arcane);
 }
 
 .ck-tab--sm {
@@ -646,7 +640,7 @@
   text-transform: uppercase;
   white-space: nowrap;
   border: 1px solid color-mix(in srgb, currentColor 50%, transparent);
-  border-radius: 3px;
+  border-radius: 5px;
   background: color-mix(in srgb, currentColor 10%, rgba(0, 0, 0, 0.35));
 }
 
@@ -661,7 +655,7 @@
 .ck-card {
   background: var(--ck-bg-card);
   border: 1px solid var(--ck-line);
-  border-radius: 3px;
+  border-radius: 5px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
   transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
 }
@@ -672,7 +666,7 @@
 
 .ck-card--interactive:hover {
   background: var(--ck-bg-card-hi);
-  border-color: rgba(185, 134, 50, 0.32);
+  border-color: #526986;
 }
 
 /* The "+ Add VOD" card that follows the VOD cards (VODSidebar): same
@@ -689,7 +683,8 @@
   font-family: inherit;
   color: var(--ck-text-2);
   border-style: dashed;
-  border-color: rgba(185, 134, 50, 0.4);
+  border-color: #6a7a8e;
+  background: #162131;
 }
 
 .ck-add-card:hover {
@@ -699,17 +694,17 @@
 
 .ck-card--selected,
 .ck-card--selected:hover {
-  background: linear-gradient(180deg, rgba(23, 39, 58, 0.96), rgba(14, 25, 39, 0.96));
+  background: linear-gradient(105deg, #213e60, #14283f);
   border-color: var(--ck-arcane-edge);
-  box-shadow: inset 0 0 14px rgba(83, 169, 255, 0.1), 0 0 7px rgba(83, 169, 255, 0.14);
+  box-shadow: inset 3px 0 0 var(--ck-arcane);
 }
 
 /* Roster tile. --ck-accent is the player's class colour (hover edge). */
 .ck-tile {
   font-family: inherit;
-  background: linear-gradient(180deg, #13171a, #0b0e10);
+  background: linear-gradient(105deg, color-mix(in srgb, var(--ck-accent) 13%, var(--ck-bg-card)), var(--ck-bg-card) 85%);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 3px;
+  border-radius: 5px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 1px 2px rgba(0, 0, 0, 0.45);
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
@@ -717,7 +712,38 @@
 
 .ck-tile:hover {
   border-color: var(--ck-accent, rgba(185, 134, 50, 0.45));
-  background: linear-gradient(180deg, #1a1f23, #0f1215);
+  background: var(--ck-bg-card-hi);
+}
+
+.ck-roster { container-type: inline-size; }
+.ck-tile__identity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  flex: 1;
+}
+.ck-tile--raid { display: flex; gap: 6px; }
+
+/* Small raid tiles use the whole bottom row for the name. */
+@container (max-width: 440px) {
+  .ck-tile--raid {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr);
+    gap: 1px 4px;
+  }
+  .ck-tile--raid > img { width: 15px; height: 15px; }
+  .ck-tile--raid .ck-tile__identity { display: contents; }
+  .ck-tile--raid .ck-tile__role { grid-row: 1; grid-column: 2; }
+  .ck-tile--raid .ck-tile__identity > :first-child { grid-column: 1 / -1; }
+  .ck-roster .ck-panel-title { font-size: 15px; letter-spacing: .02em; }
+}
+@container (max-width: 344px) {
+  .ck-roster .ck-panel-header { padding-inline: 8px; gap: 5px; }
+  .ck-roster .ck-panel-title svg { display: none; }
+}
+@container (max-width: 300px) {
+  .ck-roster .ck-panel-header { flex-wrap: wrap; }
 }
 
 /* Review-feed entry. --ck-accent is the severity colour (left edge). */
@@ -728,10 +754,10 @@
   gap: 8px;
   padding: 7px 10px 7px 9px;
   margin-bottom: 5px;
-  background: rgba(16, 19, 22, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.055);
+  background: var(--ck-bg-card);
+  border: 1px solid var(--ck-line);
   border-left: 3px solid var(--ck-accent, #333);
-  border-radius: 3px;
+  border-radius: 5px;
   transition: background-color 0.2s, border-color 0.2s;
 }
 
@@ -751,9 +777,9 @@
 }
 
 .ck-entry--seekable:hover {
-  border-top-color: rgba(255, 255, 255, 0.12);
-  border-right-color: rgba(255, 255, 255, 0.12);
-  border-bottom-color: rgba(255, 255, 255, 0.12);
+  border-top-color: rgb(177 204 238 / 19%);
+  border-right-color: rgb(177 204 238 / 19%);
+  border-bottom-color: rgb(177 204 238 / 19%);
 }
 
 /* Stat instrument (Deaths / Raid / Major / Minor / Duration).
@@ -767,9 +793,9 @@
   font-family: inherit;
   color: inherit;
   text-align: left;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid var(--ck-frame-faint);
-  border-radius: 3px;
+  background: var(--ck-bg-deep);
+  border: 1px solid var(--ck-line-2);
+  border-radius: 5px;
   box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.35);
   transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
 }
@@ -790,7 +816,7 @@ button.ck-stat:hover {
 
 .ck-stat--active,
 .ck-stat--active:hover {
-  background: color-mix(in srgb, var(--ck-accent) 9%, rgba(0, 0, 0, 0.3));
+  background: color-mix(in srgb, var(--ck-accent) 14%, var(--ck-bg-deep));
   border-color: color-mix(in srgb, var(--ck-accent) 70%, transparent);
   box-shadow:
     inset 0 0 12px color-mix(in srgb, var(--ck-accent) 16%, transparent),
@@ -834,3 +860,156 @@ button.ck-stat:hover {
   height: 1px;
   background: linear-gradient(90deg, var(--ck-frame-faint), transparent);
 }
+
+/* Keep the crests clear of the menu when the window narrows. */
+@media (max-width: 840px) { .ck-brand-art { transform: scale(.74); } }
+@media (max-width: 640px) { .ck-brand-art { transform: scale(.54); } }
+@media (max-width: 475px) { .ck-brand-art { transform: scale(.39); } }
+@media (max-width: 360px) { .ck-brand-art { transform: scale(.31); } }
+
+.ck-navigation { max-height: calc(100dvh - 80px); }
+.ck-navigation__items { overflow-y: auto; }
+.ck-navigation .ck-menu-item { padding: 6px 10px; border-radius: 4px; }
+.ck-navigation .ck-menu-item:focus-visible { outline-offset: -2px; }
+.ck-navigation .ck-menu-label { padding-left: 10px; }
+.ck-dialog-close {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: var(--ck-bg-panel);
+  border-color: var(--ck-line-2);
+  color: var(--ck-text-2);
+}
+.ck-panel-title > svg {
+  margin-right: 7px;
+  vertical-align: -3px;
+}
+.ck-strip button > svg { color: var(--ck-gold-1); }
+.ck-log-link {
+  display: inline-flex;
+  padding: 3px;
+  color: var(--ck-arcane-text);
+  border-radius: 4px;
+}
+.ck-log-link:hover { color: white; background: var(--ck-bg-card-hi); }
+
+.ck-empty {
+  background: radial-gradient(ellipse at 50% 42%, #1b3047a6, transparent 72%), var(--ck-bg-deep);
+  overflow: auto;
+  justify-content: safe center;
+}
+.ck-empty__glyph {
+  display: flex;
+  padding: 12px;
+  margin-bottom: 4px;
+  color: var(--ck-arcane-text);
+  background: linear-gradient(135deg, #233950, #142436);
+  border: 1px solid #465f79;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 3px #0e1826;
+}
+.ck-panel:not(.ck-panel--support) .ck-empty {
+  background:
+    radial-gradient(circle at center, #203b577a, transparent 64%),
+    repeating-linear-gradient(0deg, #81bfff06 0 1px, transparent 1px 40px),
+    repeating-linear-gradient(90deg, #81bfff06 0 1px, transparent 1px 40px),
+    #0a111c;
+  background-position: center;
+}
+.ck-empty > * { flex-shrink: 0; }
+
+/* Statics, connection feedback and policy pages */
+.ck-static-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.ck-static-heading .ck-panel-title { font-size: 30px; }
+.ck-static-heading::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, var(--ck-frame), transparent);
+}
+.ck-static-heading .ck-btn { order: 1; }
+button.ck-panel-header:hover { background: var(--ck-bg-card-hi); }
+button.ck-panel-header:focus-visible { outline-offset: -2px; }
+
+.ck-connection, .ck-legal {
+  box-sizing: border-box;
+  min-height: 100dvh;
+  padding: 36px 18px 64px;
+}
+.ck-connection { display: grid; place-items: center; }
+.ck-connection > .ck-panel { width: min(100%, 480px); min-width: 0; }
+.ck-connection .ck-panel__body {
+  text-align: center;
+  padding: 36px 24px;
+  align-items: center;
+  gap: 24px;
+  overflow-wrap: anywhere;
+}
+.ck-connection__body { max-width: 100%; }
+.ck-connection__icon {
+  display: inline-flex;
+  padding: 10px;
+  color: var(--ck-arcane-text);
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.ck-connection__icon--success { color: #71dbab; }
+.ck-connection__icon--error { color: #ff9797; }
+.ck-connection h1, .ck-legal h1, .ck-legal h2 {
+  font: 700 24px/1.3 var(--font-cinzel), serif;
+  color: var(--ck-gold-1);
+  margin: 16px 0 0;
+}
+.ck-connection p { margin-top: 10px; }
+.ck-legal__column { max-width: 800px; margin: auto; }
+.ck-legal .ck-panel { margin-top: 24px; }
+.ck-legal header {
+  padding: 32px 16px;
+  text-align: center;
+  background: linear-gradient(#1d2c40, #142132);
+  border-bottom: 1px solid var(--ck-frame-soft);
+}
+.ck-legal h1 { font-size: clamp(26px, 5vw, 36px); margin: 0; }
+.ck-legal header p { margin: 8px 0 0; color: var(--ck-text-3); font-size: 13px; }
+.ck-legal article {
+  padding: 32px clamp(20px, 5vw, 52px) 44px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ck-text-2);
+  overflow-wrap: anywhere;
+}
+.ck-legal h2 { margin: 28px 0 8px; font-size: 20px; }
+.ck-legal article > :first-child { margin-top: 0; }
+.ck-legal article p { margin: 0 0 12px; }
+.ck-legal article a { color: var(--ck-arcane-text); text-underline-offset: 3px; }
+.ck-legal article a:hover { color: white; }
+.ck-legal li + li { margin-top: 8px; }
+.ck-legal strong { color: var(--ck-text); }
+
+/* Keep playback and layers together. Long presets can use a second row. */
+.ck-replay-bar, .ck-replay-waymarks {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.ck-replay-bar {
+  position: relative;
+  flex-shrink: 0;
+  padding: 8px 10px;
+  font-size: 13px;
+  border-top: 1px solid var(--ck-line-2);
+  background: var(--ck-bg-deep);
+}
+.ck-replay-bar .ck-field { padding: 4px 6px; }
+.ck-replay-waymarks {
+  max-width: 100%;
+  margin-left: auto;
+}
+.ck-replay-waymarks label { min-width: 0; max-width: 100%; }
+.ck-replay-waymarks select { min-width: 0; max-width: 240px; }

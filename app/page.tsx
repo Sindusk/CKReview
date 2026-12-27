@@ -2163,10 +2163,10 @@ function ReportLink({
           href={url}
           target="_blank"
           rel="noreferrer"
-          className="ck-btn ck-btn--md"
-          style={{ color: "var(--ck-arcane-text)", fontWeight: 700, textDecoration: "none", whiteSpace: "nowrap" }}
+          className="ck-btn ck-btn--md ck-btn--arcane"
         >
           {code}
+          <LineGlyph name="external" size={14} />
         </a>
       }
     />

@@ -10,9 +10,20 @@ import type { ReactNode } from "react";
 export type LineGlyphName =
   | "connect" | "import" | "review" | "upload"
   | "damage" | "mitigation" | "strategy" | "add"
+  | "check" | "swords" | "clock" | "external" | "close"
   | "roster" | "clipboard" | "list" | "map";
 
 const GLYPHS: Record<LineGlyphName, ReactNode> = {
+  check: <path d="m4 12 5 5L20 6" />,
+  close: <path d="M6 6l12 12M18 6 6 18" />,
+  external: <path d="M13 4h7v7M20 4 10 14M9 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-4" />,
+  clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+  swords: (
+    <>
+      <path d="m15 18 6-6m-3 3L6 3 2 2l1 4 12 12m2-2 4 4m-1 1 2-2" />
+      <path d="m3 12 6 6m-3-3 3-3m3-3 6-6 4-1-1 4-6 6m-3 3-3 3m-2-2-4 4m1 1-2-2" />
+    </>
+  ),
   connect: (
     <>
       <path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1" />

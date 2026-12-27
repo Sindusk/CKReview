@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { LineGlyph } from "./LineGlyph";
 import { Panel, PanelHeader } from "./Panel";
 
 /*
@@ -193,8 +194,8 @@ export function Dialog({
           <PanelHeader title={title} titleId={titleId} subtitle={subtitle} shrinkTitle>
             {headerActions}
             {onClose && (
-              <button className="ck-btn ck-btn--sm" onClick={onClose} aria-label="Close" title="Close">
-                ✕
+              <button className="ck-btn ck-dialog-close" onClick={onClose} aria-label="Close" title="Close">
+                <LineGlyph name="close" size={17} />
               </button>
             )}
           </PanelHeader>
