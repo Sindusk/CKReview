@@ -599,7 +599,7 @@ export default function Home() {
   // dialog showed another one.
   // Resizable columns and roster height (hooks/usePanelLayout.ts). A
   // column drag converts pixels to a share of the columns' width.
-  const layout = usePanelLayout();
+  const layout = usePanelLayout(loadedSource === "ffl" ? "ffxiv" : "wow");
   const gridRef = useRef<HTMLDivElement>(null);
   const leftColRef = useRef<HTMLDivElement>(null);
   const dragColumn = (i: 0 | 1, deltaPx: number) => {

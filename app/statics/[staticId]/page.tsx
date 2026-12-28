@@ -247,7 +247,7 @@ export default function StaticDashboardPage() {
 
   // Same brand band as the review screen, with Back where the burger sits.
   const header = (
-    <header style={{ position: "relative", height: "80px", display: "flex", alignItems: "center", padding: "0 20px" }}>
+    <header className="ck-header" style={{ position: "relative", display: "flex", alignItems: "center", padding: "0 20px" }}>
       <div style={{ position: "absolute", inset: 0 }}>
         <BrandBanner height={80} />
       </div>

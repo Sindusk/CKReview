@@ -134,14 +134,12 @@ function PlayerButton({
     <button
       onClick={onClick}
       title={`${player.name} — ${formatSpecClass(player.specName, player.className)}`}
-      className={large ? "ck-tile" : "ck-tile ck-tile--raid"}
+      className={large ? "ck-tile ck-tile--party" : "ck-tile ck-tile--raid"}
       style={{
         // Hover edge picks up the class colour (see .ck-tile in theme.css).
         ["--ck-accent" as string]: color + "88",
         position: "relative",
-        display: large ? "flex" : undefined,
         alignItems: "center",
-        gap: large ? "8px" : undefined,
         // With vitals, the side padding makes room for the edge bars.
         padding: vitals
           ? (large ? `5px ${VITAL_GUTTER + 2}px` : `4px ${VITAL_GUTTER}px`)
@@ -161,9 +159,9 @@ function PlayerButton({
       <div className="ck-tile__identity">
         <span
           style={{
-            color: `color-mix(in srgb, ${color} 70%, white)`,
+            color: `color-mix(in srgb, ${color} 88%, white)`,
             fontWeight: 600,
-            fontSize: large ? "15px" : "12px",
+            fontSize: large ? undefined : "12px",
             whiteSpace: "nowrap",
             overflow: "hidden",
             textOverflow: "ellipsis",
@@ -176,13 +174,13 @@ function PlayerButton({
         <span className="ck-tile__role" style={{ display: "flex", width: "100%", justifyContent: "space-between", alignItems: "baseline", gap: "4px", fontSize: large ? "12px" : "10px", color: "var(--ck-text-3)" }}>
           {/* DPS shows the actual range category (Melee / Ranged, plus
               Caster for FFXIV) instead of a generic "DPS" label. */}
-          <span style={{ color: `color-mix(in srgb, ${roleColor} 76%, white)`, fontWeight: 600, whiteSpace: "nowrap" }}>{player.role === "DPS" ? player.rangeType : player.role}</span>
+          <span style={{ color: `color-mix(in srgb, ${roleColor} 92%, white)`, fontWeight: 600, whiteSpace: "nowrap" }}>{player.role === "DPS" ? player.rangeType : player.role}</span>
           {roleSlot && <span style={{ color: "var(--ck-text-3)", fontWeight: 700, flexShrink: 0 }}>{roleSlot}</span>}
         </span>
       </div>
       {/* HP up the left edge, MP / power up the right, each in its own
           gutter: no text under them, and no extra height (the FFXIV roster
-          is a fixed 300px, and taller tiles clipped its last row). */}
+          has no height to spare, and taller tiles clip its last row). */}
       {vitals && (
         <>
           <VitalBar side="left" value={vitals.hp} color={vitals.hp > 0.5 ? "#5fd36a" : vitals.hp > 0.25 ? "#e3c44a" : "#e5534b"}
@@ -628,7 +626,7 @@ export default function RosterPanel({ players, playbackTimeMs, vitals }: RosterP
       </PanelHeader>
 
       {isFF ? (
-        <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: "8px", padding: "8px", boxSizing: "border-box", overflow: "hidden" }}>
+        <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: "6px", padding: "6px 8px", boxSizing: "border-box", overflow: "hidden" }}>
           {ffRows.map((row, ri) => (
             // flex:1 on every row (instead of auto height) — 4 rows stretch
             // to evenly fill whatever vertical space the panel has, rather

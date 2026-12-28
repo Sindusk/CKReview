@@ -16,44 +16,44 @@
 
 :root {
   /* Surfaces */
-  --ck-bg-page:    #070c14;
-  --ck-bg-panel:   #121c29;
-  --ck-bg-deep:    #0b121c;
-  --ck-bg-card:    #172231;
-  --ck-bg-card-hi: #202f43;
-  --ck-bg-field:   #080f19;
-  --ck-field-edge: #415166;
+  --ck-bg-page:    #05070b;
+  --ck-bg-panel:   #0e141c;
+  --ck-bg-deep:    #080b11;
+  --ck-bg-card:    #0e131b;
+  --ck-bg-card-hi: #151d28;
+  --ck-bg-field:   #06090e;
+  --ck-field-edge: #29323f;
   --ck-focus-ring: 0 0 0 3px rgb(83 169 255 / 14%);
 
   /* Gilt frame family */
-  --ck-gold-1: #f2d598;
-  --ck-gold-2: #c59650;
+  --ck-gold-1: #e3c684;
+  --ck-gold-2: #b08238;
   --ck-gold-3: #75501f;
   --ck-frame:       rgba(185, 134, 50, 0.72);
   --ck-frame-soft:  rgba(185, 134, 50, 0.32);
   --ck-frame-faint: rgba(185, 134, 50, 0.16);
 
   /* Arcane accent — selection and focus */
-  --ck-arcane:      #70b8ff;
-  --ck-arcane-edge: rgba(83, 169, 255, 0.75);
-  --ck-arcane-text: #98caff;
+  --ck-arcane:      #4f9fee;
+  --ck-arcane-edge: rgba(83, 169, 255, 0.6);
+  --ck-arcane-text: #8dbbec;
 
   /* Text */
-  --ck-text:      #f1f3f6;
-  --ck-text-2:    #c1cbd9;
-  --ck-text-3:    #9daec3;
-  --ck-text-gold: #edcc8d;
+  --ck-text:      #dfe2e7;
+  --ck-text-2:    #adb5c0;
+  --ck-text-3:    #8a95a4;
+  --ck-text-gold: #d9bb79;
 
   /* Neutral lines */
-  --ck-line:   rgb(177 204 238 / 11%);
-  --ck-line-2: rgb(177 204 238 / 19%);
+  --ck-line:   rgb(177 204 238 / 7%);
+  --ck-line-2: rgb(177 204 238 / 12%);
 }
 
 /* ─── Page ─────────────────────────────────────────────────────────────── */
 
 .ck-app {
   background:
-    radial-gradient(ellipse 85% 700px at 50% 0%, #1e334d88, transparent 70%),
+    radial-gradient(ellipse 85% 700px at 50% 0%, #16253866, transparent 70%),
     var(--ck-bg-page);
   color: var(--ck-text);
 }
@@ -64,7 +64,7 @@
 
 /* Utility strip under the banner */
 .ck-strip {
-  background: linear-gradient(180deg, #162233, #101926);
+  background: linear-gradient(180deg, #0e151f, #090e15);
   border-bottom: 1px solid var(--ck-frame-soft);
   box-shadow: 0 1px 0 #000, inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
@@ -120,7 +120,7 @@
   padding: 3px;
   background: linear-gradient(180deg, var(--ck-bg-panel), var(--ck-bg-deep));
   border: 1px solid;
-  border-image: linear-gradient(180deg, #d7ae67, #7a582e 42%, #ae8444) 1;
+  border-image: linear-gradient(180deg, #b98d45, #64461f 42%, #8f6a32) 1;
   box-shadow:
     0 0 0 1px #040302,
     0 6px 18px rgba(0, 0, 0, 0.55),
@@ -157,14 +157,14 @@
    full frame; these step back with a softer edge and smaller, dimmer
    corners. */
 .ck-panel--support {
-  border-image: linear-gradient(180deg, #94774b, #54462f 45%, #675435) 1;
+  border-image: linear-gradient(180deg, #73592f, #3d3220 45%, #4b3c24) 1;
   box-shadow: 0 3px 12px #0005, inset 0 0 0 1px #060b13;
 }
 
 .ck-panel--support .ck-corner {
   width: 16px;
   height: 16px;
-  opacity: 0.82;
+  opacity: 0.6;
 }
 
 .ck-panel--support .ck-corner--tl { top: -3px;    left: -3px; }
@@ -200,7 +200,7 @@
   padding: 6px 12px;
   box-sizing: border-box;
   flex-shrink: 0;
-  background: linear-gradient(105deg, #283343, #192636 68%, #172233);
+  background: linear-gradient(105deg, #182029, #101822 68%, #0d141d);
   border-bottom: 1px solid var(--ck-frame-soft);
   box-shadow: inset 0 1px 0 var(--ck-line);
 }
@@ -338,7 +338,7 @@
 /* ─── Dropdown menus (burger menu, custom selects) ─────────────────────── */
 
 .ck-menu {
-  background: linear-gradient(180deg, #1b293c, #101a28);
+  background: linear-gradient(180deg, #111a26, #0a1019);
   border: 1px solid var(--ck-frame-soft);
   border-radius: 5px;
   box-shadow: 0 0 0 1px #040302, 0 10px 28px rgba(0, 0, 0, 0.65);
@@ -365,8 +365,8 @@
 
 .ck-menu-item:hover:not(:disabled),
 .ck-menu-item--selected {
-  color: #eaf4ff;
-  background: #223b59;
+  color: #dcebfb;
+  background: #16273b;
 }
 
 .ck-menu-item:disabled {
@@ -413,7 +413,7 @@
   text-transform: uppercase;
   text-align: left;
   color: var(--ck-text-gold);
-  background: linear-gradient(180deg, #202f43, #192536);
+  background: linear-gradient(180deg, #141d29, #0f1620);
   border-bottom: 1px solid var(--ck-frame-soft);
 }
 
@@ -424,11 +424,11 @@
 }
 
 .ck-table tbody tr:nth-child(even) td {
-  background: rgb(168 204 255 / 4%);
+  background: rgb(168 204 255 / 2%);
 }
 
 .ck-table tbody tr:hover td {
-  background: rgb(85 161 255 / 11%);
+  background: rgb(85 161 255 / 7%);
 }
 
 /* Thin gilt rule inside a panel, e.g. above the timeline controls */
@@ -448,9 +448,9 @@
   font-size: 12px;
   font-weight: 600;
   line-height: 1.2;
-  color: #f4ead9;
-  background: linear-gradient(180deg, #293648, #1b2636);
-  border: 1px solid #8c7147;
+  color: #dcd3c3;
+  background: linear-gradient(180deg, #1a232f, #101721);
+  border: 1px solid #655130;
   border-radius: 5px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 3px rgba(0, 0, 0, 0.45);
   cursor: pointer;
@@ -463,11 +463,11 @@
 .ck-btn:hover:not(:disabled) {
   color: #fff4dc;
   border-color: rgba(225, 189, 106, 0.85);
-  background: linear-gradient(180deg, #37465a, #253244);
+  background: linear-gradient(180deg, #243040, #17202d);
 }
 
 .ck-btn:active:not(:disabled) {
-  background: linear-gradient(180deg, #131e2a, #223147);
+  background: linear-gradient(180deg, #0c131b, #16202e);
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
 }
 
@@ -508,15 +508,15 @@
 /* Primary blue for confirmations and connection prompts. */
 .ck-btn--primary {
   color: #fff;
-  background: linear-gradient(180deg, #2d6fd8, #1a4ca6);
-  border-color: rgba(140, 190, 255, 0.55);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 4px rgba(0, 0, 0, 0.55);
+  background: linear-gradient(180deg, #235494, #163962);
+  border-color: rgba(120, 175, 235, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1),0 1px 4px rgba(0, 0, 0, 0.55);
 }
 
 .ck-btn--primary:hover:not(:disabled) {
   color: #fff;
   border-color: rgba(170, 210, 255, 0.85);
-  background: linear-gradient(180deg, #3a7eea, #1f58bd);
+  background: linear-gradient(180deg, #2b65ae, #1b4677);
 }
 
 /* Arcane: secondary actions tied to the VOD/timeline (Add Error, Unsync, Log) */
@@ -596,7 +596,7 @@
 .ck-tab--active:hover {
   color: #e1f0ff;
   font-weight: 600;
-  background: linear-gradient(180deg, #25496d, #193756);
+  background: linear-gradient(180deg, #193149, #112439);
   border-color: var(--ck-arcane-edge);
   box-shadow: inset 0 -2px 0 var(--ck-arcane);
 }
@@ -666,7 +666,7 @@
 
 .ck-card--interactive:hover {
   background: var(--ck-bg-card-hi);
-  border-color: #526986;
+  border-color: #34445a;
 }
 
 /* The "+ Add VOD" card that follows the VOD cards (VODSidebar): same
@@ -683,8 +683,8 @@
   font-family: inherit;
   color: var(--ck-text-2);
   border-style: dashed;
-  border-color: #6a7a8e;
-  background: #162131;
+  border-color: #3f4a59;
+  background: var(--ck-bg-card);
 }
 
 .ck-add-card:hover {
@@ -694,7 +694,7 @@
 
 .ck-card--selected,
 .ck-card--selected:hover {
-  background: linear-gradient(105deg, #213e60, #14283f);
+  background: linear-gradient(105deg, #152942, #0d1a2a);
   border-color: var(--ck-arcane-edge);
   box-shadow: inset 3px 0 0 var(--ck-arcane);
 }
@@ -702,7 +702,7 @@
 /* Roster tile. --ck-accent is the player's class colour (hover edge). */
 .ck-tile {
   font-family: inherit;
-  background: linear-gradient(105deg, color-mix(in srgb, var(--ck-accent) 13%, var(--ck-bg-card)), var(--ck-bg-card) 85%);
+  background: linear-gradient(105deg, color-mix(in srgb, var(--ck-accent) 8%, var(--ck-bg-card)), var(--ck-bg-card) 85%);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 5px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 1px 2px rgba(0, 0, 0, 0.45);
@@ -724,6 +724,23 @@
   flex: 1;
 }
 .ck-tile--raid { display: flex; gap: 6px; }
+.ck-tile--party { display: flex; gap: 8px; font-size: 15px; }
+
+/* Party tiles on a narrow roster: icon, role and slot share the top row, so
+   the name gets the tile's full width. */
+@container (max-width: 344px) {
+  .ck-tile--party {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
+    align-content: center;
+    gap: 2px 5px;
+    font-size: 13px;
+  }
+  .ck-tile--party > img { width: 16px; height: 16px; }
+  .ck-tile--party .ck-tile__identity { display: contents; }
+  .ck-tile--party .ck-tile__role { grid-row: 1; grid-column: 2; }
+  .ck-tile--party .ck-tile__identity > :first-child { grid-column: 1 / -1; }
+}
 
 /* Small raid tiles use the whole bottom row for the name. */
 @container (max-width: 440px) {
@@ -743,7 +760,10 @@
   .ck-roster .ck-panel-title svg { display: none; }
 }
 @container (max-width: 300px) {
-  .ck-roster .ck-panel-header { flex-wrap: wrap; }
+  /* The tiles show the same roles; a wrapped header would clip the last row. */
+  .ck-roster .ck-panel-header .ck-panel-meta { display: none; }
+  /* Beats the inline size, so the slot label stays off the resource bar. */
+  .ck-tile--party .ck-tile__role { font-size: 10.5px !important; }
 }
 
 /* Review-feed entry. --ck-accent is the severity colour (left edge). */
@@ -861,9 +881,18 @@ button.ck-stat:hover {
   background: linear-gradient(90deg, var(--ck-frame-faint), transparent);
 }
 
-/* Keep the crests clear of the menu when the window narrows. */
-@media (max-width: 840px) { .ck-brand-art { transform: scale(.74); } }
-@media (max-width: 640px) { .ck-brand-art { transform: scale(.54); } }
+/* Brand band. Short windows (a 768px laptop) get a slimmer one, which gives
+   the height to the panels below. */
+.ck-header { height: 80px; }
+
+/* Keep the artwork, outer sigils included, clear of the menu button. */
+@media (max-width: 1150px) { .ck-brand-art { transform: scale(.84); } }
+@media (max-height: 850px) {
+  .ck-header { height: 56px; }
+  .ck-brand-art { transform: scale(.7); }
+}
+@media (max-width: 980px) { .ck-brand-art { transform: scale(.7); } }
+@media (max-width: 880px) { .ck-brand-art { transform: scale(.54); } }
 @media (max-width: 475px) { .ck-brand-art { transform: scale(.39); } }
 @media (max-width: 360px) { .ck-brand-art { transform: scale(.31); } }
 
@@ -894,7 +923,7 @@ button.ck-stat:hover {
 .ck-log-link:hover { color: white; background: var(--ck-bg-card-hi); }
 
 .ck-empty {
-  background: radial-gradient(ellipse at 50% 42%, #1b3047a6, transparent 72%), var(--ck-bg-deep);
+  background: radial-gradient(ellipse at 50% 42%, #13223380, transparent 72%), var(--ck-bg-deep);
   overflow: auto;
   justify-content: safe center;
 }
@@ -903,17 +932,17 @@ button.ck-stat:hover {
   padding: 12px;
   margin-bottom: 4px;
   color: var(--ck-arcane-text);
-  background: linear-gradient(135deg, #233950, #142436);
-  border: 1px solid #465f79;
+  background: linear-gradient(135deg, #162433, #0c1622);
+  border: 1px solid #2d3e50;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 3px #0e1826;
+  box-shadow: inset 0 0 0 3px var(--ck-bg-deep);
 }
 .ck-panel:not(.ck-panel--support) .ck-empty {
   background:
-    radial-gradient(circle at center, #203b577a, transparent 64%),
-    repeating-linear-gradient(0deg, #81bfff06 0 1px, transparent 1px 40px),
-    repeating-linear-gradient(90deg, #81bfff06 0 1px, transparent 1px 40px),
-    #0a111c;
+    radial-gradient(circle at center, #16293c66, transparent 64%),
+    repeating-linear-gradient(0deg, #81bfff04 0 1px, transparent 1px 40px),
+    repeating-linear-gradient(90deg, #81bfff04 0 1px, transparent 1px 40px),
+    var(--ck-bg-deep);
   background-position: center;
 }
 .ck-empty > * { flex-shrink: 0; }
@@ -971,7 +1000,7 @@ button.ck-panel-header:focus-visible { outline-offset: -2px; }
 .ck-legal header {
   padding: 32px 16px;
   text-align: center;
-  background: linear-gradient(#1d2c40, #142132);
+  background: linear-gradient(#121c29, #0c141e);
   border-bottom: 1px solid var(--ck-frame-soft);
 }
 .ck-legal h1 { font-size: clamp(26px, 5vw, 36px); margin: 0; }
@@ -990,26 +1019,3 @@ button.ck-panel-header:focus-visible { outline-offset: -2px; }
 .ck-legal article a:hover { color: white; }
 .ck-legal li + li { margin-top: 8px; }
 .ck-legal strong { color: var(--ck-text); }
-
-/* Keep playback and layers together. Long presets can use a second row. */
-.ck-replay-bar, .ck-replay-waymarks {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-.ck-replay-bar {
-  position: relative;
-  flex-shrink: 0;
-  padding: 8px 10px;
-  font-size: 13px;
-  border-top: 1px solid var(--ck-line-2);
-  background: var(--ck-bg-deep);
-}
-.ck-replay-bar .ck-field { padding: 4px 6px; }
-.ck-replay-waymarks {
-  max-width: 100%;
-  margin-left: auto;
-}
-.ck-replay-waymarks label { min-width: 0; max-width: 100%; }
-.ck-replay-waymarks select { min-width: 0; max-width: 240px; }

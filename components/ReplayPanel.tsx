@@ -30,8 +30,8 @@
 //   the hidden video. The video reports its time ~5 times a second, so
 //   between reports the panel runs the clock forward itself while the
 //   video is playing, which keeps the dots moving smoothly.
-// - No VOD synced: the panel keeps its own clock with play/pause, speed
-//   and scrubber.
+// - No VOD synced: the panel keeps its own clock, driven by the timeline,
+//   buttons and keys in ReplayControls.tsx.
 // The page uses only the own clock (user, 2026-10-17: following the VOD
 // made scrubbing wait on the video). Opening the replay pauses the VOD and
 // starts the clock at its time (`startTimeMs`); going back to Video seeks
@@ -56,14 +56,11 @@ import { buildWowAoeShapes, buildWowRaidwide, wowRaidwideAt } from "@/lib/replay
 import { fightReplaysFor } from "@/lib/replay/fights";
 import { MINE_PREFIX, WAYMARK_COLORS, WAYMARK_LABELS, waymarksAt, type Waymark, type WaymarkEvent, type WaymarkPreset } from "@/lib/replay/waymarks";
 import { useUserWaymarks } from "@/hooks/useUserWaymarks";
+import { useReplayPrefs } from "@/hooks/useReplayPrefs";
+import ReplayControls from "./ReplayControls";
 import WaymarkImportDialog from "./WaymarkImportDialog";
 import type { PlayerInfo } from "@/types/PlayerInfo";
 import { EmptyState } from "@/components/ui/EmptyState";
-
-function formatMs(ms: number): string {
-  const s = Math.max(0, Math.floor(ms / 1000));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-}
 
 /** Where a CasterEffect moving along `path` is at `t` (fight-spec.ts). */
 function pathAt(path: { t: number; x: number; y: number }[], t: number): { x: number; y: number } {
@@ -106,12 +103,11 @@ type Props = {
   waymarkLogError?: string | null;
 };
 
-// The Layers menu's waymark choice, remembered across pulls and reloads:
+// The View menu's waymark choice, remembered across pulls and reloads:
 // "auto" (the log's when one covers the pull, else the fight's first
 // preset), "log", "off", or a preset's name.
 const WAYMARK_CHOICE_KEY = "ckreview.replay.waymarks";
 
-const SPEEDS = [0.5, 1, 2, 4];
 // How far past the last VOD report the panel extrapolates. A little over
 // the report interval: if reports stop (paused, buffering), the dots stop.
 const MAX_EXTRAPOLATE_MS = 350;
@@ -160,18 +156,23 @@ export default function ReplayPanel({ pull, data, loading, progress, error, onLo
   const [ownTimeMs, setOwnTimeMs] = useState(startTimeMs);
   const [playing, setPlaying] = useState(false);
   useEffect(() => { onPlayingChange?.(playing); }, [playing, onPlayingChange]);
-  const [speed, setSpeed] = useState(1);
+  const [{ aoes: showAoes, map: showMap, statuses: showStatuses, rings: showRings, grid: showGrid, helpers: showHelpers, iconScale, speed }, setPrefs] = useReplayPrefs();
   const [frameMs, setFrameMs] = useState(0);
 
   // ── Layers and interaction ───────────────────────────────────────────────
-  const [showMap, setShowMap] = useState(true);
-  const [showAoes, setShowAoes] = useState(true);
-  const [showHelpers, setShowHelpers] = useState(false);
-  const [showRings, setShowRings] = useState(false);
-  const [showGrid, setShowGrid] = useState(false);
-  const [showStatuses, setShowStatuses] = useState(true);
-  const [iconScale, setIconScale] = useState(1);
-  const [layersOpen, setLayersOpen] = useState(false);
+  const [viewOpen, setViewOpen] = useState(false);
+  const viewRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!viewOpen) return;
+    const onDown = (e: PointerEvent) => { if (!viewRef.current?.contains(e.target as Node)) setViewOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setViewOpen(false); };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [viewOpen]);
   const [hoverKey, setHoverKey] = useState<string | null>(null);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [waymarkChoice, setWaymarkChoiceState] = useState("auto");
@@ -401,6 +402,7 @@ export default function ReplayPanel({ pull, data, loading, progress, error, onLo
   const selected = live.find((l) => l.a.key === selectedKey);
 
   const seek = (ms: number) => setOwnTimeMs(Math.max(0, Math.min(durationMs, ms)));
+  const togglePlay = () => { if (ownTimeMs >= durationMs) setOwnTimeMs(0); setPlaying((v) => !v); };
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}>
@@ -573,12 +575,12 @@ export default function ReplayPanel({ pull, data, loading, progress, error, onLo
           <div style={{ position: "absolute", top: 14, right: 14, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4, pointerEvents: "none" }}>
             {/* Waymarks drawn from a fight preset rather than a log of this pull. */}
             {inferredWaymarks && (
-              <div style={{ background: "rgba(10,10,14,0.82)", border: "1px dashed #d9a441", borderRadius: 4, padding: "3px 8px", fontSize: 11, color: "#f0d9a8", fontStyle: "italic", whiteSpace: "nowrap", pointerEvents: "auto", cursor: "help" }}
+              <button className="ck-replay-inferred" onClick={() => setViewOpen(true)}
                 title={`These waymarks aren't from this pull. FFLogs doesn't record waymarks, so this is the "${inferredWaymarks.name}" preset`
                   + (inferredWaymarks.note ? ` (${inferredWaymarks.note})` : "")
-                  + ". Load an ACT / IINACT log covering this pull (Layers menu) to show the real ones."}>
+                  + ". Load an ACT / IINACT log covering this pull to show the real ones. Click for the waymark options."}>
                 ⓘ Waymarks inferred: {inferredWaymarks.name}
-              </div>
+              </button>
             )}
             {/* The fight's standing limits (FightReplay.notes): what the log can't place. */}
             {showAoes && fightNotes.map((n) => (
@@ -611,117 +613,104 @@ export default function ReplayPanel({ pull, data, loading, progress, error, onLo
         )}
       </div>
 
-      <div className="ck-replay-bar">
-        {synced ? (
-          <button className="ck-btn" onClick={() => (vodPlaying ? onVodPause?.() : onVodPlay?.())} style={{ minWidth: 64 }}
-            title="Plays and pauses the synced VOD">
-            {vodPlaying ? "Pause" : "Play"}
-          </button>
-        ) : (
-          <>
-            <button className="ck-btn" onClick={() => { if (ownTimeMs >= durationMs) setOwnTimeMs(0); setPlaying((v) => !v); }} style={{ minWidth: 64 }}>
-              {playing ? "Pause" : "Play"}
-            </button>
-            <select className="ck-field" aria-label="Playback speed" value={speed} onChange={(e) => setSpeed(Number(e.target.value))} title="Playback speed">
-              {SPEEDS.map((s) => <option key={s} value={s}>{s}×</option>)}
-            </select>
-          </>
-        )}
-        {/* Synced, the page's timeline bar below is the scrubber. */}
-        {synced ? <div style={{ flex: 1 }} /> : (
-          <>
-            <span className="ck-num" style={{ color: "var(--ck-text-2)", whiteSpace: "nowrap" }}>
-              {formatMs(t)} / {formatMs(durationMs)}
-            </span>
-            <input
-              aria-label="Replay position" type="range" min={0} max={durationMs} step={100} value={Math.min(t, durationMs)}
-              onChange={(e) => seek(Number(e.target.value))}
-              style={{ flex: "1 0 90px", minWidth: 0 }}
-            />
-          </>
-        )}
-        <div style={{ position: "relative" }}>
-          <button className="ck-btn" onClick={() => setLayersOpen((v) => !v)} aria-expanded={layersOpen}>Layers ▾</button>
-          {layersOpen && (
-            <div className="ck-menu" style={{ position: "absolute", right: 0, bottom: "100%", marginBottom: 8, zIndex: 5, padding: "6px 10px", display: "flex", flexDirection: "column", gap: 4 }}>
-              <Toggle label="AoEs" title={wow ? "Enemy AoEs at their game-data size, placed where they hit" : "Enemy AoEs at their game-data size"} checked={showAoes} onChange={setShowAoes} />
-              {mapUrl && <Toggle label="Map" title={`In-game map: ${data.map!.name}`} checked={showMap} onChange={setShowMap} />}
-              {wowMap && <Toggle label="Map" title={`In-game map: ${data.mapName ?? "zone map"} (Blizzard's art, about 1px per yard)`} checked={showMap} onChange={setShowMap} />}
-              <Toggle label="5y rings" title={`Rings every 5 ${unit} from the ${wow ? "party's median position" : "arena centre"}`} checked={showRings} onChange={setShowRings} />
-              <Toggle label="5y grid" title={`A 5-${unit.slice(0, -1)} grid with 0,0 at the ${wow ? "party's median position" : "arena centre"}`} checked={showGrid} onChange={setShowGrid} />
-              <Toggle label="Helper actors" title="Untargetable actors that place AoEs" checked={showHelpers} onChange={setShowHelpers} />
-              {!wow && <Toggle label="Statuses" title="Debuffs enemies put on each player, with time left and stacks, and head markers" checked={showStatuses} onChange={setShowStatuses} />}
-              {!wow && onWaymarkLogFile && (
-                <>
-                  <button className="ck-btn" style={{ fontSize: 12 }} disabled={waymarkLogProgress !== null}
-                    title="Reads only the waymark and zone lines of an ACT / IINACT Network_*.log. The file stays on this computer."
-                    onClick={() => waymarkFileRef.current?.click()}>
-                    {waymarkLogProgress !== null ? `Reading log ${Math.round(waymarkLogProgress * 100)}%` : "Waymarks from log file…"}
-                  </button>
-                  <input ref={waymarkFileRef} type="file" accept=".log,.txt" style={{ display: "none" }}
-                    onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) onWaymarkLogFile(f); }} />
-                  {waymarkLogError && <div style={{ color: "#e06c6c", fontSize: 12, maxWidth: 240 }}>{waymarkLogError}</div>}
-                  {!waymarkLogError && logWaymarks === null && waymarkLogProgress === null && (
-                    <div style={{ color: "var(--ck-text-3)", fontSize: 11, maxWidth: 240 }}>No loaded log covers this pull.</div>
-                  )}
-                </>
-              )}
+      {/* Synced, play drives the VOD and seeking belongs to the page's own
+          timeline bar. */}
+      <ReplayControls key={pull.id} pull={pull} timeMs={Math.min(t, durationMs)} durationMs={durationMs}
+        playing={synced ? vodPlaying : playing}
+        onTogglePlay={synced ? () => (vodPlaying ? onVodPause?.() : onVodPlay?.()) : togglePlay}
+        onSeek={synced ? () => {} : seek}
+        speed={speed} onSpeed={(v) => setPrefs({ speed: v })}>
+        {/* What's set once and left alone lives in this menu, so the bar
+            keeps its width for the timeline. */}
+        <div className="ck-replay-view" ref={viewRef}>
+          <button className="ck-btn" onClick={() => setViewOpen((v) => !v)} aria-expanded={viewOpen} title="Layers, icon size and waymarks">View ▾</button>
+          {viewOpen && (
+            <div className="ck-menu ck-replay-view__menu">
+              <div className="ck-menu-label">Show</div>
+              <div className="ck-replay-view__layers">
+                <Toggle label="AoEs" title={wow ? "Enemy AoEs at their game-data size, placed where they hit" : "Enemy AoEs at their game-data size"} checked={showAoes} onChange={(v) => setPrefs({ aoes: v })} />
+                {mapUrl && <Toggle label="Map" title={`In-game map: ${data.map!.name}`} checked={showMap} onChange={(v) => setPrefs({ map: v })} />}
+                {wowMap && <Toggle label="Map" title={`In-game map: ${data.mapName ?? "zone map"} (Blizzard's art, about 1px per yard)`} checked={showMap} onChange={(v) => setPrefs({ map: v })} />}
+                {!wow && <Toggle label="Statuses" title="Debuffs enemies put on each player, with time left and stacks, and head markers" checked={showStatuses} onChange={(v) => setPrefs({ statuses: v })} />}
+                <Toggle label="5y rings" title={`Rings every 5 ${unit} from the ${wow ? "party's median position" : "arena centre"}`} checked={showRings} onChange={(v) => setPrefs({ rings: v })} />
+                <Toggle label="5y grid" title={`A 5-${unit.slice(0, -1)} grid with 0,0 at the ${wow ? "party's median position" : "arena centre"}`} checked={showGrid} onChange={(v) => setPrefs({ grid: v })} />
+                <Toggle label="Helper actors" title="Untargetable actors that place AoEs" checked={showHelpers} onChange={(v) => setPrefs({ helpers: v })} />
+              </div>
               <label style={{ color: "var(--ck-text-2)", fontSize: 13, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 6 }} title="Size of the player icons">
-                Icons
-                <input type="range" min={0.5} max={2} step={0.1} value={iconScale} onChange={(e) => setIconScale(Number(e.target.value))} style={{ width: 90 }} />
+                Icon size
+                <input type="range" min={0.5} max={2} step={0.1} value={iconScale} onChange={(e) => setPrefs({ iconScale: Number(e.target.value) })} style={{ flex: 1, minWidth: 0 }} />
                 <span className="ck-num">{Math.round(iconScale * 100)}%</span>
               </label>
+              {(hasWaymarkChoice || (!wow && onWaymarkLogFile)) && (
+                <>
+                  <div className="ck-menu-divider" />
+                  <div className="ck-menu-label">Waymarks</div>
+                </>
+              )}
+              {/* For fights with a replay spec, or a loaded log with some. */}
+              {hasWaymarkChoice && (
+                <select className="ck-field" aria-label="Waymarks" value={waymarkChoice} onChange={(e) => { setWaymarkChoice(e.target.value); setWaymarkError(null); }}
+                  title={"FFLogs has no waymarks. Auto shows them from a loaded ACT / IINACT log when one covers this pull, else "
+                    + (userDefault ? "your default for this fight." : "the fight's first preset.")}>
+                  <option value="auto">Auto{waymarkChoice === "auto" ? ` (${waymarkSource ? (waymarkSource.kind === "log" ? "log" : `${waymarkSource.preset.name}, inferred`) : "none"})` : ""}</option>
+                  <option value="log" disabled={!logHasWaymarks}>From log{logHasWaymarks ? "" : " (none loaded)"}</option>
+                  {waymarkPresets.map((p) => <option key={p.value} value={p.value}>{p.label} (inferred){p.value === userDefault ? " · default" : ""}</option>)}
+                  {waymarkChoice !== "auto" && waymarkChoice !== "log" && waymarkChoice !== "off" && !waymarkPresets.some((p) => p.value === waymarkChoice) && (
+                    <option value={waymarkChoice}>{waymarkChoice.replace(MINE_PREFIX, "")} (not in this fight)</option>
+                  )}
+                  <option value="off">Off{userDefault === "off" ? " · default" : ""}</option>
+                </select>
+              )}
+              {!wow && (
+                <div className="ck-replay-view__actions">
+                  {canSetDefault && (
+                    <button className="ck-btn ck-btn--sm" onClick={setWaymarkDefault}
+                      title={`Make this what Auto shows on ${waymarkFight?.name ?? "this fight"} when no loaded log covers the pull`}>
+                      Set as default
+                    </button>
+                  )}
+                  {pickedMine && (
+                    <button className="ck-btn ck-btn--sm" onClick={deleteMine} title="Delete this imported preset from your account">
+                      Delete
+                    </button>
+                  )}
+                  {waymarkFight && (
+                    <button className="ck-btn ck-btn--sm" onClick={() => { setViewOpen(false); setImportOpen(true); }}
+                      title="Paste a Waymark Preset / Waymark Librarian preset to save it to your account for this fight">
+                      Import preset
+                    </button>
+                  )}
+                  {onWaymarkLogFile && (
+                    <button className="ck-btn ck-btn--sm" disabled={waymarkLogProgress !== null}
+                      title="Reads only the waymark and zone lines of an ACT / IINACT Network_*.log. The file stays on this computer."
+                      onClick={() => waymarkFileRef.current?.click()}>
+                      {waymarkLogProgress !== null ? `Reading log ${Math.round(waymarkLogProgress * 100)}%` : "From log file…"}
+                    </button>
+                  )}
+                </div>
+              )}
+              {waymarkError && <div className="ck-replay-view__note ck-replay-view__note--error">{waymarkError}</div>}
+              {waymarkLogError && <div className="ck-replay-view__note ck-replay-view__note--error">{waymarkLogError}</div>}
+              {!wow && onWaymarkLogFile && !waymarkLogError && logWaymarks === null && waymarkLogProgress === null && (
+                <div className="ck-replay-view__note">No loaded log covers this pull.</div>
+              )}
             </div>
           )}
+          {/* Outside the menu, so closing it can't drop a file being picked. */}
+          <input ref={waymarkFileRef} type="file" accept=".log,.txt" style={{ display: "none" }}
+            onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) onWaymarkLogFile?.(f); }} />
         </div>
-        {/* Waymarks: for fights with a replay spec, or a loaded log with some. */}
-        {hasWaymarkChoice && (
-          <div className="ck-replay-waymarks">
-            <label style={{ color: "var(--ck-text-2)", fontSize: 13, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 6 }}
-              title={"FFLogs has no waymarks. Auto shows them from a loaded ACT / IINACT log when one covers this pull, else "
-                + (userDefault ? "your default for this fight." : "the fight's first preset.")}>
-              Waymarks
-              <select className="ck-field" value={waymarkChoice} onChange={(e) => { setWaymarkChoice(e.target.value); setWaymarkError(null); }}>
-                <option value="auto">Auto{waymarkChoice === "auto" ? ` (${waymarkSource ? (waymarkSource.kind === "log" ? "log" : `${waymarkSource.preset.name}, inferred`) : "none"})` : ""}</option>
-                <option value="log" disabled={!logHasWaymarks}>From log{logHasWaymarks ? "" : " (none loaded)"}</option>
-                {waymarkPresets.map((p) => <option key={p.value} value={p.value}>{p.label} (inferred){p.value === userDefault ? " · default" : ""}</option>)}
-                {waymarkChoice !== "auto" && waymarkChoice !== "log" && waymarkChoice !== "off" && !waymarkPresets.some((p) => p.value === waymarkChoice) && (
-                  <option value={waymarkChoice}>{waymarkChoice.replace(MINE_PREFIX, "")} (not in this fight)</option>
-                )}
-                <option value="off">Off{userDefault === "off" ? " · default" : ""}</option>
-              </select>
-            </label>
-            {waymarkFight && (
-              <button className="ck-btn" style={{ fontSize: 12 }} onClick={() => setImportOpen(true)}
-                title="Paste a Waymark Preset / Waymark Librarian preset to save it to your account for this fight">
-                Import waymarks
-              </button>
-            )}
-            {canSetDefault && (
-              <button className="ck-btn" style={{ fontSize: 12 }} onClick={setWaymarkDefault}
-                title={`Make this what Auto shows on ${waymarkFight?.name ?? "this fight"} when no loaded log covers the pull`}>
-                Set as default
-              </button>
-            )}
-            {pickedMine && (
-              <button className="ck-btn" style={{ fontSize: 12 }} onClick={deleteMine} title="Delete this imported preset from your account">
-                Delete
-              </button>
-            )}
-            {waymarkError && <span style={{ color: "#e06c6c", fontSize: 12, overflowWrap: "anywhere" }}>{waymarkError}</span>}
-          </div>
-        )}
-        {waymarkFight && (
-          <WaymarkImportDialog open={importOpen} fightName={waymarkFight.name} fightMapId={waymarkFight.waymarkMapId}
-            signedIn={userWaymarks.signedIn} existingNames={userWaymarks.presets.map((p) => p.name)}
-            onSave={async (p) => {
-              const err = await userWaymarks.savePreset(p);
-              if (!err) setWaymarkChoice(MINE_PREFIX + p.name);
-              return err;
-            }}
-            onClose={() => setImportOpen(false)} />
-        )}
-      </div>
+      </ReplayControls>
+      {waymarkFight && (
+        <WaymarkImportDialog open={importOpen} fightName={waymarkFight.name} fightMapId={waymarkFight.waymarkMapId}
+          signedIn={userWaymarks.signedIn} existingNames={userWaymarks.presets.map((p) => p.name)}
+          onSave={async (p) => {
+            const err = await userWaymarks.savePreset(p);
+            if (!err) setWaymarkChoice(MINE_PREFIX + p.name);
+            return err;
+          }}
+          onClose={() => setImportOpen(false)} />
+      )}
     </div>
   );
 }

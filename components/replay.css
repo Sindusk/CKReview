@@ -1,0 +1,173 @@
+/* The replay's control bar (ReplayControls.tsx) and View menu (ReplayPanel.tsx). */
+
+.ck-replay-bar {
+  position: relative;
+  flex-shrink: 0;
+  padding: 5px 10px 8px;
+  font-size: 13px;
+  border-top: 1px solid var(--ck-line-2);
+  background: var(--ck-bg-deep);
+}
+.ck-replay-bar .ck-field { padding: 4px 6px; }
+
+/* ─── Timeline ─────────────────────────────────────────────────────────── */
+
+.ck-replay-timeline { position: relative; user-select: none; }
+
+.ck-replay-markers { position: relative; height: 20px; }
+.ck-replay-marker {
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  padding: 0;
+  font-family: inherit;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.ck-replay-marker:hover { background: var(--ck-bg-card-hi); z-index: 1; }
+.ck-replay-marker:focus-visible { outline: 2px solid var(--ck-arcane); }
+.ck-replay-marker--dimmed { opacity: 0.5; }
+.ck-replay-marker > span:last-child {
+  position: absolute;
+  right: -3px;
+  bottom: -1px;
+  min-width: 11px;
+  padding: 0 2px;
+  box-sizing: border-box;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 11px;
+  text-align: center;
+  color: var(--ck-text);
+  background: var(--ck-bg-deep);
+  border-radius: 3px;
+}
+
+.ck-replay-track {
+  position: relative;
+  height: 18px;
+  overflow: hidden;
+  background: var(--ck-bg-card-hi);
+  border: 1px solid var(--ck-line-2);
+  border-radius: 4px;
+  cursor: pointer;
+  touch-action: none;
+}
+.ck-replay-track:focus-visible { outline: 2px solid var(--ck-arcane); outline-offset: 1px; }
+.ck-replay-phase {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  padding: 0 5px;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--ck-text-2);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: var(--ck-bg-card);
+}
+.ck-replay-phase--alt { background: var(--ck-bg-card-hi); }
+.ck-replay-phase + .ck-replay-phase { border-left: 1px solid var(--ck-frame-soft); }
+.ck-replay-played {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: color-mix(in srgb, var(--ck-arcane) 32%, transparent);
+  pointer-events: none;
+}
+.ck-replay-head {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--ck-text);
+  pointer-events: none;
+}
+
+.ck-replay-tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  z-index: 6;
+  width: max-content;
+  max-width: min(420px, 100%);
+  box-sizing: border-box;
+  padding: 6px 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ck-text);
+  pointer-events: none;
+}
+.ck-replay-tip > div { display: flex; align-items: center; gap: 6px; }
+.ck-replay-tip .ck-num { color: var(--ck-text-2); }
+
+/* ─── Transport row ────────────────────────────────────────────────────── */
+
+.ck-replay-transport {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 7px;
+}
+.ck-replay-buttons { display: flex; gap: 4px; flex-shrink: 0; }
+.ck-replay-icon { width: 30px; height: 28px; padding: 0; }
+.ck-replay-icon--wide { width: 44px; }
+.ck-replay-time { flex-shrink: 0; font-weight: 600; color: var(--ck-text); white-space: nowrap; }
+.ck-replay-time > span { font-weight: 400; color: var(--ck-text-2); }
+.ck-replay-target {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--ck-text-2);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ─── View menu ────────────────────────────────────────────────────────── */
+
+.ck-replay-view { position: relative; flex-shrink: 0; }
+.ck-replay-view__menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 280px;
+  box-sizing: border-box;
+  padding: 8px 12px 12px;
+}
+.ck-replay-view__menu .ck-menu-label { padding: 2px 0; }
+.ck-replay-view__menu .ck-menu-divider { margin: 4px 0; }
+.ck-replay-view__menu select { width: 100%; }
+.ck-replay-view__layers { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 8px; }
+.ck-replay-view__actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.ck-replay-view__note { font-size: 11px; color: var(--ck-text-3); overflow-wrap: anywhere; }
+.ck-replay-view__note--error { font-size: 12px; color: #e06c6c; }
+
+.ck-replay-inferred {
+  padding: 3px 8px;
+  font-family: inherit;
+  font-size: 11px;
+  font-style: italic;
+  color: #f0d9a8;
+  white-space: nowrap;
+  background: rgba(10, 10, 14, 0.82);
+  border: 1px dashed #d9a441;
+  border-radius: 4px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.ck-replay-inferred:hover { background: rgba(40, 30, 12, 0.9); }

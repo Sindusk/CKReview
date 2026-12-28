@@ -1,7 +1,7 @@
 "use client";
 
 import "./review.css";
-import { Fragment, useState } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import type { Pull } from "@/types/Pull";
 import type { DeathEvent } from "@/types/DeathEvent";
 import type { PullError, ManualErrorInput } from "@/types/PullError";
@@ -17,6 +17,7 @@ import { EmptyState } from "./ui/EmptyState";
 import { InfoTip } from "./ui/InfoTip";
 import { moduleNamesFor } from "@/lib/mechanics/module-names";
 import { getPullRaidCutoff } from "@/lib/report-data";
+import { EVENT_LEAD_MS } from "@/lib/pull-timeline";
 
 type AnalysisPanelProps = {
   pull: Pull | null;
@@ -142,15 +143,6 @@ function TitleIcon({ src, abilityId, game }: { src?: string; abilityId?: number;
   return img;
 }
 
-function SectionLabel({ label, count }: { label: string; count?: number }) {
-  return (
-    <div className="ck-section-label">
-      <span>{label}</span>
-      {count !== undefined && <span className="ck-count">{count}</span>}
-    </div>
-  );
-}
-
 function FeedRow({
   entry,
   playbackTimeMs,
@@ -176,13 +168,15 @@ function FeedRow({
   const cls = entry.class ? getClassColor(entry.game, entry.class) : style.color;
   const specIcon = entry.class ? getPlayerSpecIcon(entry.game, entry.specId ?? 0, entry.class) : null;
   const specLabel = entry.class ? getSpecLabel(entry.game, entry.specId, entry.class) : null;
-  const seekTarget = Math.max(0, entry.timestamp - 3000);
+  const seekTarget = Math.max(0, entry.timestamp - EVENT_LEAD_MS);
 
   const isDeletableManualError = entry.ruleId === MANUAL_ERROR_RULE_ID && !!entry.id && !!onRequestRemove;
 
   return (
     <div
-      onClick={() => onSeek?.(seekTarget)}
+      // A mouse click gives the focus back, so Space then plays the replay
+      // instead of pressing this card again.
+      onClick={(e) => { onSeek?.(seekTarget); if (e.detail > 0) e.currentTarget.blur(); }}
       // Keyboard seek; a key on the nested ✕ button is that button's own.
       onKeyDown={onSeek ? (e) => {
         if (e.target !== e.currentTarget || (e.key !== "Enter" && e.key !== " ")) return;
@@ -206,83 +200,55 @@ function FeedRow({
             : undefined,
       }}
     >
-      <span
-        className="ck-num"
-        style={{
-          fontSize: "12px",
-          fontWeight: 500,
-          color: hasPassed ? "var(--ck-text-2)" : "var(--ck-text-3)",
-          minWidth: "50px",
-          flexShrink: 0,
-          transition: "color 0.3s",
-        }}
-      >
-        {formatMs(entry.timestamp)}
-      </span>
+      {/* One line for when, who and how bad, so the finding itself gets the
+          card's full width below it. */}
+      <div className="ck-entry__head">
+        <span
+          className="ck-num"
+          style={{
+            fontSize: "12px",
+            fontWeight: 500,
+            color: hasPassed ? "var(--ck-text-2)" : "var(--ck-text-3)",
+            flexShrink: 0,
+            transition: "color 0.3s",
+          }}
+        >
+          {formatMs(entry.timestamp)}
+        </span>
 
-      <SeverityIcon
-        kind={entry.kind}
-        size={16}
-        color={style.color}
-        style={{ opacity: hasPassed ? 1 : 0.3, transition: "opacity 0.3s" }}
-      />
+        <SeverityIcon
+          kind={entry.kind}
+          size={15}
+          color={style.color}
+          style={{ flexShrink: 0, opacity: hasPassed ? 1 : 0.3, transition: "opacity 0.3s" }}
+        />
 
-      <div className="ck-entry__content">
-        <div className="ck-entry__details">
-          <div style={{ display: "flex", alignItems: "center", gap: "5px", flexWrap: "wrap" }}>
-            {specIcon && (
-              <img
-                src={specIcon}
-                alt=""
-                width={16}
-                height={16}
-                style={{ borderRadius: "3px", flexShrink: 0, opacity: hasPassed ? 1 : 0.4, transition: "opacity 0.3s" }}
-                onError={(e) => { e.currentTarget.style.display = "none"; }}
-              />
-            )}
-            <span
-              style={{
-                color: hasPassed ? cls : "var(--ck-text-2)",
-                fontWeight: 600,
-                fontSize: "13px",
-                transition: "color 0.3s",
-              }}
-            >
-              {entry.player ?? "Raid-Wide"}
+        {specIcon && (
+          <img
+            src={specIcon}
+            alt=""
+            width={16}
+            height={16}
+            style={{ borderRadius: "3px", flexShrink: 0, opacity: hasPassed ? 1 : 0.4, transition: "opacity 0.3s" }}
+            onError={(e) => { e.currentTarget.style.display = "none"; }}
+          />
+        )}
+        <span className="ck-entry__player" style={{ color: hasPassed ? cls : "var(--ck-text-2)" }}>
+          {entry.player ?? "Raid-Wide"}
+        </span>
+        {specLabel && <span className="ck-entry__spec">{specLabel}</span>}
+
+        <span className="ck-entry__badges">
+          {showKindBadge && (
+            <span className="ck-badge" style={{ color: hasPassed ? style.color : "var(--ck-text-3)", fontSize: "10px" }}>
+              {style.label}
             </span>
-            {specLabel && (
-              <span style={{ fontSize: "11px", color: "var(--ck-text-3)", flexShrink: 0 }}>
-                {specLabel}
-              </span>
-            )}
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: "4px", marginTop: "2px" }}>
-            <TitleIcon src={entry.titleIcon} abilityId={entry.abilityId} game={entry.game} />
-            <div style={{ fontSize: "12px", fontWeight: 500, color: hasPassed ? style.color : "#d4b878", transition: "color 0.3s" }}>
-              {entry.kind === "Death" ? "⚔ " : ""}{entry.title}
-            </div>
-          </div>
-          {entry.subtitle && (
-            <div style={{ fontSize: "12px", lineHeight: 1.4, color: "var(--ck-text-2)", marginTop: "2px" }}>
-              {entry.subtitle}
-            </div>
           )}
-        </div>
-
-        <div className="ck-entry__actions">
-          <div className="ck-entry__badges">
-            {showKindBadge && (
-              <span className="ck-badge" style={{ color: hasPassed ? style.color : "var(--ck-text-3)", fontSize: "10px" }}>
-                {style.label}
-              </span>
-            )}
-            {entry.role && (
-              <span className="ck-badge ck-badge--plain" style={{ color: hasPassed ? roleColor : "var(--ck-text-3)", transition: "color 0.3s" }}>
-                {entry.role}
-              </span>
-            )}
-          </div>
-
+          {entry.role && (
+            <span className="ck-badge ck-badge--plain ck-entry__role" style={{ color: hasPassed ? roleColor : "var(--ck-text-3)", transition: "color 0.3s" }}>
+              {entry.role}
+            </span>
+          )}
           {isDeletableManualError && (
             <button
               className={`ck-btn ck-btn--xs${hovered ? " ck-btn--danger" : ""}`}
@@ -292,21 +258,20 @@ function FeedRow({
               ✕
             </button>
           )}
+        </span>
+      </div>
+
+      <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+        <TitleIcon src={entry.titleIcon} abilityId={entry.abilityId} game={entry.game} />
+        <div style={{ fontSize: "12px", fontWeight: 500, color: hasPassed ? style.color : "#d4b878", transition: "color 0.3s" }}>
+          {entry.kind === "Death" ? "⚔ " : ""}{entry.title}
         </div>
       </div>
-    </div>
-  );
-}
-
-// Non-interactive instrument (Duration). Same box as StatTabPill but no
-// hover/active states, and centred so it doesn't read as a fifth tab.
-function StatPill({ label, value, color = "var(--ck-text)" }: { label: string; value: string; color?: string }) {
-  return (
-    <div className="ck-stat" style={{ justifyContent: "center", textAlign: "center" }}>
-      <div>
-        <span className="ck-stat__label">{label}</span>
-        <span className="ck-stat__value" style={{ color }}>{value}</span>
-      </div>
+      {entry.subtitle && (
+        <div style={{ fontSize: "12px", lineHeight: 1.35, color: "var(--ck-text-2)" }}>
+          {entry.subtitle}
+        </div>
+      )}
     </div>
   );
 }
@@ -317,18 +282,21 @@ function StatPill({ label, value, color = "var(--ck-text)" }: { label: string; v
 // a second row.
 const BOTTOM_TABS: Tab[] = ["Overall", "Review"];
 
-function TabBar({ value, onChange, counts }: { value: Tab; onChange: (t: Tab) => void; counts: Record<Tab, number> }) {
+/** "Add Error", or "+ Error" in a narrow column, so the actions stay on the tab row. */
+function ActionLabel({ verb, noun }: { verb: string; noun: string }) {
   return (
-    <div
-      style={{
-        display: "flex",
-        gap: "6px",
-        padding: "0 12px 8px",
-        borderBottom: "1px solid var(--ck-line)",
-        flexShrink: 0,
-        flexWrap: "wrap",
-      }}
-    >
+    <span>
+      <span className="ck-review__verb">{verb}</span>
+      <span className="ck-review__plus">+</span>
+      {" "}{noun}
+    </span>
+  );
+}
+
+/** The tabs, with the pull's actions (`children`) at the row's right end. */
+function TabBar({ value, onChange, counts, children }: { value: Tab; onChange: (t: Tab) => void; counts: Record<Tab, number>; children?: ReactNode }) {
+  return (
+    <div className="ck-review__tabs">
       {BOTTOM_TABS.map((tab) => {
         const count = counts[tab];
         return (
@@ -343,14 +311,14 @@ function TabBar({ value, onChange, counts }: { value: Tab; onChange: (t: Tab) =>
           </button>
         );
       })}
+      <div className="ck-review__actions">{children}</div>
     </div>
   );
 }
 
-// Doubles as both a stat display AND a tab-select button — replaces the
-// plain (non-interactive) StatPill for Deaths/Raid/Major/Minor so the same
-// row that used to just show counts now also drives tab selection, without
-// adding a 5th/6th button elsewhere that could wrap onto a second row.
+// Doubles as both a stat display AND a tab-select button, so the same row
+// that shows the counts also drives tab selection. One line tall: height
+// here comes straight out of the findings below.
 function StatTabPill({
   label,
   value,
@@ -376,15 +344,14 @@ function StatTabPill({
     <button
       onClick={onClick}
       aria-pressed={active}
-      title={tip}
+      title={tip ?? label}
+      aria-label={`${label}: ${value}`}
       className={`ck-stat${clear ? " ck-stat--clear" : ""}${active ? " ck-stat--active" : ""}`}
       style={{ ["--ck-accent" as string]: color }}
     >
+      {icon && <span className="ck-stat__icon"><SeverityIcon kind={icon} size={15} color={color} style={{ opacity: active ? 1 : 0.8 }} /></span>}
       <span className="ck-stat__label">{label}</span>
-      <span className="ck-stat__value" style={{ color }}>
-        {icon && <SeverityIcon kind={icon} size={15} color={color} style={{ opacity: active ? 1 : 0.8 }} />}
-        {value}
-      </span>
+      <span className="ck-stat__value" style={{ color }}>{value}</span>
     </button>
   );
 }
@@ -513,31 +480,7 @@ export default function AnalysisPanel({ pull, playbackTimeMs, onSeekToTime, onCa
             {isKill ? "KILL" : "WIPE"}
           </span>
 
-          {/* "Add Error" — sits to the left of Call Wipe */}
-          {onAddError && (
-            <button className="ck-btn ck-btn--arcane ck-btn--sm" onClick={() => setShowAddErrorDialog(true)}>
-              Add Error
-            </button>
-          )}
-
-          {/* "Call Wipe" — now a button when it exists, opening a confirm
-              dialog to remove it, instead of a static badge. */}
-          {callWipeError ? (
-            <button
-              className="ck-btn ck-btn--raid ck-btn--sm"
-              onClick={() => setConfirmRemoveWipe(true)}
-              title="Click to remove this wipe call"
-              style={{ background: "linear-gradient(180deg, #34204d, #221535)" }}
-            >
-              <span className="ck-num">Wipe called {formatCallTime(callWipeError.timestamp)}</span>
-            </button>
-          ) : (
-            onCallWipe && (
-              <button className="ck-btn ck-btn--raid ck-btn--sm" onClick={() => onCallWipe(pull.id, playbackTimeMs)}>
-                Call Wipe
-              </button>
-            )
-          )}
+          <span className="ck-review__duration ck-num" title="Duration">{formatDuration(pull.fightDuration)}</span>
 
           {/* Accuracy reminder; a red "!" when no encounter module covers
               this boss (only generic or fallback detection ran). */}
@@ -597,18 +540,38 @@ export default function AnalysisPanel({ pull, playbackTimeMs, onSeekToTime, onCa
           onClick={() => setActiveTab("Minor")}
           tip={cutoffTip(minors, "minor")}
         />
-
-        {/* Centred and without hover/active states — makes clear this one
-            isn't clickable. */}
-        <StatPill label="Duration" value={formatDuration(pull.fightDuration)} />
       </div>
 
-      <TabBar value={activeTab} onChange={setActiveTab} counts={counts} />
+      <TabBar value={activeTab} onChange={setActiveTab} counts={counts}>
+        {onAddError && (
+          <button className="ck-btn ck-btn--arcane ck-btn--sm" aria-label="Add Error" title="Add Error" onClick={() => setShowAddErrorDialog(true)}>
+            <ActionLabel verb="Add" noun="Error" />
+          </button>
+        )}
+
+        {/* Once a wipe is called the button shows its time, and opens a
+            confirm dialog to remove it. */}
+        {callWipeError ? (
+          <button
+            className="ck-btn ck-btn--raid ck-btn--sm"
+            onClick={() => setConfirmRemoveWipe(true)}
+            title="Click to remove this wipe call"
+            style={{ background: "linear-gradient(180deg, #34204d, #221535)" }}
+          >
+            <span className="ck-num">Wipe {formatCallTime(callWipeError.timestamp)}</span>
+          </button>
+        ) : (
+          onCallWipe && (
+            <button className="ck-btn ck-btn--raid ck-btn--sm" aria-label="Call Wipe" title="Call Wipe" onClick={() => onCallWipe(pull.id, playbackTimeMs)}>
+              <ActionLabel verb="Call" noun="Wipe" />
+            </button>
+          )
+        )}
+      </TabBar>
 
       <div className="ck-review__feed">
         {feed.length > 0 ? (
           <>
-            <SectionLabel label={activeTab} count={feed.length} />
             {feed.map((entry, i) => (
               <Fragment key={entry.id ?? i}>
                 {cutoff !== null && i === firstCutoffIdx && (

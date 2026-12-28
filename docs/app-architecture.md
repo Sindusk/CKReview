@@ -85,7 +85,11 @@ file's header comment. Mechanic detection has its own guide:
   image. It lays out at 1500x150 and scales to fit.
   - The band stretches full width; only the artwork is scaled.
   - To make the artwork bigger, raise `ART_H`, not the header height
-    (`HEADER_H` stays 80px).
+    (`HEADER_H` stays 80px). `.ck-header` in `app/theme.css` sizes the
+    band: 80px, or 56px in windows up to 850px tall, where the panels need
+    the height more.
+  - **Keep the theme dark** (user, 2026-12-27): near-black navy surfaces
+    with subtle gradients. A lighter navy pass read as "way too bright".
   - With a report loaded, its game's sigils stay lit and the other
     game's dim (`game` prop). The header holds only the burger menu.
 - **Workspace empty states and VODs** (user, 2026-10-31):
@@ -111,14 +115,16 @@ file's header comment. Mechanic detection has its own guide:
   constant; never hardcode a severity hex.
 - **Resizable columns.** The roster (in `app/theme.css`) and pull review
   (`components/review.css`) use container queries so their controls and
-  tiles adapt to the panel width. The replay toolbar lets the waymark
-  controls wrap to keep the scrubber and Layers accessible.
+  tiles adapt to the panel width.
 - **Layout decisions the user signed off on:**
   - **RosterPanel:** FFXIV uses a 2x4 grid paired by slot (MT/OT, H1/H2,
-    M1/M2, R1/R2) with larger text, in a fixed 300px height. Don't shrink
-    it: the player-detail drilldown reuses the same container.
-  - **AnalysisPanel:** the Deaths/Raid/Major/Minor stat pills double as tab
-    buttons. Duration is a plain `MM:SS` pill.
+    M1/M2, R1/R2) with larger text. Default height is 272px (WoW 300px),
+    just enough for the overview; the player-detail drilldown reuses the
+    same container and scrolls (`hooks/usePanelLayout.ts`).
+  - **AnalysisPanel:** findings get the height (user, 2026-12-27: "one of
+    the most important panels"). Three single-line rows sit above them:
+    title with result and duration, the Deaths/Raid/Major/Minor pills
+    (which double as tab buttons), then the tabs with Add Error / Call Wipe.
 - **Keyboard** (UX review, 2026-11-01): `[` / `]` step to the previous /
   next pull (also ‹ › in the Pull Review header, titled "Pull N · Boss"),
   outside text fields and dialogs; feed entries seek on Enter/Space; the
@@ -499,30 +505,42 @@ file's header comment. Mechanic detection has its own guide:
 - **Jailed players** (FRU Floating Fetters, the spec's `jailStatuses`):
   the icon lifts off its spot, leaving a shadow, inside a
   cage for the status's 4s.
-- **Layers menu:** AoEs, map, 5y rings, 5y grid (0,0 at the arena centre),
-  helper actors, statuses and head markers (FFXIV), and an icon-size slider.
+- **Control bar** (`components/ReplayControls.tsx`, `components/replay.css`;
+  user, 2026-12-27). The timeline has a full-width row to itself, so it's
+  fine enough to land on a mechanic; nothing else goes on that row. It
+  shows the log's phases (none: a plain bar) and a marker per death and
+  error (`lib/pull-timeline.ts`). Markers that would overlap merge into one
+  with a count; majors and minors after the wipe cutoff are dimmed. Under
+  it: previous/next event (these skip minors), back/forward 5s, play, time,
+  the event jumped to, speed, View. The keys are in the file's header.
+  - **Lead-in:** jumping to an event, here or from a Pull Review card, lands
+    5s before it (`EVENT_LEAD_MS`), on the VOD too.
+  - **View menu** holds what's set once and left alone: AoEs, map, 5y rings,
+    5y grid (0,0 at the arena centre), helper actors, statuses and head
+    markers (FFXIV), icon size, and everything for waymarks. Layers, icon
+    size and speed are remembered in the browser (`hooks/useReplayPrefs.ts`).
 - **Roster HP / MP bars.** Once a pull's replay is loaded, each roster
   tile shows thin HP and MP bars for the replay's moment
   (`playerVitalsAt`; the replay reports its clock via `onTimeChange`, the
   VOD's timeline when the video view shows). They are vertical bars in
   their own side gutters, HP on the left edge and MP / power on the right,
   filling upward (user's pick, 2026-10-17). They add width, not height:
-  the FFXIV roster is a fixed 300px, and taller tiles clipped its last row.
+  the FFXIV roster has no height to spare; taller tiles clip its last row.
 - **Hitboxes** are the game's: BNpcBase (FFLogs actor `gameID`) gives the
   model and Scale, ModelSkeleton the Radius; radius × scale.
 - **Waymarks** (`lib/replay/waymarks.ts`, `hooks/useLogWaymarks.ts`).
   FFLogs' API has none, so they come from an ACT / IINACT log (line 28)
-  the user picks in the Layers menu, matched to pulls by wall-clock time
+  the user picks in the View menu, matched to pulls by wall-clock time
   and saved per file in localStorage (only the zone and waymark lines;
   the log never leaves the browser), or from the fight's default presets
   (`FightReplay.waymarkPresets`), or from the user's own presets. The
-  control bar's Waymarks dropdown, shown for FFXIV fights with a replay
+  View menu's Waymarks dropdown, shown for FFXIV fights with a replay
   spec or when a loaded log has waymarks: Auto (log when one covers the
   pull, else the user's default for the fight, else its first preset),
   From log, each preset (the user's marked "yours"), Off; remembered
   across pulls. While a preset is drawn, an amber "Waymarks inferred" pill
   sits top right of the arena; its tooltip says the marks aren't this
-  pull's and names the preset's source.
+  pull's and names the preset's source, and clicking it opens the View menu.
   - **Import waymarks** (`components/WaymarkImportDialog.tsx`): paste a
     WaymarkPresetPlugin / Waymark Librarian JSON preset
     (`parseWaymarkPresetJson`); it's saved to the account for that fight
@@ -555,8 +573,7 @@ file's header comment. Mechanic detection has its own guide:
   the session. Positions arrive about 1 to 2 per player per second and stop
   for 25 to 35s at phase transitions; the module header explains the
   interpolation.
-- **Clock.** The panel has its own play/pause, speed and scrubber. The
-  video stays mounted (hidden, paused) under the replay.
+- **The video stays mounted** (hidden, paused) under the replay.
 
 ## Design sources
 

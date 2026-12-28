@@ -1,10 +1,9 @@
 import BurgerMenu from "./BurgerMenu";
 import BrandBanner from "./BrandBanner";
 
-/** Header height in px; the banner artwork scales to fill it. Kept at the
-    pre-banner 80px so the header takes no vertical budget from the panels
-    below — the artwork gets its size from BrandBanner's ART_H basis, not
-    from a taller bar. */
+/** The height in px the banner artwork is drawn for. The band itself is
+    sized by .ck-header in theme.css, which matches this and goes slimmer
+    (with the artwork scaled to suit) in short windows. */
 const HEADER_H = 80;
 
 type HeaderProps = {
@@ -37,11 +36,11 @@ export default function Header({
 }: HeaderProps) {
   return (
     <header
+      className="ck-header"
       style={{
         display:        "flex",
         alignItems:     "center",
         justifyContent: "space-between",
-        height:         `${HEADER_H}px`,
         flexShrink:     0,
         padding:        "0 20px",
         background:     "#06070a",
